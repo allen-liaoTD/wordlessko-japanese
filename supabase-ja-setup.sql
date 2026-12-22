@@ -1,6 +1,6 @@
 -- Wordless KO 日文版：Supabase 設定（和英文版共用同一個專案 rhlgufsaeymadzdczmns）
 -- 用法：Supabase → SQL Editor → 整份貼上 → Run。可以重複執行，不會刪掉任何資料。
--- 前提：英文版的 SQL 都已執行過（game_saves、hero_leaderboard、word_overrides、word_override_requests、admins、is_admin()）。
+-- 前提：英文版已有 game_saves、hero_leaderboard、battle_rooms、admins、is_admin()；英文版 v2.19／v2.22 的 SQL 沒執行過也沒關係。
 -- 做的事：
 --   1. 建立日文版自己的資料表（*_ja），日文版的進度、排行、單字修改和英文版完全分開，不會互相覆蓋；
 --   2. 對戰房間多兩種環境 ja（日文版）、jstg（日文測試版），隨機配對只會配到同一個版本的玩家；
@@ -30,6 +30,9 @@ end $$;
 
 -- ---------- 2. 日文版世界排行 ----------
 create table if not exists public.hero_leaderboard_ja (like public.hero_leaderboard including all);
+-- 英文版還沒執行 v2.22 SQL 時，這裡自己補上外框、稱號欄位（只動日文版的表）
+alter table public.hero_leaderboard_ja add column if not exists frame_key text not null default 'fr0';
+alter table public.hero_leaderboard_ja add column if not exists title_key text not null default 'auto';
 alter table public.hero_leaderboard_ja enable row level security;
 revoke all on public.hero_leaderboard_ja from anon, authenticated;
 grant insert, update, delete, select on public.hero_leaderboard_ja to authenticated;
@@ -47,7 +50,11 @@ revoke all on public.hero_leaderboard_public_ja from public, anon, authenticated
 grant select on public.hero_leaderboard_public_ja to anon, authenticated;
 
 -- ---------- 3. 日文版單字覆寫（作者修改）＋ 同學送審 ----------
-create table if not exists public.word_overrides_ja (like public.word_overrides including all);
+create table if not exists public.word_overrides_ja (
+  w text primary key, pos text, zh text, ex text, exz text, tags text[],
+  disabled boolean not null default false, updated_at timestamptz not null default now()
+);
+alter table public.word_overrides_ja add column if not exists w_display text;
 alter table public.word_overrides_ja enable row level security;
 revoke all on public.word_overrides_ja from anon, authenticated;
 grant select on public.word_overrides_ja to anon, authenticated;
@@ -61,7 +68,20 @@ create policy "ja wo admin update" on public.word_overrides_ja for update to aut
 drop policy if exists "ja wo admin delete" on public.word_overrides_ja;
 create policy "ja wo admin delete" on public.word_overrides_ja for delete to authenticated using (public.is_admin());
 
-create table if not exists public.word_override_requests_ja (like public.word_override_requests including all);
+create table if not exists public.word_override_requests_ja (
+  id bigint generated always as identity primary key,
+  w text not null check (char_length(w) between 1 and 60),
+  pos text check (pos is null or char_length(pos) <= 60),
+  zh text check (zh is null or char_length(zh) <= 60),
+  ex text check (ex is null or char_length(ex) <= 300),
+  exz text check (exz is null or char_length(exz) <= 200),
+  tags text[], disabled boolean,
+  lv integer check (lv is null or lv between 0 and 4),
+  user_id uuid default auth.uid(),
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz, reviewed_by uuid
+);
 alter table public.word_override_requests_ja enable row level security;
 revoke all on public.word_override_requests_ja from anon, authenticated;
 grant select, insert, update, delete on public.word_override_requests_ja to authenticated;
@@ -125,6 +145,8 @@ revoke all on function public.admin_save_word_override_ja(jsonb) from public, an
 grant execute on function public.admin_save_word_override_ja(jsonb) to authenticated;
 
 -- ---------- 4. 對戰：多兩種環境 ja / jstg（只改 env 那一行，其餘和 v2.7 一樣） ----------
+alter table public.battle_rooms add column if not exists env text not null default 'pub';
+drop function if exists public.battle_room_enter(text, boolean);
 alter table public.battle_rooms drop constraint if exists battle_rooms_env_chk;
 alter table public.battle_rooms add constraint battle_rooms_env_chk check (env in ('pub','stg','ja','jstg'));
 

@@ -365,6 +365,7 @@ html.testmode header::after{content:'🧪';margin-left:6px}
     <button type="button" data-v="today">今日任務<span class="n" id="qN" hidden></span></button>
     <button type="button" data-v="learn">背單字<span class="n" id="dueN" hidden></span></button>
     <button type="button" data-v="quiz">測驗關卡</button>
+    <button type="button" data-v="exam">📝 試題專區</button>
     <button type="button" data-v="wrong">錯題本<span class="n" id="wN" hidden></span></button>
     <button type="button" data-v="list">📚 單字本</button>
     <button type="button" data-v="add">➕ 新增單字</button>
@@ -378,7 +379,7 @@ html.testmode header::after{content:'🧪';margin-left:6px}
 </header>
 <button type="button" id="floatHome" data-v="home" aria-label="回首頁" title="拖曳調整位置，點一下回首頁">🏠</button>
 <main id="main"></main>
-<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.0</span>
+<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.1</span>
 <script src="hero-art.js"></script>
 <script>
 {
@@ -866,7 +867,11 @@ function buyV(id){const v=voiceList().find(x=>x.id===id);if(!v)return;if(vOK(id)
   if((st.dia||0)<VPRICE){toast(`鑽石不夠，還差 ${VPRICE-(st.dia||0)} 顆`);return}
   const ak='v:'+id;if(arm!==ak){arm=ak;render();setTimeout(()=>{if(arm===ak){arm='';render()}},4000);return}
   arm='';st.dia-=VPRICE;st.ownV=[...(st.ownV||[]),id];st.voice=id;save();render();toast(`買到「${v.nm}」並換上了！💎 -${VPRICE}`)}
-function jaSayText(w){w=String(w||'');if(KANA[w])return KANA[w];return w.replace(/（[^）]*）/g,'')}
+const KJ=/[\u3400-\u9fff々]/,jaBare=t=>String(t||'').replace(/（.*$/,'').replace(/[（）]/g,'').trim();
+/* 有漢字的字→假名讀音；本來就是假名的字→原字。對戰、關卡、錯題本作答時用，避免看漢字猜意思 */
+function jaKana(w){w=String(w||'');const b0=jaBare(w);if(b0&&!KJ.test(b0))return b0;if(w==='発生）')return 'はっせい';const k=jaBare(KANA[w]);return k&&!KJ.test(k)?k:w}
+function jaSayText(w){return jaKana(w)}
+const jaPos=p=>String(p||'').split('｜').pop();
 function stopSay(){sayN++;sayUI('');try{tts&&tts.stop&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function speak(w,v,slow){w=jaSayText(w);const key=w+'|'+(v||'')+'|'+(slow?1:'');v=v||curV();const n=++sayN;saySt=0;clearTimeout(sayT);sayUI(key);sayT=setTimeout(()=>sayEnd(n),20000+w.length*200);const rate=rateNow(slow);
   /* 手機內建聲音（Web Speech）。有些 Android（尤其在 App 裡開的網頁、三星沒裝日文語音）按了不會報錯也不會出聲，
@@ -1172,8 +1177,8 @@ function vLearn(){const d=day(),{due,nw:nl}=poolCounts();
   ${sess.show?`<div class="grade"><button type="button" class="g0" data-g="0">${isNew?'還不熟':'忘了'}<small>${isNew?'這輪最後再出現・+1':'記進錯題本・+1'}</small></button><button type="button" class="g2" data-g="1">${isNew?'會了':'記得'}<small>${isNew?'明天複習・+2':INT[Math.min(7,((c&&c.b)||1)+1)]+' 天後・+2'}</small></button></div>`:`<button type="button" class="pri" id="flip" style="width:100%;min-height:52px">翻面</button>`}`}
 
 /* ---------- quiz levels ---------- */
-function makeQ(x,pool){const right=x.zh,seen=new Set([right]),opts=[right];
-  const same=shuffle(pool.filter(y=>y.w!==x.w&&y.pos===x.pos)),other=shuffle(pool.filter(y=>y.w!==x.w&&y.pos!==x.pos));
+function makeQ(x,pool){const right=x.zh,seen=new Set([right]),opts=[right],kx=jaKana(x.w);pool=pool.filter(y=>jaKana(y.w)!==kx);
+  const same=shuffle(pool.filter(y=>y.w!==x.w&&jaPos(y.pos)===jaPos(x.pos))),other=shuffle(pool.filter(y=>y.w!==x.w&&jaPos(y.pos)!==jaPos(x.pos)));
   for(const y of [...same,...other]){if(!y.zh||seen.has(y.zh))continue;seen.add(y.zh);opts.push(y.zh);if(opts.length===4)break}
   const o=shuffle(opts);return {w:x.w,opts:o,ans:o.indexOf(right)}}
 function levelWords(){const learning=shuffle(all().filter(x=>inTarget(x)&&!st.wrong[x.w]&&(stOf(x.w)>=1&&apr(x,st.cards[x.w],'q')))),fresh=newList();
@@ -1197,7 +1202,7 @@ function vQuizBody(){const q=qz.qs[qz.i],x=byW(q.w),p=qz.picked;if(!x){nextQ();r
   <div class="goal"><i style="width:${Math.round((qz.i+(p!=null?1:0))/qz.qs.length*100)}%"></i></div>
   <div class="deck"><div class="card" style="min-height:200px"><span class="ring"></span><span class="hole"></span>
   <span class="kind">${qz.i+1} / ${qz.qs.length} · 答對 ${qz.right}</span>
-  <div class="term">${esc(x.w)}</div><div class="pos">${esc(x.pos)} ${dlH(x)} ${exTag(x)}</div><div style="margin-top:8px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button> <button type="button" data-say="${esc(x.w)}" data-slow="1" data-lab="慢速">🐢 慢速</button></div></div></div>
+  <div class="term">${esc(jaKana(x.w))}</div><div class="pos">${esc(jaPos(x.pos))} ${dlH(x)} ${exTag(x)}</div><div style="margin-top:8px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button> <button type="button" data-say="${esc(x.w)}" data-slow="1" data-lab="慢速">🐢 慢速</button></div></div></div>
   <div class="opts">${q.opts.map((o,oi)=>`<button type="button" data-qo="${oi}" class="${p!=null?(oi===q.ans?'right':oi===p?'wrong':''):''}"${p!=null?' disabled':''}><b>${oi+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
   ${p!=null?`<p class="nt" style="margin-top:10px">${p===q.ans?'✓ 答對':'✗ 答錯，已記進錯題本'}・${esc(x.w)} = ${esc(x.zh)}</p><button type="button" class="pri" id="nq" style="width:100%;min-height:52px;margin-top:6px">${qz.i<qz.qs.length-1?'下一題':'看結果'}（Enter）</button>`:''}`}
 function qzRecH(){const L=qz.qs.map(q=>({q,y:byW(q.w)})).filter(o=>o.y);if(!L.length)return '';
@@ -1211,7 +1216,7 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=Object.keys(st.wrong).len
   <div class="row" style="justify-content:center"><button type="button" class="pri" data-start="level">${qz.res.pass?'挑戰下一關':'再挑戰一次'}</button>${wn?'<button type="button" data-start="wrong">打錯題關卡</button>':''}<button type="button" id="qx">回關卡選單</button></div></div>`}
 function vQuiz(){if(qz&&qz.mode==='level')return qz.done?vQuizEnd():vQuizBody();
   const s=st.quiz,wn=Object.keys(st.wrong).length,d=day();
-  return `<h2>測驗關卡</h2>${targetH()}<p>看日文，選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>
+  return `<h2>測驗關卡</h2>${targetH()}<p>看假名（不顯示漢字），選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>
   <div class="lvs">
     <div class="lvc"><span class="tag">關卡一・生字</span><h3>第 ${s.lv} 關</h3><p class="note" style="margin:0">從剛學的字和還沒學的字出 10 題，答對 7 題過關。答對沒學過的字，也算學會一個新字。</p>
       <p class="note" style="margin:0">答對 +${XP.qz}／題・過關 +${XP.qzClear}・全對再 +${XP.qzPerfect}</p><p class="note" style="margin:0">已通過 ${s.clears} 關・全對 ${s.perfect} 次・今天過了 ${d.qzc||0} 關</p>
@@ -1226,14 +1231,14 @@ function startWC(){if(waitCloud())return;const l=shuffle(wrongList());if(!l.leng
 function nextWC(){wc.show=false;wc.cur=null;while(wc.q.length){const k=wc.q.shift();if(byW(k)&&st.wrong[k]){wc.cur=k;speak(k);return}}}
 function gradeWC(ok){const k=wc.cur;if(ok){okUp(k);const fixed=markRight(k);gain(XP.wCard,null);toast(fixed?`克服錯題！+${XP.wCard} XP`:`+${XP.wCard} XP，再答對 1 次就克服`)}else{markWrong(k);wc.q.push(k);gain(1,null);toast('+1 XP，這輪最後再出一次')}
   day().wqz=(day().wqz||0);nextWC();render()}
-function vWrong(){const tabs='';
+function vWrong(){const tabs=`<div class="seg" role="group" aria-label="錯題本" style="margin-bottom:12px"><button type="button" data-wt="word"${wrongTab==='word'?' class="on"':''}>單字錯題 ${Object.keys(st.wrong).length}</button><button type="button" data-wt="exam"${wrongTab==='exam'?' class="on"':''}>試題錯題 ${Object.keys(st.exW||{}).length}</button></div>`;
   if(exS&&exS.mode==='wrong')return vExamWrong();if(wrongTab==='exam')return `<h2>錯題本</h2>${tabs}${vExamWrong()}`;
   if(qz&&qz.mode==='wrong')return qz.done?vQuizEnd():vQuizBody();
   if(wc&&wc.cur){const x=byW(wc.cur),w=st.wrong[wc.cur]||{};
     return `<div class="row" style="justify-content:space-between"><span class="note">錯題卡・剩 ${wc.q.length+1} 張・單字錯題還剩 <b>${Object.keys(st.wrong).length}</b> 個・錯過 ${w.n||1} 次・已連續答對 ${w.ok||0} 次</span><button type="button" id="wcx">結束</button></div>
     <div class="deck"><div class="card tap" id="wcard" tabindex="0"><span class="ring"></span><span class="hole"></span><span class="kind">錯題</span>
-    <div class="term">${esc(x.w)}</div><div class="pos">${esc(x.pos)} ${dlH(x)} ${exTag(x)}</div><div style="margin-top:10px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button> <button type="button" data-say="${esc(x.w)}" data-slow="1" data-lab="慢速">🐢 慢速</button></div>
-    ${wc.show?cardBack(x,1):'<p class="note" style="margin-top:14px">想好再點卡片翻面</p>'}</div></div>
+    <div class="term">${esc(jaKana(x.w))}</div><div class="pos">${esc(jaPos(x.pos))} ${dlH(x)} ${exTag(x)}</div><div style="margin-top:10px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button> <button type="button" data-say="${esc(x.w)}" data-slow="1" data-lab="慢速">🐢 慢速</button></div>
+    ${wc.show?`<div style="margin-top:8px;font-weight:700">寫法：${esc(x.w)}</div>`+cardBack(x,1):'<p class="note" style="margin-top:14px">想好再點卡片翻面</p>'}</div></div>
     ${wc.show?`<div class="grade"><button type="button" class="g0" data-wg="0">還不會<small>再出一次</small></button><button type="button" class="g2" data-wg="1">記住了<small>連續 2 次就克服</small></button></div>`:`<button type="button" class="pri" id="wflip" style="width:100%;min-height:52px">翻面</button>`}`}
   if(wc&&!wc.cur)wc=null;
   const l=wrongList().sort((a,b)=>(st.wrong[b.w].n||0)-(st.wrong[a.w].n||0));
@@ -1242,7 +1247,7 @@ function vWrong(){const tabs='';
   <div class="goal" style="margin-bottom:12px"><i style="width:${Math.min(100,Math.round(wCnt()/wCap()*100))}%;${wFull()?'background:var(--bad)':''}"></i></div>
   <div class="stat"><div><b>${l.length}</b>待克服</div><div><b>${st.wfixed||0}</b>已克服</div></div>
   <div class="row"><button type="button" class="shu" data-start="wrong"${l.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">錯題關卡（最多 10 題）</button><button type="button" id="wcgo"${l.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">錯題卡</button></div>
-  <div class="list">${l.map(x=>{const w=st.wrong[x.w];return `<div class="it"><div class="row" style="justify-content:space-between"><span><span class="t">${esc(x.w)}</span> <span class="note">${esc(x.pos)}</span> ${esc(x.zh)}</span><span class="row">${dlH(x)}<span class="pill s0">錯 ${w.n} 次</span>${w.ok?'<span class="pill s2">連對 '+w.ok+'</span>':''}</span></div></div>`}).join('')||'<div class="empty">太好了，目前沒有錯題。</div>'}</div>`}
+  <div class="list">${l.map(x=>{const w=st.wrong[x.w];return `<div class="it"><div class="row" style="justify-content:space-between"><span><span class="t">${esc(jaKana(x.w))}</span> <span class="note">${esc(jaPos(x.pos))}</span> ${esc(x.zh)}</span><span class="row">${dlH(x)}<span class="pill s0">錯 ${w.n} 次</span>${w.ok?'<span class="pill s2">連對 '+w.ok+'</span>':''}</span></div></div>`}).join('')||'<div class="empty">太好了，目前沒有錯題。</div>'}</div>`}
 
 /* ---------- list ---------- */
 /* 新增單字：拍照整理＋自己打字加（原本在單字表裡，獨立成一頁） */
@@ -1733,7 +1738,8 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
 /* 抽獎：先做空殼，扣款與獎池等玩法和碎片經濟定案後再接 */
 function vStudy(){const {due,nw}=poolCounts(),Q=st.quiz||{};return `<h2>📖 學習</h2><div class="goods" style="grid-template-columns:1fr 1fr">
   <button type="button" class="good" data-v="learn"><span style="font-size:44px">🃏</span><span class="nm">背單字</span><span class="ds">今天要複習 ${due} 個・新字 ${nw} 個可學</span></button>
-  <button type="button" class="good" data-v="quiz"><span style="font-size:44px">🎯</span><span class="nm">測驗關卡</span><span class="ds">目前第 ${Q.lv||1} 關・10 題答對 7 題過關</span></button></div>
+  <button type="button" class="good" data-v="quiz"><span style="font-size:44px">🎯</span><span class="nm">測驗關卡</span><span class="ds">目前第 ${Q.lv||1} 關・10 題答對 7 題過關</span></button>
+  <button type="button" class="good" data-v="exam" style="grid-column:1/-1"><span style="font-size:44px">📝</span><span class="nm">試題專區</span><span class="ds">N5～N1 模擬試題各 10 回・每題有詳解</span></button></div>
   <p class="note">背單字用來認識新字和複習；測驗關卡用選擇題檢查有沒有記住。</p>`}
 function vGacha(){if(window.HX_GACHA){queueMicrotask(()=>HX_GACHA.draw());return HX_GACHA.view()}return `<h2>🎰 轉盤抽獎</h2><div class="mbox" style="text-align:center;padding:22px 12px"><div style="font-size:64px;line-height:1">🎡</div><h3 style="margin:10px 0 4px">即將開放</h3><p class="note">轉盤抽獎還在設計中，玩法和獎品確定後會在這裡開放。<br>目前不會扣任何鑽石。</p><button type="button" data-v="home" style="margin-top:10px">回主畫面</button></div>`}
 const titleName=(t,xp)=>t&&t!=='auto'&&TT[t]?TT[t][0]:t&&ACHT[t]?ACHT[t].name:titleOf(level(xp||0));
@@ -2056,7 +2062,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#logAdd,[data-lo
   else logSet(LOGP.items.filter((_,i)=>i!==+b.dataset.logd))});
 /* ---------- 公告與補償（db: ann/<id>，只有作者能寫） ---------- */
 /* 更新紀錄：每次更新都加一筆在最上面。更新進到公開版後，每個人的信箱會出現這則公告，可以簽收 💎10 */
-const CHANGELOG=[{v:'2026-12-22',t:'Wordless KO 日文版上線',items:['🇯🇵 JLPT N5～N1 共 8430 個單字，每個字都有讀音、中文、詞性和例句','🎚️ 難度改成 N5～N1，可以在學習、測驗、對戰選範圍','⚔️ 角色、對戰、商店、抽獎、成就、排行榜都和日文版一樣','🔊 發音改成日文語音（唸假名讀音）']}];
+const CHANGELOG=[{v:'2026-12-23',t:'日文版 v1.1：試題專區',items:['📝 新增「試題專區」：N5～N1 模擬試題各 10 回，每題都有翻譯和詳解（在「學習」裡面）','🔤 對戰、測驗關卡、錯題本作答時改成顯示假名，不顯示漢字；答完才看得到漢字']},{v:'2026-12-22',t:'Wordless KO 日文版上線',items:['🇯🇵 JLPT N5～N1 共 8430 個單字，每個字都有讀音、中文、詞性和例句','🎚️ 難度改成 N5～N1，可以在學習、測驗、對戰選範圍','⚔️ 角色、對戰、商店、抽獎、成就、排行榜都和英文版一樣','🔊 發音改成日文語音（唸假名讀音）']}];
 CHANGELOG.splice(0,CHANGELOG.length,...CHANGELOG.filter(c=>STAGE||!c.stg));/* stg:1＝只在測試版顯示的更新紀錄 */
 const CLGIFT=10;
 const clAnn=()=>CHANGELOG.map(c=>({id:'cl-'+c.v,title:'更新紀錄：'+c.t,text:c.items.map(x=>'・'+x).join('\n')+`\n\n謝謝大家一起用單字本，送你 💎${CLGIFT}！`,at:c.v.slice(0,10)+'T00:00:00',gn:CLGIFT}));
@@ -2347,9 +2353,9 @@ function btPick(i){if(!BT||!BT.q||BT.picked!=null||BT.over||!BT.opp||BT.peerDisc
   else if(ok){BT.combo++;comboCheck(BT,mh);let d=Math.round((comboDmg(BT,mh)||BATK)*atkMul(BT,mh)*(o.hp<=BLOW?BDEF:1)),exe=false;if(BT.ls>now&&undyingOn(mh)){const sec=PSV(mh,'extend_on_correct_sec',2);extendUndying(BT,mh,sec,`🧜‍♀️ 答對！免死延長 ${sec} 秒`)}if(mh==='h9'&&BT.ls>now){BT.hp=Math.min(hmx(mh),BT.hp+5);BT.log.unshift('🧜‍♀️ 免死中答對，回 5 血');btFx('heal','me')}
     if(mh==='h8'&&!(o.ls>now)){const left=o.hp-d;if(left>0&&left<=hmx(oh)*BEXE){d+=left;exe=true}}
     const botD=BT.bot?defend(o,oh,d):[0,''];btFx('atk','me',BT.bot?botD[0]:d);
-    if(BT.bot){const [d2,msg]=botD;if(d2>0){hurt(o,oh,d2,'opp');BT.log.unshift(exe?`👑 斬殺！${o.n} 血量低於 10%，直接擊倒`:`⚔️ ${BT.q.w} 答對，打 ${o.n} −${d2}`);if(exe)btExe('me')}else BT.log.unshift(`${BT.q.w} 答對，但 ${o.n}：${msg}`)}
-    else{BT.dmg+=d;btFloat('opp',d);if(exe){BT.exn=(BT.exn||0)+1;btExe('me')}BT.log.unshift(exe?`👑 斬殺！${o.n} 血量低於 10%，直接擊倒`:`⚔️ ${BT.q.w} 答對，打 ${o.n} −${d}`)}}
-  else{const wasCombo=hType(mh)==='combo_awaken';BT.combo=0;if(wasCombo){BT.awaken=0;BT.stunUntil=Date.now()+comboCfg(mh,'wrong_self_stun_sec',5)*1000;BT.log.unshift(`🌹 劍術士連勝中斷，傷害重置 2，暫停 ${comboCfg(mh,'wrong_self_stun_sec',5)} 秒`)}hurt(BT,mh,BMISS,'me');btFloat('me',BMISS);BT.log.unshift(`😵 ${BT.q.w} 答錯，自己 −${BMISS}`);btShake('me')}
+    if(BT.bot){const [d2,msg]=botD;if(d2>0){hurt(o,oh,d2,'opp');BT.log.unshift(exe?`👑 斬殺！${o.n} 血量低於 10%，直接擊倒`:`⚔️ ${jaKana(BT.q.w)} 答對，打 ${o.n} −${d2}`);if(exe)btExe('me')}else BT.log.unshift(`${jaKana(BT.q.w)} 答對，但 ${o.n}：${msg}`)}
+    else{BT.dmg+=d;btFloat('opp',d);if(exe){BT.exn=(BT.exn||0)+1;btExe('me')}BT.log.unshift(exe?`👑 斬殺！${o.n} 血量低於 10%，直接擊倒`:`⚔️ ${jaKana(BT.q.w)} 答對，打 ${o.n} −${d}`)}}
+  else{const wasCombo=hType(mh)==='combo_awaken';BT.combo=0;if(wasCombo){BT.awaken=0;BT.stunUntil=Date.now()+comboCfg(mh,'wrong_self_stun_sec',5)*1000;BT.log.unshift(`🌹 劍術士連勝中斷，傷害重置 2，暫停 ${comboCfg(mh,'wrong_self_stun_sec',5)} 秒`)}hurt(BT,mh,BMISS,'me');btFloat('me',BMISS);BT.log.unshift(`😵 ${jaKana(BT.q.w)} 答錯，自己 −${BMISS}`);btShake('me')}
   if(!ok)markWrong&&markWrong(BT.q.w);
   if(BT.ef.burn>0&&BT.hp>0&&!(BT.bot&&o.hp<=0)){BT.ef.burn--;if(mh==='h4'&&BT.nimm>0){BT.nimm=0;BT.log.unshift('🥷 忍術擋下了灼燒')}else if(hurt(BT,mh,Number(BT.ef.burnV)||BURN,'me'))BT.log.unshift(`🔥 灼燒 −${BURN}（還剩 ${BT.ef.burn} 次）`)}
   BT.log=BT.log.slice(0,6);if(BT.hp<=0)btEnd('lose');else if(BT.bot&&o.hp<=0)btEnd('win');btSend();render();setTimeout(()=>{if(BT!==game||game.over||game.q!==question||game.picked!==i)return;game.qid=(game.qid||0)+1;btNextQ();btSend();render()},ok?700:2000)}
@@ -2462,7 +2468,7 @@ function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰
   <div class="arena">${btBg()}${fighter('ftMe',nick()+'（我）',st.eq.f,BT.hp,BT.mode,'l',false,heroOK(st.eq.h),{mx:hmx(myH()),frz:BT.ef.frz,ls:BT.ls,awaken:BT.awaken,diff:rng()[1]})}<div class="vs">VS</div>${o?fighter('ftOpp',o.n,o.f,o.hp,o.mode,'r',!!BT.bot&&!o.h,o.h||'',{mx:hmx(oppH()),frz:BT.bot?o.ef&&o.ef.frz:o.fz,ls:o.ls,awaken:o.awaken,diff:o.diff}):`<div class="ft r wait"><div class="fn">${BT.mm?'正在配對同學…':'等對手進來…'}</div><div class="note">${BT.mm?'已在配對大廳等待（最多 45 秒）':'把代碼 <b>'+esc(BT.code)+'</b> 傳給同學'}</div></div>`}</div>
   ${BT.over?`<div class="empty"><div class="big">${BT.over==='win'?'🏆 勝利！':'💀 戰敗'}</div><p class="note">對手：<b>${esc(BT.opp?BT.opp.n:'')}</b>${btKind()==='真人'?'（真人）':`（${btKind()}）`}</p><p>+${BT.rew} XP</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="btAgain">再來一場</button><button type="button" id="btQuit">離開房間</button></div></div>`
   :`<div class="row" style="justify-content:space-between;align-items:center;margin:2px 0;flex-wrap:nowrap"><span class="note">${BT.mode==='def'?'🛡️ 血量 30 以下：受到的傷害減少 40%':'⚔️ 答對就攻擊・血量 30 以下自動減傷 40%'}</span>${btPotH()}</div>
-  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${esc(q.w)} <span class="note">${esc(q.pos||'')}</span></div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':'<p class="note" style="text-align:center">對手進來後就會出題。</p>'))}
+  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${esc(jaKana(q.w))} <span class="note">${BT.picked!=null&&KJ.test(q.w)?`${esc(q.w)}・`:''}${esc(jaPos(q.pos))}</span></div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':'<p class="note" style="text-align:center">對手進來後就會出題。</p>'))}
   <div class="row" style="margin-top:10px"><button type="button" id="btQuit">離開房間</button></div>`}
   <div class="blog">${BT.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#btGo,#btRand,#btQuit,#btAgain,#mmGo,#mmAI,#mmX,#btHistTg,[data-btm],[data-bto],[data-bot]');if(!b)return;
@@ -2508,11 +2514,11 @@ async function restoreSheet(){if(!STAGE)return;if(db&&!cloudOK){toast('雲端資
 if(STAGE)document.addEventListener('click',e=>{const b=e.target.closest('#syNow,#rsNow');if(!b)return;if(b.id==='syNow')syncSheet(true);else restoreSheet()});
 
 /* ---------- 歷屆試題（exam/data.json：統測、學測日文選擇題）＋ 例句 ＋ 歷屆考過標記 ---------- */
-const EXSEC={vocab:'字彙題',dialog:'對話題',cloze:'綜合測驗',bank:'文意選填',struct:'篇章結構',reading:'閱讀測驗'};
-const EXBIG={gen:{t:'一般選擇',d:'字彙、對話（統測）、綜合測驗（克漏字）、文意選填（學測）',s:['vocab','dialog','cloze','bank']},read:{t:'閱讀題',d:'閱讀測驗、篇章結構（看文章再作答）',s:['reading','struct']}};
+const EXSEC={moji:'漢字讀音',goi:'語彙',bunpo:'文法',read:'閱讀'};
+const EXBIG={gen:{t:'文字・語彙・文法',d:'漢字讀音、語彙、文法，一題一題作答',s:['moji','goi','bunpo']},read:{t:'閱讀題',d:'先看短文再回答',s:['read']}};
 const EXPT={vocab:1,cloze:1,bank:1,struct:2,reading:2,mixed:2};
 let EXD=null,EXP={},EXI={},exErr='',exS=null,exAsk={},exPick=new Set(),wrongTab='word',exTok=null,exCnt={};
-async function exLoad(){return;try{const r=await fetch(hxRel('exam/data.json'));if(!r.ok)throw new Error(r.status);EXD=await r.json();EXP={};EXI={};for(const p of EXD.pas)EXP[p.id]=p;for(const it of EXD.items)EXI[it.id]=it;exTok=null;exCnt={};exErr='';if(['exam','wrong','learn','list','quiz'].includes(view)&&!exS)render()}catch(e){EXD=null;exErr='歷屆試題載入失敗，請重新整理一次。'}}
+async function exLoad(){try{const r=await fetch(hxRel('exam/data.json'));if(!r.ok)throw new Error(r.status);EXD=await r.json();EXP={};EXI={};for(const p of EXD.pas)EXP[p.id]=p;for(const it of EXD.items)EXI[it.id]=it;exTok=null;exCnt={};exErr='';if(['exam','wrong','learn','list','quiz'].includes(view)&&!exS)render()}catch(e){EXD=null;exErr='試題載入失敗，請重新整理一次。'}}
 /* 歷屆考過：每份考卷裡出現過幾次（同一份只算一次） */
 function exBuild(){exTok=[];for(const p of EXD.papers){const items=EXD.items.filter(i=>i.pp===p.id),pids=new Set(items.map(i=>i.p).filter(Boolean));
   const txt=(items.map(i=>i.q+' '+i.o.join(' ')).join(' ')+' '+[...pids].map(id=>(EXP[id]||{}).text||'').join(' ')).toLowerCase().replace(/[’']/g,"'");
@@ -2524,7 +2530,7 @@ function exCount(w){if(!EXD)return 0;w=String(w||'').toLowerCase().trim();if(!w)
   if(/\s/.test(w)){const k=' '+w.replace(/[^a-z' -]+/g,' ').replace(/\s+/g,' ').trim()+' ';for(const p of exTok)if(p.txt.includes(k))n++}
   else{const F=exForms(w);for(const p of exTok){for(const f of F)if(p.set.has(f)){n++;break}}}
   return exCnt[w]=n}
-const exMarkOn=()=>st.exMark!==0;
+const exMarkOn=()=>false;
 const exTag=x=>{if(!exMarkOn()||!EXD)return '';const n=exCount(x.w);return n?`<span class="pill exm" title="這個字在 ${n} 份歷屆統測或學測考卷出現過">歷屆 ×${n}</span>`:''};
 /* 例句 */
 /* 作者自己加的字先補好的例句（不改雲端存檔） */
@@ -2559,32 +2565,35 @@ const AI_ENDPOINT=''; /* Keep empty on GitHub Pages. Configure only a same-origi
 async function getAI(){if(!st.aiOn||!AI_ENDPOINT)return null;if(ai)return ai;ai={json:async(prompt,options={})=>{const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,images:options.images||[],modelTier:options.modelTier||'default'})});if(!r.ok)throw new Error('AI 服務暫時無法使用');return r.json()}};return ai}
 
 /* 選題 */
-const exF=()=>({ex:'統測',big:'gen',sub:[],yr:[],...(st.exF||{})});
+const exF=()=>({ex:'N5',big:'gen',sub:[],yr:[],...(st.exF||{})});
 const exYears=ex=>EXD?[...new Set(EXD.papers.filter(p=>ex==='全部'||p.ex===ex).map(p=>p.y))].sort((a,b)=>b-a):[];
 function exPool(){const f=exF(),subs=f.sub.length?f.sub:EXBIG[f.big].s;return EXD.items.filter(i=>(f.ex==='全部'||i.ex===f.ex)&&subs.includes(i.sec)&&(!f.yr.length||f.yr.includes(i.y)))}
 function exPickSet(pool,n){const byP={},solo=[];for(const it of pool){if(it.p)(byP[it.p]=byP[it.p]||[]).push(it);else solo.push(it)}
   const units=shuffle([...solo.map(i=>[i]),...Object.values(byP).map(g=>g.sort((a,b)=>a.n-b.n))]);
   const unseen=u=>u.some(i=>st.exA[i.id]==null);const ord=[...units.filter(unseen),...units.filter(u=>!unseen(u))],out=[];
   for(const u of ord){if(out.length>=n)break;out.push(...u)}return out}
-function exStart(mode,arg){if(!EXD){toast('歷屆試題還在載入');return}let L=[];
+function exStart(mode,arg){if(!EXD){toast('試題還在載入');return}let L=[];
   if(mode==='rand'){L=exPickSet(exPool(),10);if(!L.length){toast('這個範圍沒有題目');return}}
   else if(mode==='paper'){L=EXD.items.filter(i=>i.pp===arg).sort((a,b)=>a.n-b.n)}
-  else if(mode==='wrong'){const ids=Object.keys(st.exW||{}).filter(id=>EXI[id]);if(!ids.length){toast('目前沒有歷屆錯題');return}L=shuffle(ids).slice(0,10).map(id=>EXI[id]);L.sort((a,b)=>a.p&&a.p===b.p?a.n-b.n:0)}
+  else if(mode==='wrong'){const ids=Object.keys(st.exW||{}).filter(id=>EXI[id]);if(!ids.length){toast('目前沒有試題錯題');return}L=shuffle(ids).slice(0,10).map(id=>EXI[id]);L.sort((a,b)=>a.p&&a.p===b.p?a.n-b.n:0)}
   exS={mode,arg,L,i:0,pick:null,right:0,xp:0,pts:0,max:0,done:false,showPas:true,img:null,expl:{}};exPick=new Set();view=mode==='wrong'?'wrong':'exam';window.scrollTo(0,0);render()}
 function exAnswer(oi){if(!exS||exS.pick!=null)return;const it=exS.L[exS.i];exS.pick=oi;const ok=oi===it.a,pt=it.ex==='統測'?2:(EXPT[it.sec]||1);exS.max+=pt;
   st.exA={...st.exA,[it.id]:ok?1:0};
-  if(ok){exS.right++;exS.pts+=pt;exS.xp+=3;{const d=day();d.exok=(d.exok||0)+1;d.exxp=(d.exxp||0)+3}gain(3,'exam');const w=st.exW&&st.exW[it.id];if(w){if(w.ok+1>=2){const W={...st.exW};delete W[it.id];st.exW=W;st.exFixed=(st.exFixed||0)+1;toast('歷屆錯題克服！')}else st.exW={...st.exW,[it.id]:{...w,ok:w.ok+1}}}}
+  if(ok){exS.right++;exS.pts+=pt;exS.xp+=3;{const d=day();d.exok=(d.exok||0)+1;d.exxp=(d.exxp||0)+3}gain(3,'exam');const w=st.exW&&st.exW[it.id];if(w){if(w.ok+1>=2){const W={...st.exW};delete W[it.id];st.exW=W;st.exFixed=(st.exFixed||0)+1;toast('試題錯題克服！')}else st.exW={...st.exW,[it.id]:{...w,ok:w.ok+1}}}}
   else{exS.xp+=1;{const d=day();d.exxp=(d.exxp||0)+1}gain(1,'exam');const w=(st.exW||{})[it.id]||{n:0,ok:0,t:today()};st.exW={...(st.exW||{}),[it.id]:{...w,n:w.n+1,ok:0}}}
   save();render()}
 function exNext(){if(!exS)return;exPick=new Set();if(exS.i<exS.L.length-1){const p0=exS.L[exS.i].p;exS.i++;exS.pick=null;if(exS.L[exS.i].p!==p0)exS.showPas=true;render();window.scrollTo(0,0);return}
   exS.done=true;{const d=day();d.exr=(d.exr||0)+1}if(exS.mode==='paper'){const k=exS.arg,sc=exS.mode==='paper'?exScore():0;st.exBest={...(st.exBest||{}),[k]:Math.max((st.exBest||{})[k]||0,sc)};{const d=day();d.exxp=(d.exxp||0)+20}gain(20,null);exS.xp+=20}else save();render();window.scrollTo(0,0)}
-function exScore(){const p=EXD.papers.find(x=>x.id===exS.arg);return p&&p.ex==='統測'?exS.right*2:exS.pts}
+function exScore(){return exS.L.length?Math.round(exS.right/exS.L.length*100):0}
 /* 生字：題目裡的單字 */
 const STOP=new Set('the a an and or but of to in on at for with from by as is are was were be been being it its this that these those he she they we you i his her their our your my me him them us not no do does did have has had will would can could should may might must shall what which who whom whose when where why how than then there here so if about into over after before up down out off very just also more most such only own same too any each few other some all both'.split(' '));
 const EASY=new Set('like look take make give get go come know think want need see say tell ask feel find keep let put seem try use work call help show play move live turn start stop run walk talk read write open close buy sell pay eat drink sleep wait stay leave bring send meet sit stand learn teach please thank thanks sorry great good nice well much many little big small long short high low new old young first last next right wrong same different important possible every some time year day week month today night morning people person man woman child children friend family mother father home house school class teacher student book page word thing place way world life hand head part water food money city country name number story idea question answer problem example yes okay hello really sure maybe never always often sometimes again still already almost enough even ever later soon away back here there where because though although while until since during before after about above below between around through across inside outside without within against among toward along also just only very quite rather pretty more most less least better best worse worst other another each both either neither such something anything nothing everything someone anyone everyone nobody going doing being having made said came went done gone took given found told asked used'.split(' '));
-function exWords(it){const t=[it.q,...it.o].join(' ');const raw=(t.match(/[A-Za-z][A-Za-z'’-]{2,}/g)||[]).map(w=>w.replace(/['’]s$/,'').replace(/['’].*$/,''));const seen=new Set(),out=[];
-  for(const w0 of raw){if(/^[A-Z]/.test(w0)&&!t.includes(' '+w0.toLowerCase()))continue;const w=w0.toLowerCase();if(STOP.has(w)||EASY.has(w)||w.length<4)continue;
-    const x=exFind(w),k=x?x.w.toLowerCase():w.replace(/(ies|es|s|ed|ing)$/,'');if(seen.has(k))continue;if(x&&(lvOf(x)===0||stOf(x.w)===2))continue;seen.add(k);out.push(x?x.w.toLowerCase():w)}return out.slice(0,30)}
+function exWords(it){const t=[it.q,...it.o].join('／').replace(/[\[\]]/g,''),hit=[];
+  for(const x of all()){const w=x.w.replace(/（.*$/,'');if(!KJ.test(w)||stOf(x.w)===2)continue;let k=w,i=t.indexOf(w);
+    if(i<0&&/[うくぐすつぬぶむるい]$/.test(w)){k=w.slice(0,-1);if(KJ.test(k)){i=t.indexOf(k);if(i>=0&&!/[ぁ-ん]/.test(t[i+k.length]||''))i=-1}}
+    if(i<0||(k.length===1&&(KJ.test(t[i-1]||'')||KJ.test(t[i+1]||''))))continue;hit.push({w:x.w,k,i})}
+  hit.sort((a,b)=>b.k.length-a.k.length);const out=[];for(const h of hit)if(!out.some(o=>h.i>=o.i&&h.i+h.k.length<=o.i+o.k.length))out.push(h);
+  return out.sort((a,b)=>a.i-b.i).map(h=>h.w).slice(0,20)}
 function exFind(w){const A=all();let x=A.find(y=>y.w.toLowerCase()===w);if(x)return x;const bases=[w.replace(/ies$/,'y'),w.replace(/ied$/,'y'),w.replace(/es$/,''),w.replace(/s$/,''),w.replace(/ed$/,''),w.replace(/d$/,''),w.replace(/ing$/,''),w.replace(/ing$/,'e'),w.replace(/ly$/,''),w.replace(/(.)\1(ed|ing)$/,'$1')];for(const b of bases){if(b===w||b.length<3)continue;x=A.find(y=>y.w.toLowerCase()===b);if(x)return x}return null}
 async function exExplain(){const it=exS.L[exS.i];if(exS.expl[it.id])return;const A=await getAI();if(!A){toast('AI 解題目前未設定；可先使用題目內建的答案與提示。');return}
   exS.expl[it.id]={busy:1};render();const P=it.p&&EXP[it.p]?EXP[it.p].text.slice(0,3500):'',L='ABCDEFGHIJ';
@@ -2595,7 +2604,7 @@ ${P?'文章：\n'+P+'\n\n':''}題目（${it.ex}${it.y}年・${EXSEC[it.sec]}・�
 請輸出 JSON：{"zh": 題目句子或空格那句的中文翻譯（一句）, "why": 為什麼選這個答案、學生選的為什麼不對（2–4 句，從文意或關鍵字切入）, "opts": 每個選項的中文意思（陣列，順序同選項，每個最多 12 字）, "tip": 一個下次能用的解題小技巧（一句）}`,{modelTier:'default'});
     exS.expl[it.id]=r&&r.why?{zh:String(r.zh||''),why:String(r.why),opts:Array.isArray(r.opts)?r.opts.map(String):[],tip:String(r.tip||'')}:{err:'講解失敗，再按一次'}}
   catch(e){exS.expl[it.id]={err:e&&e.code==='rate_limited'?'太頻繁了，等一下再試':e&&e.code==='not_granted'?'AI 後端尚未設定':'講解失敗，再按一次'}}render()}
-function exTyAdd(){const i=$('exTy'),L=(i&&i.value||'').split(/[,，、;；\s]+/).map(w=>w.trim().toLowerCase().replace(/[^a-z'’-]/g,'')).filter(w=>w.length>1).slice(0,20);
+function exTyAdd(){const i=$('exTy'),L=(i&&i.value||'').split(/[,，、;；\s]+/).map(w=>w.trim()).filter(Boolean).slice(0,20);
   if(!L.length){toast('先打日文單字');i&&i.focus();return}for(const w of L)exPick.add(w);i.value='';exAddPicked()}
 let exRec=[];
 function exRecH(){const L=exRec.slice(0,12);if(!L.length)return '';
@@ -2609,36 +2618,35 @@ function exAddPicked(){const L=[...exPick];exRec=[...new Set([...L,...exRec])].s
   addV={w:unknown.join(', '),p:'',z:'',l:null};
   getAI().then(A=>{if(A){aiAdd(false)}else{toast(`${unknown.length} 個新字請到「新增單字」自己填中文`);go('add')}})}
 /* 畫面 */
-const exTagH=it=>`<span class="pill">${esc(it.ex)} ${it.y}</span><span class="pill">${EXSEC[it.sec]}</span><span class="note">第 ${it.n} 題</span>`;
-function exStem(it){let q=esc(it.q);if(it.u){const u=esc(it.u);q=q.replace(new RegExp('\\b'+u.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'),`<u class="exu">${u}</u>`)}
-  q=q.replace(/_{4,}/g,'<span class="blk">＿＿＿</span>');return it.sec==='dialog'?q.split('\n').map(l=>`<div>${l.replace(/^([^:：]{1,18}:)/,'<b>$1</b>')}</div>`).join(''):q}
+const exTagH=it=>`<span class="pill">${esc(it.ex)} 第 ${it.y} 回</span><span class="pill">${EXSEC[it.sec]}</span><span class="note">第 ${it.n} 題</span>`;
+function exStem(it){return esc(it.q).replace(/\[([^\]]+)\]/g,'<u class="exu">$1</u>').replace(/（　+）/g,'<span class="blk">（　　）</span>')}
 function exPasH(it){const p=EXP[it.p];if(!p)return '';const img=p.img&&(exS.img===null?(p.fig||!p.text||p.text.length<400):exS.img);
   const txt=esc(p.text).replace(/【(\d+)】/g,(m,n)=>`<span class="blk${+n===it.n?' cur':''}">${n}</span>`).split('\n').map(l=>`<p>${l}</p>`).join('');
   return `<details class="pas"${exS.showPas?' open':''}><summary>${exS.showPas?'收起文章':'展開文章'}・${EXSEC[p.sec]}${p.img?` <button type="button" data-eximg="${img?0:1}" class="mini-say">${img?'看文字版':'看考卷原圖'}</button>`:''}</summary>
    ${img?`<div class="pimg${exS.zoom?' zoom':''}"><img src="exam/img/${esc(p.id)}.jpg" alt="考卷原文（${esc(it.ex)} ${it.y}）" loading="lazy" data-exzoom="1"></div><p class="note" style="margin:4px 0 0">點圖片可以${exS.zoom?'縮回':'放大，左右滑動看'}</p>`:`<div class="en ptxt">${txt}</div>`}</details>`}
-function vExamQ(){const it=exS.L[exS.i],p=exS.pick,L='ABCDEFGHIJ',ex=exS.expl[it.id];
-  const head=exS.mode==='paper'?`整份考卷 ${esc(it.ex)} ${it.y} 年`:exS.mode==='wrong'?`歷屆錯題練習・還剩 <b>${Object.keys(st.exW||{}).length}</b> 題`:'隨機練習';
+function vExamQ(){const it=exS.L[exS.i],p=exS.pick,L='ABCDEFGHIJ',ex=p!=null?{zh:it.zh,why:it.why}:null;
+  const head=exS.mode==='paper'?`${esc(it.ex)} 模擬試題 第 ${it.y} 回`:exS.mode==='wrong'?`試題錯題練習・還剩 <b>${Object.keys(st.exW||{}).length}</b> 題`:'隨機練習';
   const words=p!=null?exWords(it):[];
   return `<div class="row" style="justify-content:space-between;align-items:center"><span class="note">${head}・${exS.i+1} / ${exS.L.length}・答對 ${exS.right}</span><button type="button" id="exx">結束</button></div>
   <div class="goal"><i style="width:${Math.round((exS.i+(p!=null?1:0))/exS.L.length*100)}%"></i></div>
   ${it.p?exPasH(it):''}
   <div class="exq"><div class="row" style="gap:6px;align-items:center">${exTagH(it)}${st.exW&&st.exW[it.id]?'<span class="pill s0">錯題</span>':''}</div>
   ${it.sec==='cloze'||it.sec==='bank'||it.sec==='struct'?`<p class="note" style="margin:8px 0 0">選出最適合文章空格 <b>${it.n}</b> 的答案</p>`:`<div class="stem en">${exStem(it)}</div>`}
-  ${it.sec==='vocab'&&it.u?`<p class="note" style="margin:4px 0 0">選出和劃底線字詞意思最接近的答案</p>`:''}</div>
+  ${it.sec==='moji'?`<p class="note" style="margin:4px 0 0">選出劃底線的字的讀音</p>`:it.sec==='goi'&&/\[/.test(it.q)?`<p class="note" style="margin:4px 0 0">選出和劃底線部分意思最接近的</p>`:''}</div>
   <div class="opts${it.o.length>4?' many':''}">${it.o.map((o,oi)=>`<button type="button" data-exo="${oi}" class="en ${p!=null?(oi===it.a?'right':oi===p?'wrong':''):''}"${p!=null?' disabled':''}><b>${L[oi]}</b><span>${esc(o)}${ex&&ex.opts&&ex.opts[oi]?`<br><small class="note">${esc(ex.opts[oi])}</small>`:''}</span></button>`).join('')}</div>
-  ${p!=null?`<p class="nt" style="margin-top:10px">${p===it.a?'✓ 答對 +3 XP':`✗ 答錯，正確答案是 (${L[it.a]})，已收進「歷屆錯題本」`}</p>
-   <div class="row" style="margin-top:6px"><button type="button" class="pri" id="exn" style="flex:1 1 220px;min-height:52px">${exS.i<exS.L.length-1?'下一題':'看結果'}</button><button type="button" id="exExp"${ex&&ex.busy?' disabled':''} style="flex:1 1 160px">${ex&&ex.busy?'AI 講解中…':ex&&!ex.err?'已講解 ✓':'🤖 請 AI 講解'}</button></div>
+  ${p!=null?`<p class="nt" style="margin-top:10px">${p===it.a?'✓ 答對 +3 XP':`✗ 答錯，正確答案是 (${L[it.a]})，已收進「試題錯題」`}</p>
+   <div class="row" style="margin-top:6px"><button type="button" class="pri" id="exn" style="flex:1 1 220px;min-height:52px">${exS.i<exS.L.length-1?'下一題':'看結果'}</button></div>
    ${ex&&ex.why?`<div class="expl">${ex.zh?`<p><b>翻譯</b>　${esc(ex.zh)}</p>`:''}<p><b>為什麼</b>　${esc(ex.why)}</p>${ex.tip?`<p><b>小技巧</b>　${esc(ex.tip)}</p>`:''}</div>`:ex&&ex.err?`<p class="note">${esc(ex.err)}</p>`:''}
-   <div class="exw"><b>題目裡不會的字？</b> ${words.length?`<span class="note">點選後按「加入背單字」。單字本裡有的字會排到背單字最前面，沒有的字會請 Claude 查好加進去。</span>
+   <div class="exw"><b>題目裡不會的字？</b> ${words.length?`<span class="note">點選後按「加入背單字」。會排到背單字最前面。</span>
     <div class="chips">${words.map(w=>{const x=exFind(w),on=exPick.has(w);return `<button type="button" data-exw="${esc(w)}" class="${on?'on':''}" aria-pressed="${on}">${esc(w)}${x?`<small>${esc(x.zh.split('；')[0])}</small>`:''}</button>`}).join('')}</div>
     <button type="button" id="exAdd" class="shu" style="margin-top:8px;min-height:46px"${exPick.size?'':' disabled'}>加入背單字（${exPick.size}）</button>`:''}
     <div class="exty"><label for="exTy" class="note">✏️ 自己打生字（可以一次打好幾個，用逗號隔開）</label>
-     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="exTy" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：reluctant, budget" style="flex:1 1 200px;min-height:46px;font-size:1.05em"><button type="button" id="exTyGo" class="shu" style="min-height:46px">＋ 加入單字本</button></div></div>${exRecH()}</div>`:''}`}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="exTy" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：食べる、約束" style="flex:1 1 200px;min-height:46px;font-size:1.05em"><button type="button" id="exTyGo" class="shu" style="min-height:46px">＋ 加入單字本</button></div></div>${exRecH()}</div>`:''}`}
 function vExamEnd(){const n=exS.L.length,r=exS.right,pp=exS.mode==='paper'?EXD.papers.find(x=>x.id===exS.arg):null;
-  return `<div class="empty"><div class="big">${pp?`${esc(pp.ex)} ${pp.y} 年 完成`:'練習完成'}</div>
-  <p>${r} / ${n} 題答對，+${exS.xp} XP。${pp?`<br>選擇題得分約 <b>${exScore()}</b> 分（${pp.ex==='統測'?'每題 2 分，選擇題滿分 '+n*2:'依學測配分，選擇題部分'}）`:''}</p>
-  <p class="note">答錯的題目都在「錯題本 → 歷屆錯題」，連續答對 2 次就會移除。</p>
-  <div class="row" style="justify-content:center">${exS.mode==='rand'?'<button type="button" class="pri" data-exs="rand">再來 10 題</button>':''}<button type="button" id="exx">回歷屆試題</button>${Object.keys(st.exW||{}).length?'<button type="button" data-exs="wrong">練習歷屆錯題</button>':''}</div></div>`}
+  return `<div class="empty"><div class="big">${pp?`${esc(pp.ex)} 第 ${pp.y} 回 完成`:'練習完成'}</div>
+  <p>${r} / ${n} 題答對${pp?`・<b>${exScore()}</b> 分`:''}，+${exS.xp} XP。</p>
+  <p class="note">答錯的題目都在「錯題本 → 試題錯題」，連續答對 2 次就會移除。</p>
+  <div class="row" style="justify-content:center">${exS.mode==='rand'?'<button type="button" class="pri" data-exs="rand">再來 10 題</button>':''}<button type="button" id="exx">回試題專區</button>${Object.keys(st.exW||{}).length?'<button type="button" data-exs="wrong">練習試題錯題</button>':''}</div></div>`}
 const MINI_EXAM=[
  {q:'“absent” 的意思是什麼？',o:['準時的','缺席的','興奮的','有禮貌的'],a:1,z:'absent 是「缺席的、不在場的」。',tip:'Tom was absent from school yesterday. = 湯姆昨天沒來上學。'},
  {q:'Please ___ my umbrella if it starts to rain.',o:['borrow','lend','borrowed','lending'],a:0,z:'borrow 是「向別人借」；lend 是「借給別人」。',tip:'句子是「如果開始下雨，請借我的傘來用」；主詞是 you，所以用原形 borrow。'},
@@ -2665,32 +2673,29 @@ function vMiniExam(){
  return `${intro}<div class="row" style="justify-content:space-between"><span class="note">第 ${miniS.i+1} / ${miniS.L.length} 題・答對 ${miniS.right}</span><button type="button" data-mini="reset">結束</button></div><div class="goal"><i style="width:${Math.round((miniS.i+(pick!=null?1:0))/miniS.L.length*100)}%"></i></div><div class="exq mini-q"><div class="mini-count">字彙・文法練習</div><div class="stem">${esc(it.q)}</div></div><div class="opts">${it.o.map((o,i)=>`<button type="button" data-mini-answer="${i}" class="${pick!=null?(i===it.a?'right':i===pick?'wrong':''):''}"${pick!=null?' disabled':''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>${pick!=null?`<div class="expl"><p><b>${pick===it.a?'✓ 答對':'✗ 答錯'}</b>　${esc(it.z)}</p><p><b>小技巧</b>　${esc(it.tip)}</p></div><div class="row" style="margin-top:10px"><button type="button" class="pri" data-mini="next" style="flex:1;min-height:52px">${miniS.i<miniS.L.length-1?'下一題':'看結果'}</button></div>`:''}`;
 }
 
-function vExam(){if(exS&&exS.mode!=='wrong')return exS.done?vExamEnd():vExamQ();
-  if(!EXD)return vMiniExam();
+function vExam(){if(!EXD)return `<h2>📝 試題專區</h2><p class="note">${exErr||'試題載入中…'}</p>`;
+  if(exS&&exS.mode!=='wrong')return exS.done?vExamEnd():vExamQ();
   const f=exF(),pool=exPool(),done=pool.filter(i=>st.exA[i.id]!=null),ok=done.filter(i=>st.exA[i.id]===1),wn=Object.keys(st.exW||{}).length;
   const chip=(k,v,on,l)=>`<button type="button" data-exf="${k}:${v}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`;
-  const subs=EXBIG[f.big].s.filter(s=>EXD.items.some(i=>i.sec===s&&(f.ex==='全部'||i.ex===f.ex)));
-  const papers=EXD.papers.filter(p=>f.ex==='全部'||p.ex===f.ex).sort((a,b)=>b.y-a.y||a.ex.localeCompare(b.ex));
-  return `<h2>📝 歷屆試題</h2><p>統測 ${EXD.papers.filter(p=>p.ex==='統測').length} 年、學測 ${EXD.papers.filter(p=>p.ex==='學測').length} 年的日文選擇題，全部線上作答，不用印考卷。答錯的題目會進<b>歷屆錯題本</b>（和單字錯題本分開）。</p>
-  <div class="seg" role="group" aria-label="考試">${['統測','學測','全部'].map(x=>chip('ex',x,f.ex===x,x)).join('')}</div>
-  <div class="lvs" style="margin-top:12px">${Object.entries(EXBIG).map(([k,b])=>`<button type="button" class="lvc exbig${f.big===k?' on':''}" data-exf="big:${k}" aria-pressed="${f.big===k}"><span class="tag">${b.t}</span><span class="note">${b.d}</span><span class="note">${EXD.items.filter(i=>b.s.includes(i.sec)&&(f.ex==='全部'||i.ex===f.ex)).length} 題</span></button>`).join('')}</div>
-  <h3>細分題型 <span class="note">不選＝全部</span></h3><div class="chips">${subs.map(s=>chip('sub',s,f.sub.includes(s),`${EXSEC[s]} <small>${EXD.items.filter(i=>i.sec===s&&(f.ex==='全部'||i.ex===f.ex)).length}</small>`)).join('')}</div>
-  <h3>年份 <span class="note">不選＝全部</span></h3><div class="chips">${exYears(f.ex).map(y=>chip('yr',y,f.yr.includes(y),y+' 年')).join('')}</div>
-  <div class="stat"><div><b>${pool.length}</b>範圍內題目</div><div><b>${done.length}</b>做過</div><div><b>${done.length?Math.round(ok.length/done.length*100):0}%</b>答對率</div><div><b>${wn}</b>歷屆錯題</div></div>
-  <div class="row"><button type="button" class="pri" data-exs="rand" style="flex:1 1 220px;min-height:56px;font-size:18px"${pool.length?'':' disabled'}>隨機 10 題（先出沒做過的）</button>${wn?`<button type="button" class="shu" data-exs="wrong" style="flex:1 1 160px">歷屆錯題（${wn}）</button>`:''}</div>
-  <p class="note">同一篇文章的題目會一起出，所以有時會多出幾題。每題答對 +3 XP，答錯也有 +1。</p>
-  <h3>整份考卷</h3><p class="note">照考卷順序從第 1 題寫到最後一題，寫完算分數（只有選擇題，非選擇題請看原始考卷）。</p>
+  const papers=EXD.papers.filter(p=>p.ex===f.ex).sort((a,b)=>a.y-b.y);
+  return `<h2>📝 試題專區</h2><p>N5～N1 模擬試題，每級 10 回，每題都有翻譯和詳解。答錯的題目會進<b>試題錯題</b>（和單字錯題分開，不佔錯題本格子）。</p>
+  <div class="seg" role="group" aria-label="級數">${LV.map(x=>chip('ex',x,f.ex===x,x)).join('')}</div>
+  <h3>${f.ex} 整回練習</h3>
   <div class="list">${papers.map(p=>{const its=EXD.items.filter(i=>i.pp===p.id),d=its.filter(i=>st.exA[i.id]!=null).length,b=(st.exBest||{})[p.id];
-    return `<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span><b>${esc(p.ex)} ${p.y} 年</b> <span class="note">${its.length} 題・做過 ${d}${b!=null?`・最高 ${b} 分`:''}</span></span>
-     <span class="row" style="gap:6px"><a class="btn" href="${esc(p.pdf)}" target="_blank" rel="noopener" style="min-height:40px">原始考卷</a><button type="button" class="pri" data-exs="paper:${esc(p.id)}">開始</button></span></div></div>`}).join('')}</div>
-  <p class="note">題目來源：技專校院入學測驗中心（統測）、大考中心（學測）公布的歷屆試題與答案。少數用圖片當選項的題目沒有收錄。</p>`}
+    return `<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span><b>第 ${p.y} 回</b> <span class="note">${its.length} 題・做過 ${d}${b!=null?`・最高 ${b} 分`:''}</span></span><button type="button" class="pri" data-exs="paper:${esc(p.id)}">開始</button></div></div>`}).join('')}</div>
+  <h3>${f.ex} 隨機練習</h3>
+  <div class="lvs">${Object.entries(EXBIG).map(([k,b])=>`<button type="button" class="lvc exbig${f.big===k?' on':''}" data-exf="big:${k}" aria-pressed="${f.big===k}"><span class="tag">${b.t}</span><span class="note">${b.d}</span></button>`).join('')}</div>
+  ${EXBIG[f.big].s.length>1?`<div class="chips" style="margin-top:10px">${EXBIG[f.big].s.map(x=>chip('sub',x,f.sub.includes(x),EXSEC[x])).join('')}</div><p class="note">題型不選＝全部</p>`:''}
+  <div class="stat"><div><b>${pool.length}</b>範圍內題目</div><div><b>${done.length}</b>做過</div><div><b>${done.length?Math.round(ok.length/done.length*100):0}%</b>答對率</div><div><b>${wn}</b>試題錯題</div></div>
+  <div class="row"><button type="button" class="pri" data-exs="rand" style="flex:1 1 220px;min-height:56px;font-size:18px"${pool.length?'':' disabled'}>隨機 10 題（先出沒做過的）</button>${wn?`<button type="button" class="shu" data-exs="wrong" style="flex:1 1 160px">試題錯題（${wn}）</button>`:''}</div>
+  <p class="note">每題答對 +3 XP，答錯也有 +1；寫完一整回再 +20。題目是參考日檢題型的原創模擬題，不是官方考古題。</p>`}
 function vExamWrong(){if(exS&&exS.mode==='wrong')return exS.done?vExamEnd():vExamQ();
   const ids=Object.keys(st.exW||{}).filter(id=>EXI[id]).sort((a,b)=>(st.exW[b].n||0)-(st.exW[a].n||0));
-  return `<p>歷屆試題答錯的題目。同一題<b>連續答對 2 次</b>才會自動消失，不能手動移除。</p>
+  return `<p>試題專區裡答錯的題目。同一題<b>連續答對 2 次</b>才會自動消失，不能手動移除。</p>
   <div class="stat"><div><b>${ids.length}</b>待克服</div><div><b>${st.exFixed||0}</b>已克服</div></div>
-  <div class="row"><button type="button" class="shu" data-exs="wrong"${ids.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">歷屆錯題練習（最多 10 題）</button><button type="button" data-v="exam" style="flex:1 1 160px">去歷屆試題</button></div>
+  <div class="row"><button type="button" class="shu" data-exs="wrong"${ids.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">試題錯題練習（最多 10 題）</button><button type="button" data-v="exam" style="flex:1 1 160px">去試題專區</button></div>
   ${!EXD?`<p class="note">${exErr||'載入中…'}</p>`:''}
-  <div class="list">${ids.map(id=>{const it=EXI[id],w=st.exW[id];return `<div class="it"><div class="row" style="gap:6px;align-items:center">${exTagH(it)}<span class="pill s0">錯 ${w.n} 次</span>${w.ok?'<span class="pill s2">連對 '+w.ok+'</span>':''}</div><div class="en" style="margin-top:4px">${it.sec==='cloze'||it.sec==='bank'||it.sec==='struct'?'文章空格 '+it.n:esc(it.q.replace(/\n/g,' ').slice(0,140))}</div></div>`}).join('')||(EXD?'<div class="empty">目前沒有歷屆錯題。</div>':'')}</div>`}
+  <div class="list">${ids.map(id=>{const it=EXI[id],w=st.exW[id];return `<div class="it"><div class="row" style="gap:6px;align-items:center">${exTagH(it)}<span class="pill s0">錯 ${w.n} 次</span>${w.ok?'<span class="pill s2">連對 '+w.ok+'</span>':''}</div><div class="en" style="margin-top:4px">${it.sec==='cloze'||it.sec==='bank'||it.sec==='struct'?'文章空格 '+it.n:esc(it.q.replace(/\n/g,' ').slice(0,140))}</div></div>`}).join('')||(EXD?'<div class="empty">目前沒有試題錯題。</div>':'')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mini){if(b.dataset.mini==='start')miniStart();else if(b.dataset.mini==='next')miniNext();else if(b.dataset.mini==='reset'){miniS=null;render()}return}
   if(b.dataset.miniAnswer!=null){miniAnswer(+b.dataset.miniAnswer);return}
@@ -2706,7 +2711,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.wt){wrongTab=b.dataset.wt;if(exS&&exS.mode==='wrong')exS=null;qz=qz&&qz.mode==='wrong'?null:qz;wc=null;render();return}
   if(b.dataset.exshow){const w=b.dataset.exshow;exOpen.has(w)?exOpen.delete(w):exOpen.add(w);render();return}
   if(b.dataset.genex){genEx(b.dataset.genex);return}
-  if(b.dataset.rate){st.rate=+b.dataset.rate;save();render();speak('This is how fast I will read.');return}
+  if(b.dataset.rate){st.rate=+b.dataset.rate;save();render();speak('このはやさでよみます。');return}
   if(b.dataset.zoom){st.zoom=+b.dataset.zoom;save();applyZoom();render();return}
   if(b.id==='exMk'){st.exMark=exMarkOn()?0:1;save();render();toast(exMarkOn()?'已開啟「歷屆 ×N」標記':'已關閉「歷屆 ×N」標記');return}});
 document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.exzoom&&exS){exS.zoom=!exS.zoom;const d=e.target.parentNode;d.classList.toggle('zoom',exS.zoom);const n=d.nextElementSibling;if(n)n.textContent='點圖片可以'+(exS.zoom?'縮回':'放大，左右滑動看')}});

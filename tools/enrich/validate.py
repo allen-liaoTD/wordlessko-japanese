@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """驗證增強資料並輸出報告。用法：python3 tools/enrich/validate.py [報告.md]
-1) data/enriched/ 單字：和 data/ 原檔逐筆比對，只允許在 tags 後面多出主題標籤
+1) data/words_*.json：和 BASE（加主題標籤之前的版本）逐筆比對，只允許 tags 後面多出主題標籤，
+   以及 ja_fixes.json 記錄的殘缺條目清理（日文版）
 2) exam/mock/ 模擬題（有這個資料夾才檢查）：語法、欄位、答案索引、重複、簡體字、亂碼
 有任何錯誤時結束碼是 1。"""
 import json,re,sys,pathlib,collections,difflib,subprocess
@@ -8,12 +9,19 @@ R=pathlib.Path(__file__).resolve().parents[2]
 TOPICS=['海洋生物','動物','飲食','生活用品','交通旅遊','校園學習','職場工作','情緒與動作']
 SIMP=set((R/'tools/enrich/simplified_chars.txt').read_text('utf8').strip())
 BAD=re.compile(r'[\ufffd\ue000-\uf8ff\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\ufeff]|[ÃÂâ][\x80-\xbf€™œ]|锟斤拷')
+BASE={'english':'f2f1a966112a48d344ae8e979f634296e2c77ea4','japanese':'908ebc727186996f64e0358212929d8701277e8e'}['japanese' if (R/'data/words_n1.json').exists() else 'english']
+# 這次有意修改的原有檔案；其他原有檔案有變動就算錯誤
+ALLOW=re.compile(r'(index\.html|data/words_\w+\.json|README\.md)$')
 err=[];warn=[];out=[]
 def E(m):err.append(m)
 def dup(p):
     k=[a for a,_ in p];
     if len(k)!=len(set(k)):raise ValueError('JSON 有重複的鍵')
     return dict(p)
+def base(rel):
+    g=subprocess.run(['git','show',f'{BASE}:{rel}'],cwd=R,capture_output=True)
+    if g.returncode:sys.exit(f'讀不到基準版本 {BASE[:7]}:{rel}，請先 git fetch')
+    return json.loads(g.stdout.decode('utf8'))
 def load(p):
     try:return json.loads(p.read_bytes().decode('utf8'),object_pairs_hook=dup)
     except Exception as e:E(f'{p.name}：JSON 讀取失敗 {e}');return None
@@ -23,10 +31,20 @@ def text(s,at,zh):
         x=sorted(set(s)&SIMP)
         if x:E(f'{at}：簡體字 {"".join(x)}')
 # ---------- 1. 單字 ----------
+FXF=R/'tools/enrich/ja_fixes.json';FX={(g['f'],g['old']['w']):g for g in (load(FXF) if FXF.exists() else [])};nfix=[0,0]
 cnt=collections.Counter();per=[];tot=tag=0;multi=collections.Counter();oldsimp=[]
 for f in sorted((R/'data').glob('words_*.json')):
-    a,b=load(f),load(R/'data/enriched'/f.name)
-    if not a or not b:continue
+    b=load(f)
+    if not b:continue
+    a=base('data/'+f.name);keep=[]
+    for x in a['words']:
+        g=FX.get((f.name,x['w']))
+        if not g:keep.append(x);continue
+        o=dict(g['old'],tags=[t for t in g['old']['tags'] if t not in TOPICS])
+        if o!=x:E(f"{f.name} {x['w']}：清理紀錄和原檔不符")
+        nfix[bool(g['new'])]+=1
+        if g['new']:keep.append(dict(g['new'],tags=o['tags']))
+    a={**a,'words':keep,'count':len(keep)}
     if {k:v for k,v in a.items() if k!='words'}!={k:v for k,v in b.items() if k!='words'}:E(f.name+'：檔頭被改動')
     if len(a['words'])!=len(b['words']) or b['count']!=len(b['words']):E(f.name+'：字數不符')
     c=collections.Counter();n=0
@@ -54,7 +72,7 @@ if M.is_dir():
         d=load(M/f'{key}.json')
         if not d:continue
         P={p['id']:p for p in d['papers']};S={p['id']:p for p in d['pas']};used=collections.Counter();by=collections.defaultdict(list)
-        if not 3<=len(P):E(ex+'：少於 3 回')
+        if len(P)!=10:E(f'{ex}：應該有 10 回，現在 {len(P)} 回')
         # 原始檔裡「正確答案寫第一個」，依序重新讀一次，和成品的答案索引核對
         src=[]
         for l in (M/f'src/{key}.txt').read_text('utf8').splitlines():
@@ -123,11 +141,12 @@ if M.is_dir():
     out+=[f"| {e} | {a} | {n} | {s['vocab']} | {s['dialog']} | {s['cloze']} | {s['struct']} | {s['reading']} | {pn} | {'/'.join(str(c[x]) for x in 'ABCD')} |" for e,a,n,s,pn,c in rows]
     out+=['',f'- 合計 {sum(r[2] for r in rows)} 題，每題都有繁體中文翻譯和詳解，每篇文章都有全文翻譯。',f'- 和歷屆試題（{len(past["items"])} 題）、彼此之間比對，最高相似度 {mx[0]:.2f}（{mx[1]} 和 {mx[2]}），門檻 0.75。',f'- 正確答案剛好是最長選項的比例：{lens[0]/lens[1]:.0%}（隨機約 25%）。','']
 # ---------- 3. 原檔沒動 ----------
-g=subprocess.run(['git','diff','--name-status','origin/main','--'],cwd=R,capture_output=True,text=True)
-ch=[l for l in g.stdout.splitlines() if not l.startswith('A')]
-if g.returncode:warn.append('無法和 origin/main 比對')
-elif ch:E('改動或刪除了原有檔案：'+'、'.join(ch))
-out+=['## 3. 檢查結果','',f'- 原有檔案（含 index.html、data/、exam/data.json）和 origin/main 比對：{"無法比對" if g.returncode else "有改動" if ch else "沒有任何改動，只有新增"}',f'- 錯誤：{len(err)}',*['  - '+e for e in err[:50]],f'- 提醒：{len(warn)}',*['  - '+w for w in warn[:20]]]
+g=subprocess.run(['git','diff','--name-status',BASE,'--'],cwd=R,capture_output=True,text=True)
+ch0=[l for l in g.stdout.splitlines() if not l.startswith('A')];ch=[l for l in ch0 if not(l[0]=='M' and ALLOW.match(l[2:]))]
+if g.returncode:warn.append('無法和基準版本比對')
+elif ch:E('改動或刪除了不該動的檔案：'+'、'.join(ch))
+out+=['## 3. 檢查結果','',f'- 有修改的原有檔案：{"、".join(l[2:] for l in ch0) or "無"}；其他原有檔案（含 exam/data.json）和基準版本 {BASE[:7]} 相同：{"否" if ch else "是"}',f'- 錯誤：{len(err)}',*['  - '+e for e in err[:50]],f'- 提醒：{len(warn)}',*['  - '+w for w in warn[:20]]]
+if FX:out.append(f'- 殘缺條目清理：清除 {nfix[0]} 筆、修正 {nfix[1]} 筆，和 ja_fixes.json 逐筆核對，其餘單字除了主題標籤都沒有變')
 if oldsimp:out.append(f'- 原檔中文欄位疑似有簡體字或日文漢字的字（本次沒有改）：{len(oldsimp)} 個，例如 {"、".join(oldsimp[:12])}')
 out+=['','**結果：'+('❌ 未通過' if err else '✅ 全部通過')+'**']
 rep='# 驗證報告\n\n由 `python3 tools/enrich/validate.py` 自動產生。\n\n'+'\n'.join(out)+'\n'

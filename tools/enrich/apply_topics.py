@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把主題分類標籤「加」進單字的 tags（絕不刪除、不改順序），輸出到 data/enriched/，原檔不動。
+"""把主題分類標籤「加」進單字的 tags（絕不刪除、不改順序），直接寫回 data/words_*.json；重複執行結果相同。
 分類表：topics_*.txt，@主題 開頭換主題，後面是以空白分隔的單字（字裡的空格寫成 _；尾端 _ = 不採用的候選字，會略過）。
 用法：python3 tools/enrich/apply_topics.py <分類表.txt>"""
 import json,sys,pathlib,collections
@@ -15,13 +15,13 @@ def load(p):
             m[w.replace('_',' ')].add(t)
     return m
 if __name__=='__main__':
-    m=load(sys.argv[1]);out=R/'data/enriched';out.mkdir(exist_ok=True);seen=set();cnt=collections.Counter();n=tagged=0
+    m=load(sys.argv[1]);out=R/'data';seen=set();cnt=collections.Counter();n=tagged=0
     for f in sorted((R/'data').glob('words_*.json')):
         d=json.loads(f.read_text('utf8'))
         for w in d['words']:
             n+=1;ts=[t for t in TOPICS if t in m.get(w['w'],())]
             if w['w'] in m:seen.add(w['w'])
             w['tags']=w['tags']+[t for t in ts if t not in w['tags']];cnt.update(ts);tagged+=bool(ts)
-        (out/f.name).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))+('\n' if f.read_text('utf8').endswith('\n') else ''),'utf8')
+        nl='\n' if f.read_text('utf8').endswith('\n') else '';(out/f.name).write_text(json.dumps(d,ensure_ascii=False,separators=(',',':'))+nl,'utf8')
     miss=sorted(set(m)-seen)
     print('總字數',n,'有主題',tagged,dict(cnt));print('分類表裡找不到的字',miss)

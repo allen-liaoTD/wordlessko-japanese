@@ -783,10 +783,12 @@ const dueList=()=>all().filter(x=>{const c=st.cards[x.w];return c&&c.b>=1&&c.due
 const RG=['入門','初級','中級','中高級','高級'];
 const rng=()=>{const r=Array.isArray(st.rng)?st.rng.map(Number):[0,4];let [a,b]=r;a=Number.isInteger(a)&&a>=0&&a<=4?a:0;b=Number.isInteger(b)&&b>=0&&b<=4?b:4;return a<=b?[a,b]:[b,a]};
 const inRng=x=>{if(x.own)return true;const l=lvOf(x),[a,b]=rng();return l>=a&&l<=b};
-const TAGS=['JLPT N5','JLPT N4','JLPT N3','JLPT N2','JLPT N1'];
+/* 主題分類標籤（單字 tags 裡和考試標籤放在一起；產生方式見 tools/enrich/） */
+const TOPICS=['海洋生物','動物','飲食','生活用品','交通旅遊','校園學習','職場工作','情緒與動作'];
+const TAGS=['JLPT N5','JLPT N4','JLPT N3','JLPT N2','JLPT N1',...TOPICS];
 const targetTags=()=>Array.isArray(st.targetTags)?st.targetTags:[];
 const inTarget=x=>{const ts=targetTags();if(!ts.length)return true;const have=Array.isArray(x.tags)?x.tags:[];return st.targetMode==='all'?ts.every(t=>have.includes(t)):ts.some(t=>have.includes(t))};
-function targetH(){const ts=targetTags();return `<div class="tagbox"><div class="row" style="justify-content:space-between;align-items:baseline"><b>目標標籤</b><span class="note">${ts.length?(st.targetMode==='all'?'同時符合全部':'符合任一個'):'未選＝全部'}</span></div><div class="chips">${TAGS.map(t=>`<button type="button" data-tg="${esc(t)}" class="${ts.includes(t)?'on':''}" aria-pressed="${ts.includes(t)}">${t}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button type="button" data-tgm="any" class="${st.targetMode!=='all'?'on':''}">聯集：符合任一標籤</button><button type="button" data-tgm="all" class="${st.targetMode==='all'?'on':''}">交集：同時符合</button></div></div>`}
+function targetH(){const ts=targetTags();return `<div class="tagbox"><div class="row" style="justify-content:space-between;align-items:baseline"><b>目標標籤</b><span class="note">${ts.length?(st.targetMode==='all'?'同時符合全部':'符合任一個'):'未選＝全部'}</span></div>${[['考試',TAGS.filter(t=>!TOPICS.includes(t))],['主題',TOPICS]].map(([n,T])=>`<div class="note" style="margin-top:8px">${n}</div><div class="chips" role="group" aria-label="${n}標籤">${T.map(t=>`<button type="button" data-tg="${esc(t)}" class="${ts.includes(t)?'on':''}" aria-pressed="${ts.includes(t)}">${t}</button>`).join('')}</div>`).join('')}<div class="row" style="margin-top:6px"><button type="button" data-tgm="any" class="${st.targetMode!=='all'?'on':''}">聯集：符合任一標籤</button><button type="button" data-tgm="all" class="${st.targetMode==='all'?'on':''}">交集：同時符合</button></div><p class="note" style="margin:6px 0 0">想看「N5 的飲食單字」：兩個都點，再選「交集」。</p></div>`}
 
 const newList=()=>{const P=st.exPri||[],N=all().filter(x=>inTarget(x)&&(!st.cards[x.w]||!st.cards[x.w].b)&&(inRng(x)||P.includes(x.w)));return [...N.filter(x=>P.includes(x.w)),...shuffle(N.filter(x=>x.own&&!P.includes(x.w))),...shuffle(N.filter(x=>!x.own&&!P.includes(x.w)))]};
 const wrongList=()=>Object.keys(st.wrong).map(byW).filter(Boolean);

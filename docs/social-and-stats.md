@@ -1,10 +1,10 @@
 # 社群預覽圖與角色統計：安裝步驟
 
-這個分支只新增檔案，**沒有改 `index.html`**。下面兩處貼上後才會生效。
+下面 3 段程式碼**已經貼進 `index.html`**，留在這裡方便對照，不用再貼一次。還沒做的是：執行 SQL、合併到 `main`。
 
 ## 1. 社群分享預覽
 
-把這段貼進 `index.html` 的 `<head>`，放在 `<title>` 下一行：
+`index.html` 的 `<head>`，`<title>` 下一行（已貼上）：
 
 ```html
 <!-- 社群分享預覽（X / Threads / Facebook / LINE / Discord） -->
@@ -34,13 +34,13 @@
 ## 2. 角色統計
 
 1. Supabase → SQL Editor 執行 英文版 repo 的 `supabase-hero-stats.sql`（兩版共用，英文版執行過就不用再執行）。
-2. `index.html` 最下面，`<script src="gacha.js"></script>` 前面加一行：
+2. `index.html` 最下面，`<script src="gacha.js"></script>` 前面（已貼上）：
 
 ```html
 <script src="hero-stats.js"></script>
 ```
 
-3. `index.html` 的 `function btEnd(r)` 開頭，把 `if(BT.over)return;BT.over=r;` 換成：
+3. `index.html` 的 `function btEnd(r)` 開頭，把 `if(BT.over)return;BT.over=r;` 換成（已貼上）：
 
 ```js
 if(BT.over)return;BT.over=r;if(!TESTQ&&!STAGE&&window.HX_HERO_STATS)HX_HERO_STATS.report(cloudSession?cloudClient:null,{roomId:BT.roomId,ai:!!(BT.bot&&BT.opp&&BT.opp.ai),hero:myH(),opp:oppH(),win:r==='win'});

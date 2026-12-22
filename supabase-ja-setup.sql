@@ -192,6 +192,120 @@ $function$;
 revoke all on function public.battle_room_enter(text, boolean, text) from public, anon;
 grant execute on function public.battle_room_enter(text, boolean, text) to authenticated;
 
+-- ---------- 5. 管理後台（admin.html）用：日文版的送鑽石、審核單字 ----------
+create or replace function public.admin_grant_diamonds_ja(
+  p_amount   integer,
+  p_user_id  uuid default null,
+  p_nickname text default null
+) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_admin   uuid := auth.uid();
+  v_target  uuid;
+  v_count   int;
+  v_nick    text;
+  v_old     int;
+  v_new     int;
+begin
+  if v_admin is null or not public.is_admin() then
+    raise exception '沒有管理員權限' using errcode = '42501';
+  end if;
+  if p_amount is null or p_amount = 0 or p_amount > 100000 or p_amount < -100000 then
+    raise exception '鑽石數量必須是 1～100000（或 -100000～-1）';
+  end if;
+  if to_regclass('public.game_saves_ja') is null then
+    raise exception '找不到 public.game_saves_ja 資料表';
+  end if;
+
+  if p_user_id is not null then
+    v_target := p_user_id;
+  else
+    select count(*) into v_count from public.game_saves_ja
+      where lower(trim(state->>'nick')) = lower(trim(p_nickname));
+    if v_count = 0 then raise exception '找不到暱稱「%」的玩家', p_nickname; end if;
+    if v_count > 1 then raise exception '暱稱「%」有 % 位玩家，請改用 user_id', p_nickname, v_count; end if;
+    select user_id into v_target from public.game_saves_ja
+      where lower(trim(state->>'nick')) = lower(trim(p_nickname)) limit 1;
+  end if;
+
+  select coalesce((state->>'dia')::int, 0), state->>'nick'
+    into v_old, v_nick
+    from public.game_saves_ja where user_id = v_target for update;
+  if not found then raise exception '找不到這位玩家的雲端存檔（可能從未登入同步）'; end if;
+
+  v_new := greatest(0, v_old + p_amount);
+  update public.game_saves_ja
+     set state = jsonb_set(state, '{dia}', to_jsonb(v_new), true),
+         revision = revision + 1,
+         updated_at = now()
+   where user_id = v_target;
+
+  insert into public.admin_actions (admin_id, action, target, target_nick, amount, detail)
+  values (v_admin, 'grant_diamonds', v_target, v_nick, p_amount, jsonb_build_object('old', v_old, 'new', v_new));
+
+  return jsonb_build_object('user_id', v_target, 'nickname', v_nick, 'old_dia', v_old, 'new_dia', v_new);
+end $$;
+revoke all on function public.admin_grant_diamonds_ja(integer, uuid, text) from public, anon;
+grant execute on function public.admin_grant_diamonds_ja(integer, uuid, text) to authenticated;
+
+create or replace function public.admin_review_word_request_ja(p_id bigint, p_approve boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  r public.word_override_requests_ja;
+begin
+  if not public.is_admin() then
+    raise exception '沒有管理員權限';
+  end if;
+
+  select * into r from public.word_override_requests_ja where id = p_id for update;
+  if not found then
+    raise exception '找不到這筆申請';
+  end if;
+  if r.status <> 'pending' then
+    return jsonb_build_object('status', r.status, 'msg', '這筆已經處理過了');
+  end if;
+
+  if p_approve then
+    insert into public.word_overrides_ja as o (w, pos, zh, ex, exz, tags, disabled, updated_at)
+    values (
+      lower(r.w),
+      r.pos, r.zh, r.ex, r.exz, r.tags,
+      coalesce(r.disabled, false),
+      now()
+    )
+    -- 只蓋有提供的欄位，沒提供的保留原本覆寫
+    on conflict (w) do update set
+      pos        = coalesce(r.pos, o.pos),
+      zh         = coalesce(r.zh, o.zh),
+      ex         = coalesce(r.ex, o.ex),
+      exz        = coalesce(r.exz, o.exz),
+      tags       = coalesce(r.tags, o.tags),
+      disabled   = coalesce(r.disabled, o.disabled),
+      updated_at = now();
+  end if;
+
+  update public.word_override_requests_ja
+     set status = case when p_approve then 'approved' else 'rejected' end,
+         reviewed_at = now(),
+         reviewed_by = auth.uid()
+   where id = p_id;
+
+  insert into public.admin_actions (admin_id, action, target, detail)
+  values (auth.uid(), case when p_approve then 'word_override_approve' else 'word_override_reject' end,
+          r.user_id, jsonb_build_object('w', r.w, 'zh', r.zh, 'request_id', r.id));
+
+  return jsonb_build_object('status', case when p_approve then 'approved' else 'rejected' end, 'w', r.w);
+end;
+$$;
+
+revoke all on function public.admin_review_word_request_ja(bigint, boolean) from public, anon;
+grant execute on function public.admin_review_word_request_ja(bigint, boolean) to authenticated;
+
 commit;
 
 -- 檢查：select count(*) from public.game_saves_ja;  select * from public.hero_leaderboard_public_ja limit 5;

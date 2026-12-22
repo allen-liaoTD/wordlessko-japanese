@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3a2400">
-<title>管理後台｜詞窮必敗</title>
+<title>管理後台｜詞窮必敗 日文版</title>
 <style>
 :root{--bg:#fffaf0;--card:#fff;--ink:#2b2118;--mute:#7a6a58;--line:#e8dcc8;--pri:#e8590c;--ok:#2f855a;--bad:#c53030}
 *{box-sizing:border-box}
@@ -166,7 +166,7 @@ async function grantDia(){const by=$('dBy').value,to=($('dTo').value||'').trim()
   if(by==='uid'&&!/^[0-9a-fA-F-]{36}$/.test(to)){ST.msg='✗ user_id 格式不正確（UUID）';renderTab();return}
   if(!confirm(`確定${amt>0?'發送':'扣除'} ${Math.abs(amt)} 顆鑽石給「${to}」？`))return;
   ST.busy=true;ST.msg='';renderTab();const args=by==='uid'?{p_amount:amt,p_user_id:to,p_nickname:null}:{p_amount:amt,p_user_id:null,p_nickname:to};
-  const {data,error}=await sb.rpc('admin_grant_diamonds',args);ST.busy=false;
+  const {data,error}=await sb.rpc('admin_grant_diamonds_ja',args);ST.busy=false;
   ST.msg=error?'✗ '+error.message:`✓ 已${amt>0?'發送':'扣除'}給 ${data.nickname||to}（${String(data.user_id).slice(0,8)}…）：${data.old_dia} → ${data.new_dia} 顆`;renderTab()}
 
 /* ---------- 單字屬性覆寫 ---------- */
@@ -174,7 +174,7 @@ const FILES=['words_basic.json','words_exam.json','words_adv.json','idioms.json'
 async function loadWords(){if(ST.words){woSearch();renderTab();return}ST.wordErr='';const out=[],seen=new Set();
   for(const f of FILES){try{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();for(const w of j.words||[]){const k=String(w.w).toLowerCase();if(!k||seen.has(k))continue;seen.add(k);out.push(w)}}catch(e){}}
   ST.words=out;if(!out.length)ST.wordErr='讀不到 data/*.json 字庫';await woLoadOv();woSearch();renderTab()}
-async function woLoadOv(){const {data,error}=await sb.from('word_overrides').select('*').limit(5000);if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
+async function woLoadOv(){const {data,error}=await sb.from('word_overrides_ja').select('*').limit(5000);if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
 function woSearch(){const q=ST.woQ.trim().toLowerCase();if(!q){WIDX=[];return}
   const a=[];for(const w of ST.words){if(a.length>=30)break;if(String(w.w).toLowerCase().includes(q)||String(w.zh||'').includes(ST.woQ.trim()))a.push(w)}WIDX=a}
 function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeout(()=>{loadWords.on=0;loadWords()},0)}
@@ -198,10 +198,10 @@ function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeo
 const woErr=t=>{const m=String((t&&(t.message||t.code))||t||'未知錯誤');return /does not exist|schema cache|PGRST202|404/i.test(m)?'請先在 Supabase SQL Editor 執行 supabase-hero-overrides-v2.19.sql（'+m+'）':/w_display/.test(m)?'word_overrides 缺 w_display 欄位，請執行 supabase-hero-overrides-v2.19.sql':/JWT|session|401|42501|permission|row-level|管理員/i.test(m)?'沒有寫入權限（請確認用管理員帳號登入）：'+m:m};
 /* 單字覆寫寫入：以前只 upsert 不看結果，RLS 擋下 UPDATE 時 PostgREST 是「靜默 0 列」，所以提示成功卻沒改到。
    現在走 admin_save_word_override（函式內檢查 is_admin 並回傳真正寫入的資料列），再讀回比對。 */
-async function woWrite(row){const r=await sb.rpc('admin_save_word_override',{p:row});
+async function woWrite(row){const r=await sb.rpc('admin_save_word_override_ja',{p:row});
   if(!r.error&&r.data&&r.data.w)return r.data;
   const m=String((r.error&&(r.error.message||r.error.code))||'');
-  if(/does not exist|schema cache|PGRST202|404/i.test(m)){const {data,error}=await sb.from('word_overrides').upsert(row,{onConflict:'w'}).select('*').maybeSingle();if(error)throw error;if(!data||!data.w)throw new Error('資料庫沒有寫入任何資料（可能沒有管理員權限或登入已過期）');return data}
+  if(/does not exist|schema cache|PGRST202|404/i.test(m)){const {data,error}=await sb.from('word_overrides_ja').upsert(row,{onConflict:'w'}).select('*').maybeSingle();if(error)throw error;if(!data||!data.w)throw new Error('資料庫沒有寫入任何資料（可能沒有管理員權限或登入已過期）');return data}
   throw (r.error||new Error('寫入失敗'))}
 async function woSave(){const e=ST.woEdit,key=String(e.w).toLowerCase();const tags=[...document.querySelectorAll('[data-tag]')].filter(x=>x.checked).map(x=>x.dataset.tag);
   const dw=($('wDisp').value||'').trim().slice(0,60)||e.w;if(!/^[A-Za-z][A-Za-z'’\- ]*$/.test(dw)){ST.msg='✗ 英文單字只能有英文字母、空格、- 和 .';renderTab();return}
@@ -209,13 +209,13 @@ async function woSave(){const e=ST.woEdit,key=String(e.w).toLowerCase();const ta
   ST.busy=true;ST.msg='寫入中…';renderTab();
   try{const saved=await woWrite(row);
     WO_CACHE={...WO_CACHE,[key]:saved};
-    const {data:chk,error:ce}=await sb.from('word_overrides').select('w,w_display,zh,pos,ex,exz,disabled').eq('w',key).maybeSingle();
+    const {data:chk,error:ce}=await sb.from('word_overrides_ja').select('w,w_display,zh,pos,ex,exz,disabled').eq('w',key).maybeSingle();
     if(ce)throw ce;if(!chk)throw new Error('寫入後讀不到這筆資料，請重試');
     if((chk.w_display||'')!==(saved.w_display||'')||(chk.zh||'')!==(saved.zh||''))throw new Error('資料庫回傳的內容與剛才寫入的不同，請重試');
     ST.woEdit=null;ST.msg='✓ 已儲存「'+(chk.w_display||chk.w)+'」（'+(chk.zh||'沿用原中文')+'）→ 所有玩家重整遊戲後套用'
   }catch(err){ST.msg='✗ 儲存失敗：'+woErr(err)}
   ST.busy=false;await woLoadOv();renderTab()}
-async function woDelete(){const w=String(ST.woEdit.w).toLowerCase();if(!confirm('確定刪除 '+w+' 的覆寫？'))return;const {error}=await sb.from('word_overrides').delete().eq('w',w);ST.msg=error?'✗ '+error.message:'✓ 已刪除覆寫';ST.woEdit=null;await woLoadOv();renderTab()}
+async function woDelete(){const w=String(ST.woEdit.w).toLowerCase();if(!confirm('確定刪除 '+w+' 的覆寫？'))return;const {error}=await sb.from('word_overrides_ja').delete().eq('w',w);ST.msg=error?'✗ '+error.message:'✓ 已刪除覆寫';ST.woEdit=null;await woLoadOv();renderTab()}
 
 /* ---------- 角色上／下架（hero_overrides：所有人可讀、僅 admin 可寫；走 SECURITY DEFINER 函式） ---------- */
 let HERO=null;
@@ -250,7 +250,7 @@ async function heroRemove(id){if(!confirm('移除 '+id+' 的覆寫？會回到�
 
 /* ---------- 待審單字修改（一般玩家送來的，核准才寫入正式 word_overrides） ---------- */
 let WOQ=null;
-async function woqLoad(){const {data,error}=await sb.from('word_override_requests').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(200);
+async function woqLoad(){const {data,error}=await sb.from('word_override_requests_ja').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(200);
   if(error){WOQ={err:error.message,rows:[]};return}WOQ={err:'',rows:data||[]};renderTab()}
 function woqH(){if(!WOQ&&!woqLoad.on){woqLoad.on=1;setTimeout(()=>{woqLoad.on=0;woqLoad()},0)}
   if(!WOQ)return `<div class="card"><p class="note">讀取中…</p></div>`;
@@ -260,7 +260,7 @@ function woqH(){if(!WOQ&&!woqLoad.on){woqLoad.on=1;setTimeout(()=>{woqLoad.on=0;
   ${WOQ.rows.map(r=>`<div class="item"><b>${esc(r.w)}</b> → ${esc(r.zh||'（未改）')}${r.lv!=null?` <span class="note">難度 ${['簡單','普通','困難','極難','地獄'][r.lv]||''}</span>`:''} <span class="note">${esc(String(r.created_at||'').slice(0,16).replace('T',' '))}</span>
   <div class="row"><button class="btn pri" type="button" data-woq="${r.id}" data-woq-ok="1">核准並同步</button><button class="btn bad" type="button" data-woq="${r.id}">退回</button></div></div>`).join('')}</div>`}
 async function woqAct(id,ok){if(ok&&!confirm('核准後所有玩家都會看到這個修改，確定？'))return;if(!ok&&!confirm('確定退回這筆修改？'))return;
-  const {data,error}=await sb.rpc('admin_review_word_request',{p_id:id,p_approve:ok});
+  const {data,error}=await sb.rpc('admin_review_word_request_ja',{p_id:id,p_approve:ok});
   ST.msg=error?'✗ '+error.message:(ok?'✓ 已核准並同步':'✓ 已退回');WOQ=null;WO_CACHE={};woLoadOv().then(()=>{});renderTab()}
 
 /* ---------- 啟動 ---------- */

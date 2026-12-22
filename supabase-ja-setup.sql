@@ -1,0 +1,197 @@
+-- Wordless KO 日文版：Supabase 設定（和英文版共用同一個專案 rhlgufsaeymadzdczmns）
+-- 用法：Supabase → SQL Editor → 整份貼上 → Run。可以重複執行，不會刪掉任何資料。
+-- 前提：英文版的 SQL 都已執行過（game_saves、hero_leaderboard、word_overrides、word_override_requests、admins、is_admin()）。
+-- 做的事：
+--   1. 建立日文版自己的資料表（*_ja），日文版的進度、排行、單字修改和英文版完全分開，不會互相覆蓋；
+--   2. 對戰房間多兩種環境 ja（日文版）、jstg（日文測試版），隨機配對只會配到同一個版本的玩家；
+--   英文版前端完全不用改，照常運作。
+
+begin;
+
+-- ---------- 1. 日文版存檔 ----------
+create table if not exists public.game_saves_ja (like public.game_saves including all);
+alter table public.game_saves_ja enable row level security;
+revoke all on public.game_saves_ja from anon, authenticated;
+grant select, insert, update, delete on public.game_saves_ja to authenticated;
+drop policy if exists "ja saves own read" on public.game_saves_ja;
+create policy "ja saves own read" on public.game_saves_ja for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "ja saves own insert" on public.game_saves_ja;
+create policy "ja saves own insert" on public.game_saves_ja for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "ja saves own update" on public.game_saves_ja;
+create policy "ja saves own update" on public.game_saves_ja for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "ja saves own delete" on public.game_saves_ja;
+create policy "ja saves own delete" on public.game_saves_ja for delete to authenticated using (user_id = (select auth.uid()));
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'game_saves_ja') then
+    execute 'alter publication supabase_realtime add table public.game_saves_ja';
+  end if;
+end $$;
+
+-- ---------- 2. 日文版世界排行 ----------
+create table if not exists public.hero_leaderboard_ja (like public.hero_leaderboard including all);
+alter table public.hero_leaderboard_ja enable row level security;
+revoke all on public.hero_leaderboard_ja from anon, authenticated;
+grant insert, update, delete, select on public.hero_leaderboard_ja to authenticated;
+drop policy if exists "ja lb own read" on public.hero_leaderboard_ja;
+create policy "ja lb own read" on public.hero_leaderboard_ja for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "ja lb own insert" on public.hero_leaderboard_ja;
+create policy "ja lb own insert" on public.hero_leaderboard_ja for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "ja lb own update" on public.hero_leaderboard_ja;
+create policy "ja lb own update" on public.hero_leaderboard_ja for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "ja lb own delete" on public.hero_leaderboard_ja;
+create policy "ja lb own delete" on public.hero_leaderboard_ja for delete to authenticated using (user_id = (select auth.uid()));
+create or replace view public.hero_leaderboard_public_ja with (security_barrier = true) as
+  select nickname, avatar_key, score, frame_key, title_key from public.hero_leaderboard_ja;
+revoke all on public.hero_leaderboard_public_ja from public, anon, authenticated;
+grant select on public.hero_leaderboard_public_ja to anon, authenticated;
+
+-- ---------- 3. 日文版單字覆寫（作者修改）＋ 同學送審 ----------
+create table if not exists public.word_overrides_ja (like public.word_overrides including all);
+alter table public.word_overrides_ja enable row level security;
+revoke all on public.word_overrides_ja from anon, authenticated;
+grant select on public.word_overrides_ja to anon, authenticated;
+grant insert, update, delete on public.word_overrides_ja to authenticated;
+drop policy if exists "ja wo read" on public.word_overrides_ja;
+create policy "ja wo read" on public.word_overrides_ja for select to anon, authenticated using (true);
+drop policy if exists "ja wo admin insert" on public.word_overrides_ja;
+create policy "ja wo admin insert" on public.word_overrides_ja for insert to authenticated with check (public.is_admin());
+drop policy if exists "ja wo admin update" on public.word_overrides_ja;
+create policy "ja wo admin update" on public.word_overrides_ja for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "ja wo admin delete" on public.word_overrides_ja;
+create policy "ja wo admin delete" on public.word_overrides_ja for delete to authenticated using (public.is_admin());
+
+create table if not exists public.word_override_requests_ja (like public.word_override_requests including all);
+alter table public.word_override_requests_ja enable row level security;
+revoke all on public.word_override_requests_ja from anon, authenticated;
+grant select, insert, update, delete on public.word_override_requests_ja to authenticated;
+grant insert on public.word_override_requests_ja to anon;
+drop policy if exists "ja wor insert" on public.word_override_requests_ja;
+create policy "ja wor insert" on public.word_override_requests_ja for insert to anon, authenticated
+  with check (status = 'pending' and reviewed_at is null and reviewed_by is null);
+drop policy if exists "ja wor read" on public.word_override_requests_ja;
+create policy "ja wor read" on public.word_override_requests_ja for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "ja wor admin update" on public.word_override_requests_ja;
+create policy "ja wor admin update" on public.word_override_requests_ja for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "ja wor admin delete" on public.word_override_requests_ja;
+create policy "ja wor admin delete" on public.word_override_requests_ja for delete to authenticated using (public.is_admin());
+
+create or replace function public.admin_save_word_override_ja(p jsonb)
+returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_w   text := lower(trim(coalesce(p->>'w', '')));
+  v_row public.word_overrides_ja;
+begin
+  if auth.uid() is null or not public.is_admin() then
+    raise exception '沒有管理員權限' using errcode = '42501';
+  end if;
+  if v_w = '' or char_length(v_w) > 60 then
+    raise exception '單字長度必須是 1～60';
+  end if;
+
+  insert into public.word_overrides_ja as o (w, pos, zh, ex, exz, tags, disabled, w_display, updated_at)
+  values (
+    v_w,
+    nullif(trim(p->>'pos'), ''), nullif(trim(p->>'zh'), ''), nullif(trim(p->>'ex'), ''), nullif(trim(p->>'exz'), ''),
+    case when jsonb_typeof(p->'tags') = 'array' then array(select jsonb_array_elements_text(p->'tags')) else null end,
+    coalesce((p->>'disabled')::boolean, false),
+    nullif(trim(p->>'w_display'), ''),
+    now()
+  )
+  on conflict (w) do update set
+    pos        = excluded.pos,
+    zh         = excluded.zh,
+    ex         = excluded.ex,
+    exz        = excluded.exz,
+    tags       = excluded.tags,
+    disabled   = excluded.disabled,
+    w_display  = excluded.w_display,
+    updated_at = now()
+  returning * into v_row;
+
+  if v_row.w is null then
+    raise exception '沒有寫入任何資料（權限不足）';
+  end if;
+
+  insert into public.admin_actions (admin_id, action, target, detail)
+  values (auth.uid(), 'word_override_save_ja', null,
+          jsonb_build_object('w', v_row.w, 'w_display', v_row.w_display, 'zh', v_row.zh, 'disabled', v_row.disabled));
+
+  return to_jsonb(v_row);
+end $$;
+revoke all on function public.admin_save_word_override_ja(jsonb) from public, anon;
+grant execute on function public.admin_save_word_override_ja(jsonb) to authenticated;
+
+-- ---------- 4. 對戰：多兩種環境 ja / jstg（只改 env 那一行，其餘和 v2.7 一樣） ----------
+alter table public.battle_rooms drop constraint if exists battle_rooms_env_chk;
+alter table public.battle_rooms add constraint battle_rooms_env_chk check (env in ('pub','stg','ja','jstg'));
+
+create or replace function public.battle_room_enter(p_room_code text default null, p_matchmaking boolean default false, p_env text default 'pub')
+returns table(room_id uuid, room_code text, role text, status text)
+language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_env text := case when p_env in ('stg','ja','jstg') then p_env else 'pub' end;
+  v_room public.battle_rooms%rowtype;
+  v_code text;
+  v_role text;
+begin
+  if v_uid is null then raise exception '需要登入才能進行真人對戰'; end if;
+  perform pg_advisory_xact_lock(hashtext('hero-english:battle-room-enter'));
+
+  -- 1) 同一個帳號重新整理或短暫斷線：回到自己還沒結束的房間（前端每 2.5 秒會呼叫這支來確認同學是否已加入）
+  select * into v_room from public.battle_rooms r
+   where (r.host_id = v_uid or r.guest_id = v_uid)
+     and r.env = v_env
+     and r.status in ('waiting','playing') and r.expires_at > now()
+   order by r.created_at desc limit 1 for update;
+  if found then
+    v_role := case when v_room.host_id = v_uid then 'host' else 'guest' end;
+    return query select v_room.room_id, v_room.room_code, v_role, v_room.status;
+    return;
+  end if;
+
+  if p_matchmaking then
+    -- 2) 隨機配對：找同一 env 最早、尚未過期的等待房間加入
+    select * into v_room from public.battle_rooms r
+     where r.status = 'waiting' and r.guest_id is null and r.host_id <> v_uid and r.env = v_env and r.expires_at > now()
+     order by r.created_at asc limit 1 for update;
+    if found then
+      update public.battle_rooms set guest_id = v_uid, status = 'playing', expires_at = now() + interval '2 hours'
+       where public.battle_rooms.room_id = v_room.room_id returning * into v_room;
+      return query select v_room.room_id, v_room.room_code, 'guest'::text, v_room.status;
+      return;
+    end if;
+    v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    while exists (select 1 from public.battle_rooms r where r.room_code = v_code) loop
+      v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+    end loop;
+  else
+    v_code := upper(regexp_replace(coalesce(p_room_code,''), '[^A-Z0-9]', '', 'g'));
+    if length(v_code) < 4 or length(v_code) > 8 then raise exception '房間代碼格式錯誤'; end if;
+    select * into v_room from public.battle_rooms r where r.room_code = v_code and r.env = v_env and r.expires_at > now() for update;
+    if found then
+      if v_room.status <> 'waiting' or v_room.guest_id is not null then raise exception '房間已滿或已結束'; end if;
+      if v_room.host_id = v_uid then raise exception '這是你建立的房間，請等待同學加入'; end if;
+      update public.battle_rooms set guest_id = v_uid, status = 'playing', expires_at = now() + interval '2 hours'
+       where public.battle_rooms.room_id = v_room.room_id returning * into v_room;
+      return query select v_room.room_id, v_room.room_code, 'guest'::text, v_room.status;
+      return;
+    end if;
+    delete from public.battle_rooms r where r.room_code = v_code and r.env = v_env and r.expires_at <= now();
+  end if;
+
+  insert into public.battle_rooms(room_code, host_id, status, expires_at, env)
+   values (v_code, v_uid, 'waiting', now() + interval '2 minutes', v_env) returning * into v_room;
+  return query select v_room.room_id, v_room.room_code, 'host'::text, v_room.status;
+end;
+$function$;
+revoke all on function public.battle_room_enter(text, boolean, text) from public, anon;
+grant execute on function public.battle_room_enter(text, boolean, text) to authenticated;
+
+commit;
+
+-- 檢查：select count(*) from public.game_saves_ja;  select * from public.hero_leaderboard_public_ja limit 5;

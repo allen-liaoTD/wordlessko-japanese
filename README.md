@@ -1,19 +1,27 @@
 # Wordless KO -Japanese（詞窮必敗・日文版）
 
-JLPT N5～N1 單字資料庫，格式仿 Wordless KO -English 的 `data/words_*.json`。
+英文版 Wordless KO 的完整日文版：角色、對戰、商店、抽獎、成就、排行榜、介面都一樣，只換成 JLPT 單字。
 
+- 網址（開啟 GitHub Pages 後）：https://allen-liaotd.github.io/wordlessko-japanese/
+- 作者測試模式：網址後面加 `?stage=1`
+
+## 單字資料（data/）
 | 檔案 | 等級 | 筆數 |
 |---|---|---|
-| data/words_n1.json | N1 | 3475 |
-| data/words_n2.json | N2 | 1842 |
-| data/words_n3.json | N3 | 1835 |
-| data/words_n4.json | N4 | 612 |
-| data/words_n5.json | N5 | 666 |
+| words_n5.json | N5 | 697 |
+| words_n4.json | N4 | 649 |
+| words_n3.json | N3 | 1779 |
+| words_n2.json | N2 | 1834 |
+| words_n1.json | N1 | 3471 |
 
-## 每筆欄位
-- `id`：`漢字|假名`
-- `w` 單字、`kana` 讀音、`lv` 等級（來自 JLPT_vocab_ALL.json，未改動）
-- `pos` 詞性代號：W 外來語、N 名詞、V 動詞、Pv 複合動詞、Na な形容詞、I い形容詞、A 副詞、An 擬聲擬態語、P 片語、G 文法、D 疊語、K 敬語
-- `zh` 中文、`ex` 例句、`exz` 例句翻譯（AI 生成，可修改）
+每筆：`w` 單字、`kana` 讀音、`pc` 詞性代號、`pos` 畫面顯示的「讀音｜詞性」、`zh` 中文、`ex` 例句、`exz` 例句翻譯、`lv`（0＝N5 … 4＝N1）。
+同一個寫法有兩種讀音時，比較難的那筆寫成「漢字（かな）」。跨等級重複的字保留比較簡單的等級（`docs/duplicates.txt`）。
 
-`docs/duplicates.txt`：原檔中跨等級重複、只保留第一次出現的 75 筆。
+## Supabase
+和英文版共用同一個專案，但日文版有自己的資料表（`*_ja`），進度不會互相覆蓋。
+第一次使用前，到 Supabase → SQL Editor 執行 `supabase-ja-setup.sql`（可重複執行）。
+
+## 和英文版不同的地方
+- 難度 = N5～N1；發音用日文語音，唸假名讀音。
+- 本機存檔 key：`japub1`／`jatest`（和英文版分開）。
+- 暫時沒有：歷屆試題、每日聽力閱讀（還沒有日文題庫）。

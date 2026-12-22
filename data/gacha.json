@@ -1,0 +1,99 @@
+{
+  "version": "2026-12-20-draft",
+  "_note": "草稿：只給 gacha-preview.html 預覽用，正式版 index.html 尚未讀取。機率單位為 %，每個池加總 = 100。",
+  "currency": {
+    "ticket": { "name": "抽獎券", "icon": "ticket", "xmasIcon": "candycane", "xmasIconUntil": "2026-12-30T23:59:59+08:00", "_icon": "聖誕活動期間顯示拐杖糖，過了 xmasIconUntil 自動換回紅色票券" },
+    "frag_legend": { "name": "傳說通用碎片", "icon": "puzzle_gold", "_icon": "畫面上是金色拼圖塊 SVG（gacha.js）" },
+    "frag_epic": { "name": "史詩通用碎片", "icon": "puzzle_purple", "_icon": "畫面上是紫色拼圖塊 SVG（gacha.js）" },
+    "frag_xmas": { "name": "聖誕造型碎片", "icon": "🎄" }
+  },
+  "tickets": {
+    "daily_quest": { "per": 2, "chance": 1.0, "note": "每日任務每完成 1 項必得 2 張（每日任務不再送鑽石）" },
+    "login_streak": { "cycle": 7, "odd": 5, "even": 10, "day7": 20, "note": "連續登入 7 天一輪：第 1、3、5 天 5 張；第 2、4、6 天 10 張；第 7 天 20 張（登入不再送鑽石）" },
+    "daily_free_cap": { "max": 100, "note": "遊玩掉落＋每日任務＋登入獎勵，每天最多 100 張（00:00 重置）；鑽石購買不算" },
+    "drop_on_finish": { "per": 1, "chance": 0.2, "sources": ["battle", "quiz_level", "wrong_quiz", "learn_10"], "daily_cap": "daily_free_cap", "note": "對戰／測驗關卡／錯題關卡／背單字 10 個，每完成 1 場 20% 掉 1 張（算進每日免費上限 100 張）" },
+    "buy_with_diamond": { "price": 30, "per": 1, "note": "不算進每日免費上限，也不受上限限制" }
+  },
+  "rarity": {
+    "common": { "name": "一般", "glow": "white" },
+    "rare": { "name": "稀有", "glow": "blue" },
+    "epic": { "name": "史詩", "glow": "purple" },
+    "legend": { "name": "傳說", "glow": "gold" },
+    "xmas": { "name": "聖誕限定", "glow": "gold" }
+  },
+  "heroTier": {
+    "_note": "提案：依目前價格分級（≥200 傳說、120～180 史詩），可再調整",
+    "legend": ["h8", "h10", "h11", "h12"],
+    "epic": ["h5", "h6", "h7", "h9"]
+  },
+  "pools": {
+    "normal": {
+      "name": "一般抽獎",
+      "theme": "normal",
+      "cost": { "ticket": 1 },
+      "multi": 10,
+      "items": [
+        { "id": "n_hero_legend", "name": "整隻傳說角色", "icon": "👑", "rarity": "legend", "pct": 1, "give": { "type": "hero", "tier": "legend" }, "dup": { "diamond": 200 } },
+        { "id": "n_hero_epic", "name": "整隻史詩角色", "icon": "🦸", "rarity": "epic", "pct": 3, "give": { "type": "hero", "tier": "epic" }, "dup": { "diamond": 80 } },
+        { "id": "n_frag_legend5", "name": "傳說通用碎片 ×5", "icon": "🟨", "rarity": "epic", "pct": 6, "give": { "frag_legend": 5 } },
+        { "id": "n_frag_epic5", "name": "史詩通用碎片 ×5", "icon": "🟪", "rarity": "rare", "pct": 15, "give": { "frag_epic": 5 } },
+        { "id": "n_dia100", "name": "鑽石 ×100", "icon": "💎", "rarity": "epic", "pct": 2, "give": { "diamond": 100 } },
+        { "id": "n_dia50", "name": "鑽石 ×50", "icon": "💎", "rarity": "rare", "pct": 5, "give": { "diamond": 50 } },
+        { "id": "n_dia20", "name": "鑽石 ×20", "icon": "💎", "rarity": "common", "pct": 18, "give": { "diamond": 20 } },
+        { "id": "n_dia10", "name": "鑽石 ×10", "icon": "💎", "rarity": "common", "pct": 35, "give": { "diamond": 10 } },
+        { "id": "n_cosmetic", "name": "常駐頭像／頭像框", "icon": "🖼️", "rarity": "rare", "pct": 15, "give": { "type": "cosmetic", "from": ["avatar", "frame"] }, "dup": { "diamond": 15 } }
+      ],
+      "pity": [
+        { "every": 20, "kind": "soft", "minItems": ["n_frag_legend5", "n_frag_epic5", "n_cosmetic", "n_dia50", "n_dia100", "n_hero_epic", "n_hero_legend"], "fallback": "n_frag_epic5", "note": "20 抽小保底：至少碎片 ×5／頭像框／50 鑽" },
+        { "every": 100, "kind": "hard", "item": "n_hero_legend", "note": "100 抽大保底必出整隻傳說角色（抽到傳說角色後重新計算）" }
+      ]
+    },
+    "xmas": {
+      "name": "聖誕限定抽獎",
+      "theme": "xmas",
+      "endAt": "2026-12-30T23:59:59+08:00",
+      "cost": { "ticket": 1 },
+      "multi": 10,
+      "items": [
+        { "id": "x_skin", "name": "聖誕永久造型（洛倫／火焰老爺）", "icon": "🎅", "rarity": "xmas", "pct": 1, "give": { "type": "skin", "from": ["xmas_h12", "xmas_h11"], "preferUnowned": true }, "dup": { "diamond": 250 } },
+        { "id": "x_cosmetic", "name": "聖誕限定外觀", "icon": "🎁", "rarity": "epic", "pct": 8, "give": { "type": "cosmetic", "from": ["av_gingerbread", "av_snowman", "av_reindeer", "fr_lights", "fr_snowsilver", "fr_hollygold", "bg_xmas_snow"] }, "dup": { "diamond": 20 } },
+        { "id": "x_frag10", "name": "聖誕造型碎片 ×10", "icon": "🎄", "rarity": "epic", "pct": 6, "give": { "frag_xmas": 10 } },
+        { "id": "x_frag5", "name": "聖誕造型碎片 ×5", "icon": "🎄", "rarity": "rare", "pct": 15, "give": { "frag_xmas": 5 } },
+        { "id": "x_fragGen5", "name": "史詩／傳說通用碎片 ×5", "icon": "🧩", "rarity": "rare", "pct": 14.5, "give": { "oneOf": [{ "frag_epic": 5 }, { "frag_legend": 5 }] } },
+        { "id": "x_dia50", "name": "鑽石 ×50", "icon": "💎", "rarity": "rare", "pct": 3.5, "give": { "diamond": 50 } },
+        { "id": "x_dia100", "name": "鑽石 ×100", "icon": "💎", "rarity": "epic", "pct": 1.5, "give": { "diamond": 100 } },
+        { "id": "x_dia10", "name": "鑽石 ×10", "icon": "💎", "rarity": "common", "pct": 30.5, "give": { "diamond": 10 } },
+        { "id": "x_dia20", "name": "鑽石 ×20", "icon": "💎", "rarity": "common", "pct": 20, "give": { "diamond": 20 } }
+      ],
+      "_split": "規格「鑽石 50／100：5%」拆成 50 顆 3.5%＋100 顆 1.5%；「鑽石 10／20：50%」拆成 10 顆 30%＋20 顆 20%；聖誕永久造型 1.5% 調成 1%，多的 0.5% 補進 10 顆（變 30.5%）；重複角色／造型改成直接給鑽石（史詩 80、傳說 200、聖誕造型 250）",
+      "pity": [
+        { "every": 20, "kind": "soft", "minItems": ["x_frag5", "x_frag10", "x_cosmetic", "x_skin"], "fallback": "x_frag5", "note": "20 抽小保底：至少聖誕碎片 ×5" },
+        { "every": 100, "kind": "hard", "item": "x_skin", "unownedOnly": true, "note": "100 抽大保底必出未擁有的聖誕永久造型" }
+      ]
+    }
+  },
+  "exchange": [
+    { "id": "ex_epic", "name": "史詩角色（任選 1 隻）", "icon": "🦸", "cost": { "frag_epic": 30 }, "give": { "type": "hero", "tier": "epic", "choose": true } },
+    { "id": "ex_legend", "name": "傳說角色（任選 1 隻）", "icon": "👑", "cost": { "frag_legend": 50 }, "give": { "type": "hero", "tier": "legend", "choose": true } },
+    { "id": "ex_xmas_h12", "name": "洛倫 聖誕永久造型", "icon": "🎅", "cost": { "frag_xmas": 60 }, "give": { "type": "skin", "id": "xmas_h12" } },
+    { "id": "ex_xmas_h11", "name": "火焰老爺 聖誕永久造型", "icon": "🎅", "cost": { "frag_xmas": 60 }, "give": { "type": "skin", "id": "xmas_h11" } },
+    { "id": "ex_ticket", "name": "抽獎券 ×1", "icon": "🎟️", "cost": { "diamond": 30 }, "give": { "ticket": 1 } }
+  ],
+  "cosmetics": {
+    "av_gingerbread": { "name": "薑餅人勇者頭像", "icon": "🍪", "kind": "avatar" },
+    "av_snowman": { "name": "紅圍巾雪人頭像", "icon": "⛄", "kind": "avatar" },
+    "av_reindeer": { "name": "馴鹿角 Q 版頭像", "icon": "🦌", "kind": "avatar" },
+    "fr_lights": { "name": "閃爍彩燈頭像框", "icon": "💡", "kind": "frame" },
+    "fr_snowsilver": { "name": "雪花銀頭像框", "icon": "❄️", "kind": "frame" },
+    "fr_hollygold": { "name": "冬青花圈金頭像框", "icon": "🌿", "kind": "frame" },
+    "bg_xmas_snow": { "name": "聖誕節雪花背景（永久）", "icon": "🏰", "kind": "background" },
+    "xmas_h12": { "name": "洛倫 聖誕永久造型", "icon": "🎅", "kind": "skin" },
+    "xmas_h11": { "name": "火焰老爺 聖誕永久造型", "icon": "🎅", "kind": "skin" }
+  },
+  "integrationNotes": [
+    "取消角色限免（FREEH）：已用鑽石或限免拿到的角色維持永久擁有；之後不再免費試用，改由抽獎／碎片取得",
+    "聖誕雪花背景改成聖誕池獎品，抽到永久擁有；未擁有者在 12/30 後不再自動套用",
+    "抽獎券：每日任務完成 1 項 +1；對戰、測驗關卡、錯題關卡、背單字 10 個完成時 20% 掉 1 張，無每日上限；30 鑽石換 1 張",
+    "保底計數分池記錄；大保底觸發或抽到對應大獎後歸零"
+  ]
+}

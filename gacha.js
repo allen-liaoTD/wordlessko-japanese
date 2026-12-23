@@ -174,7 +174,7 @@ function rulesH() { const td = API().today(), used = freeUsed(td), mx = FREE_MAX
   <li><b>連續登入</b>（7 天一輪）：第 1、3、5 天 ${L.odd || 5} 張；第 2、4、6 天 ${L.even || 10} 張；第 7 天 ${L.day7 || 20} 張</li>
   <li><b>好友送禮</b>：每位好友每天可以送你 1 張，每天最多收 10 張</li>
   <li><b>鑽石購買</b>：💎 ${T.buy_with_diamond.price} 換 1 張</li></ol>
-  <p>前四種每天最多 <b>${mx} 張</b>（00:00 重置），超過的不會發；<b>鑽石購買不算在上限裡</b>，也不會被擋。</p></div>`; }
+  <p>前四種每天最多 <b>${mx} 張</b>（00:00 重置），超過的不會發（好友送的會排隊，隔天自動補發）；<b>鑽石購買不算在上限裡</b>，也不會被擋。</p></div>`; }
 function ticketBuyH() { const s = st(), tp = CFG.tickets.buy_with_diamond.price, d = s.dia || 0;
   return `<div class="gc-tbuy"><span class="ic">${tIco()}</span><div class="gc-tbt"><b>抽獎券</b><small>擁有 ${G().ticket} 張・💎 ${d}</small></div>${[1, 10].map(n => { const c = tp * n, ok = d >= c;
     return `<button type="button" class="gc-btn${n > 1 ? ' ten' : ''}" data-tbuy="${n}"${ok ? '' : ' disabled'} aria-label="用 ${c} 鑽石買 ${n} 張抽獎券">×${n}<small>💎 ${c}</small>${ok ? '' : `<em>還差 ${c - d}</em>`}</button>`; }).join('')}</div>`; }

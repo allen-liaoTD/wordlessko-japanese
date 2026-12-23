@@ -17,6 +17,7 @@ main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .tabs button{flex:0 0 auto;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:inherit;font-size:15px;color:var(--ink)}
 .tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.nd{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:#d32f2f;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 0 0 2px #fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
 .card h3{margin:0 0 8px;font-size:17px}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
@@ -75,9 +76,15 @@ function gateH(){
     <div class="row" style="justify-content:center"><button class="btn" id="logout">登出</button><a class="btn pri" href="./">返回首頁</a></div></div></div>`;
   return null;
 }
+/* 紅點：還沒處理的單字回報（wo）和玩家修改申請（woq），登入後就讀，處理完會更新 */
+const PEND={wo:0,woq:0},PENDT={wo:'個待修單字',woq:'筆待審修改'};
+const ndH=k=>PEND[k]?`<span class="nd" aria-label="${PEND[k]} ${PENDT[k]}">${PEND[k]>99?'99+':PEND[k]}</span>`:'';
+function pendPaint(){for(const k in PEND){const b=document.querySelector(`[data-tab="${k}"]`);if(!b)continue;const o=b.querySelector('.nd');if(o)o.remove();b.insertAdjacentHTML('beforeend',ndH(k))}}
+async function pendLoad(){if(!ST.isAdmin)return;const [a,b]=await Promise.all([sb.from('word_reports').select('w').eq('lang',WR_LANG).eq('status','pending').limit(1000),sb.from('word_override_requests_ja').select('id').eq('status','pending').limit(200)]);
+  if(!a.error)PEND.wo=new Set((a.data||[]).map(x=>x.w)).size;if(!b.error)PEND.woq=(b.data||[]).length;pendPaint()}
 function shellH(){
-  const t=[['ann','📢 公告管理'],['fb','💬 回報／投訴'],['dia','💎 發送鑽石'],['wo','📝 修改單字'+(WR&&WR.rows.length?`（${wrGroups().length}）`:'')],['woq','⏳ 待審單字修改'],['hero','📦 角色上／下架'],['hs','🎨 角色編輯器']];
-  return `<div class="tabs">${t.map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}">${l}</button>`).join('')}</div><div id="tab">${tabH()}</div>`;
+  const t=[['ann','📢 公告管理'],['fb','💬 回報／投訴'],['dia','💎 發送鑽石'],['wo','📝 修改單字'],['woq','⏳ 待審單字修改'],['hero','📦 角色上／下架'],['hs','🎨 角色編輯器']];
+  return `<div class="tabs">${t.map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}">${l}${ndH(k)}</button>`).join('')}</div><div id="tab">${tabH()}</div>`;
 }
 const hsH=()=>`<div class="card"><h3>🎨 角色視覺化編輯器</h3><p class="note">編輯角色外觀、數值、技能與台詞，按「匯出 heroes.json」下載結果。修改會自動暫存並同步到 Supabase（換手機或電腦也能載入）；按「匯出遊戲用 heroes.json」可下載遊戲要用的資料。僅管理員可開啟。</p><div class="row" style="margin-top:0"><a class="btn pri" href="hero-studio.html" target="_blank" rel="noopener">全螢幕開啟</a></div><iframe src="hero-studio.html" title="角色編輯器" style="width:100%;height:80vh;min-height:520px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div>`;
 const tabH=()=>({ann:annH,fb:fbH,dia:diaH,wo:woH,woq:woqH,hero:heroH,hs:hsH})[ST.tab]();
@@ -127,7 +134,7 @@ async function sendOtp(){ST.email=($('em')&&$('em').value||ST.email).trim();if(!
 async function verifyOtp(){const token=($('otp')&&$('otp').value||'').replace(/\s/g,'');if(!token){ST.msg='✗ 請輸入驗證碼';paint();return}
   ST.busy=true;paint();try{const {error}=await sb.auth.verifyOtp({email:ST.email,token,type:'email'});if(error)throw error;await refreshUser();ST.otp=false;ST.msg=ST.isAdmin?'':'沒有管理員權限'}catch(e){ST.msg='✗ '+(e.message||'登入失敗')}ST.busy=false;afterLogin()}
 async function logout(){await sb.auth.signOut();ST.user=null;ST.isAdmin=false;ST.otp=false;ST.msg='';ST.words=null;WO_CACHE={};paint()}
-function afterLogin(){paint();if(ST.isAdmin){if(ST.tab==='fb')loadFb();if(ST.tab==='wo'&&!ST.words)loadWords();if(ST.tab==='woq')WOQ=null}}
+function afterLogin(){paint();if(ST.isAdmin){pendLoad().catch(()=>{});if(ST.tab==='fb')loadFb();if(ST.tab==='wo'&&!ST.words)loadWords();if(ST.tab==='woq')WOQ=null}}
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){ST.user=null;ST.isAdmin=false;paint()}});
 
 /* ---------- 公告 ---------- */
@@ -228,7 +235,7 @@ async function woDelete(){const w=String(ST.woEdit.w).toLowerCase();if(!confirm(
 const WR_LANG='ja',WLV=['N5','N4','N3','N2','N1'],WRK={content:'單字問題',level:'難度問題',other:'其他'};let WR=null;
 async function wrLoad(){const {data,error}=await sb.from('word_reports').select('*').eq('lang',WR_LANG).eq('status','pending').order('created_at',{ascending:true}).limit(1000);WR=error?{err:error.message,rows:[]}:{err:'',rows:data||[]};wrTab()}
 /* 重畫目前分頁並更新分頁上的待審數（保留上方訊息） */
-function wrTab(){const b=document.querySelector('[data-tab="wo"]');if(b)b.textContent='📝 修改單字'+(WR&&WR.rows.length?`（${wrGroups().length}）`:'');if(ST.tab==='wo')renderTab()}
+function wrTab(){if(WR&&!WR.err)PEND.wo=wrGroups().length;pendPaint();if(ST.tab==='wo')renderTab()}
 function wrGroups(){const m=new Map();for(const r of WR?WR.rows:[]){if(!m.has(r.w))m.set(r.w,[]);m.get(r.w).push(r)}return [...m].map(([w,L])=>({w,L})).sort((a,b)=>b.L.length-a.L.length)}
 const wrWord=w=>(ST.words||[]).find(x=>String(x.w).toLowerCase()===String(w).toLowerCase());
 function wrOrig(w){const x=wrWord(w);return x?`<p class="note">原字庫：${esc(x.pos||'')} ${esc(x.zh||'')}・${WLV[x.lv]||'未分級'}${x.ex?`<br>${esc(x.ex)}${x.exz?`<br>${esc(x.exz)}`:''}`:''}</p>`:''}
@@ -287,7 +294,7 @@ async function heroRemove(id){if(!confirm('移除 '+id+' 的覆寫？會回到�
 /* ---------- 待審單字修改（一般玩家送來的，核准才寫入正式 word_overrides） ---------- */
 let WOQ=null;
 async function woqLoad(){const {data,error}=await sb.from('word_override_requests_ja').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(200);
-  if(error){WOQ={err:error.message,rows:[]};return}WOQ={err:'',rows:data||[]};renderTab()}
+  if(error){WOQ={err:error.message,rows:[]};return}WOQ={err:'',rows:data||[]};PEND.woq=WOQ.rows.length;pendPaint();renderTab()}
 function woqH(){if(!WOQ&&!woqLoad.on){woqLoad.on=1;setTimeout(()=>{woqLoad.on=0;woqLoad()},0)}
   if(!WOQ)return `<div class="card"><p class="note">讀取中…</p></div>`;
   if(WOQ.err)return `<div class="card"><span class="bad">讀取失敗：${esc(WOQ.err)}</span>${/does not exist|schema cache/i.test(WOQ.err)?'<p class="note">請先在 Supabase SQL Editor 執行 supabase-admin-requests.sql</p>':''}</div>`;
@@ -300,7 +307,7 @@ async function woqAct(id,ok){if(ok&&!confirm('核准後所有玩家都會看到�
   ST.msg=error?'✗ '+error.message:(ok?'✓ 已核准並同步':'✓ 已退回');WOQ=null;WO_CACHE={};woLoadOv().then(()=>{});renderTab()}
 
 /* ---------- 啟動 ---------- */
-(async()=>{try{await refreshUser();paint();if(ST.isAdmin&&ST.tab==='ann')annLoad()}catch(e){$('app').innerHTML=`<p class="bad" style="text-align:center">載入失敗：${esc(e.message||e)}</p>`}})();
+(async()=>{try{await refreshUser();paint();if(ST.isAdmin)pendLoad().catch(()=>{});if(ST.isAdmin&&ST.tab==='ann')annLoad()}catch(e){$('app').innerHTML=`<p class="bad" style="text-align:center">載入失敗：${esc(e.message||e)}</p>`}})();
 </script>
 </body>
 </html>

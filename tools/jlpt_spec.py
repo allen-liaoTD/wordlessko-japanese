@@ -22,6 +22,6 @@ SPEC={
 }
 THREE={'listen_quick','listen_utterance'}      # 三選一
 SPOKEN={'listen_quick','listen_utterance','listen_gist'}  # 選項用念的，作答前不顯示
-SETS=5
+SETS=10
 if __name__=='__main__':
     for l,s in SPEC.items():print(l,sum(s.values()),'聽解',sum(v for k,v in s.items() if k.startswith('listen')))

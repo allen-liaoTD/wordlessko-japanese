@@ -21,7 +21,7 @@
 
 ## 3. 檢查結果
 
-- 有修改的原有檔案：README.md、data/words_n1.json、data/words_n2.json、data/words_n3.json、data/words_n4.json、data/words_n5.json、index.html；其他原有檔案（含 exam/data.json）和基準版本 908ebc7 相同：是
+- 有修改的原有檔案：README.md、admin.html、bgm.js、data/words_n1.json、data/words_n2.json、data/words_n3.json、data/words_n4.json、data/words_n5.json、gacha.css、index.html、staging/index.html；其他原有檔案（含 exam/data.json）和基準版本 908ebc7 相同：是
 - 錯誤：0
 - 提醒：0
 - 殘缺條目清理：清除 26 筆、修正 41 筆，和 ja_fixes.json 逐筆核對，其餘單字除了主題標籤都沒有變

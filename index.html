@@ -407,6 +407,7 @@ html.testmode header::after{content:'🧪';margin-left:6px}
 <script src="hero-art.js"></script>
 <script src="jlpt.js"></script>
 <script src="word-report.js"></script>
+<script src="guest-battle.js"></script>
 <script>
 {
 
@@ -1789,15 +1790,15 @@ async function fgSend(id){const f=st.friends[id];if(!f||FG.busy)return;if(!cloud
   FG.busy=true;render();try{if(cloudReady)await cloudSaveNow();const {data,error}=await cloudClient.rpc('friend_gift_send_ja',{p_to_uid:id,p_from_uid:st.uid,p_from_name:nick()});if(error)throw error;
     const t=today();st.fg={d:t,to:[...new Set([...(st.fg&&st.fg.d===t?st.fg.to||[]:[]),id])]};FG.sent=[...new Set([...(FG.day===t?FG.sent:[]),id])];FG.day=t;FG.err='';save();toast(`已送 ${f.n} 1 張抽獎券（今天 ${(data&&data.sent_today)||fgSent().length} / ${FG_MAX}）`)}
   catch(e){FG.err=fgErr(e);toast(FG.err)}finally{FG.busy=false;render()}}
-async function frInvite(id){const f=st.friends[id];if(!f)return;if(!cloudClient||!cloudSession){toast('真人對戰要先登入帳號；也可以先跟機器人練習');go('me');return}
+async function frInvite(id){const f=st.friends[id];if(!f)return;
   const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''),url=location.origin+location.pathname+'?room='+code,msg=`${nick()} 邀請你來《詞窮必敗 日文版》單字對戰！房間代碼 ${code}，點連結直接進房：${url}`;
   let ok=false;try{if(navigator.share){await navigator.share({title:'詞窮必敗 日文版 對戰邀請',text:msg});ok=true}}catch(e){}if(!ok)try{await navigator.clipboard.writeText(msg);ok=true}catch(e){}
   toast(ok?`邀請已${navigator.share?'分享':'複製'}，傳給 ${f.n}；房間代碼 ${code}，你先進房等他`:`房間代碼 ${code}，請告訴 ${f.n} 輸入這個代碼`);go('battle');btJoin(code)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fgift],[data-finv]');if(!b)return;if(b.dataset.fgift)fgSend(b.dataset.fgift);else frInvite(b.dataset.finv)});
-/* 從邀請連結（?room=代碼）打開：登入後直接進房；沒登入就先把代碼填好 */
+/* 從邀請連結（?room=代碼）打開：不用登入，連線準備好就直接進房 */
 const ROOMQ=((location.search.match(/[?&]room=([A-Za-z0-9]{4,8})(&|$)/)||[])[1]||'').toUpperCase();
-function roomQGo(){if(!ROOMQ||roomQGo.done||!nick())return;let n=0;const tick=()=>{if(roomQGo.done)return;if(cloudSession&&cloudReady){roomQGo.done=1;try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]room=[^&]*/,'').replace(/^&/,'?'))}catch(e){}go('battle');btJoin(ROOMQ);return}
-  if(++n>20||(!cloudLoading&&!cloudSession&&n>4)){roomQGo.done=1;go('battle');setTimeout(()=>{const c=$('btCode');if(c)c.value=ROOMQ},50);toast(`好友邀請你對戰（房間 ${ROOMQ}），先到「我的資料」登入再按「進入」`);return}setTimeout(tick,600)};tick()}
+function roomQGo(){if(!ROOMQ||roomQGo.done||roomQGo.on||!nick())return;roomQGo.on=1;let n=0;const tick=()=>{if(++n<=20&&!(cloudClient&&!cloudLoading&&(!cloudSession||cloudReady))){setTimeout(tick,600);return}
+  roomQGo.done=1;try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]room=[^&]*/,'').replace(/^&/,'?'))}catch(e){}go('battle');btJoin(ROOMQ)};tick()}
 /* ---------- 個人造型：頭像、外框、稱號 ---------- */
 const FR={fr0:['基本白框',0],fr1:['金色',30],fr2:['火焰',60],fr3:['薄荷',60],fr4:['彩虹',100],fr5:['星空',150],fr6:['鑽石',200]};
 const TT={auto:['依等級自動',0],t1:['單字獵人',20],t2:['錯題終結者',40],t3:['夜貓讀書人',40],t4:['商管群戰士',60],t5:['日文翻身王',100],t6:['地獄倖存者',150],t7:['傳說級背單字機器',200]};
@@ -2149,7 +2150,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#logAdd,[data-lo
   else logSet(LOGP.items.filter((_,i)=>i!==+b.dataset.logd))});
 /* ---------- 公告與補償（db: ann/<id>，只有作者能寫） ---------- */
 /* 更新紀錄：每次更新都加一筆在最上面。更新進到公開版後，每個人的信箱會出現這則公告，可以簽收 💎10 */
-const CHANGELOG=[{v:'2026-12-25',t:'日文版 v1.3：藍色主題與好友新功能',items:['🔵 日文版換成藍色主題，和橘色的英文版一眼就能分辨','🗑️ 信箱的信可以刪除（有鑽石的要先簽收）','⚔️ 好友可以「邀請對戰」：自動產生房間代碼和連結','🎁 每天可以送好友 1 張抽獎券，最多 5 位','🔐 「我的資料」最上面就能註冊或綁定 Email','🧙 限免期間所有角色不用領，直接出戰；角色卡會顯示難度星數；史詩、傳說角色改成只能抽獎或用碎片取得','🎯 選多個難度時，最高難度固定出 40%，其他難度平分 60%']},{v:'2026-12-24',t:'日文版 v1.2：完整模擬卷＋聽力',items:['📝 試題專區新增 N5～N1 完整模擬卷，每級 5 回，題數比照正式日檢，全部附翻譯和詳解','🎧 加入聽解題：男女聲對話、可以重播、0.8x／1.0x 語速，作答後才看得到逐字稿','🎯 新增「依題型練習」：勾選漢字讀法、文脈規定、文法、讀解、聽解等，只練想練的','📕 試題錯題不再佔用單字錯題本的格子']},{v:'2026-12-23',t:'日文版 v1.1：試題專區',items:['📝 新增「試題專區」：N5～N1 模擬試題各 10 回，每題都有翻譯和詳解（在「學習」裡面）','🔤 對戰、測驗關卡、錯題本作答時改成顯示假名，不顯示漢字；答完才看得到漢字']},{v:'2026-12-22',t:'Wordless KO 日文版上線',items:['🇯🇵 JLPT N5～N1 共 8430 個單字，每個字都有讀音、中文、詞性和例句','🎚️ 難度改成 N5～N1，可以在學習、測驗、對戰選範圍','⚔️ 角色、對戰、商店、抽獎、成就、排行榜都和英文版一樣','🔊 發音改成日文語音（唸假名讀音）']}];
+const CHANGELOG=[{v:'2026-12-25',t:'日文版 v1.3：藍色主題與好友新功能',items:['🔵 日文版換成藍色主題，和橘色的英文版一眼就能分辨','🗑️ 信箱的信可以刪除（有鑽石的要先簽收）','⚔️ 好友可以「邀請對戰」：自動產生房間代碼和連結','🎁 每天可以送好友 1 張抽獎券，最多 5 位','🔐 「我的資料」最上面就能註冊或綁定 Email','🧙 限免期間所有角色不用領，直接出戰；角色卡會顯示難度星數；史詩、傳說角色改成只能抽獎或用碎片取得','🎯 選多個難度時，最高難度固定出 40%，其他難度平分 60%','⚔️ 不用登入也能和真人對戰：隨機配對或輸入同一個房間代碼；18 秒沒人就先跟電腦打，同學進來會自動切換','⚡ 對戰答對停 0.5 秒、答錯停 1 秒就換下一題','🚩 單字有錯可以按紅色三角形回報，回報後自己不會再抽到','🏷️ 單字本可以用主題篩選，例如飲食、交通旅遊、校園學習','🏆 英、日文版合併排行榜，稱號分成金、銀、銅','🔤 作答時選項和同一場對戰不會出現同音字；看不懂假名可以打開「顯示漢字」']},{v:'2026-12-24',t:'日文版 v1.2：完整模擬卷＋聽力',items:['📝 試題專區新增 N5～N1 完整模擬卷，每級 5 回，題數比照正式日檢，全部附翻譯和詳解','🎧 加入聽解題：男女聲對話、可以重播、0.8x／1.0x 語速，作答後才看得到逐字稿','🎯 新增「依題型練習」：勾選漢字讀法、文脈規定、文法、讀解、聽解等，只練想練的','📕 試題錯題不再佔用單字錯題本的格子']},{v:'2026-12-23',t:'日文版 v1.1：試題專區',items:['📝 新增「試題專區」：N5～N1 模擬試題各 10 回，每題都有翻譯和詳解（在「學習」裡面）','🔤 對戰、測驗關卡、錯題本作答時改成顯示假名，不顯示漢字；答完才看得到漢字']},{v:'2026-12-22',t:'Wordless KO 日文版上線',items:['🇯🇵 JLPT N5～N1 共 8430 個單字，每個字都有讀音、中文、詞性和例句','🎚️ 難度改成 N5～N1，可以在學習、測驗、對戰選範圍','⚔️ 角色、對戰、商店、抽獎、成就、排行榜都和英文版一樣','🔊 發音改成日文語音（唸假名讀音）']}];
 CHANGELOG.splice(0,CHANGELOG.length,...CHANGELOG.filter(c=>STAGE||!c.stg));/* stg:1＝只在測試版顯示的更新紀錄 */
 const CLGIFT=10;
 const clAnn=()=>CHANGELOG.map(c=>({id:'cl-'+c.v,title:'更新紀錄：'+c.t,text:c.items.map(x=>'・'+x).join('\n')+`\n\n謝謝大家一起用單字本，送你 💎${CLGIFT}！`,at:c.v.slice(0,10)+'T00:00:00',gn:CLGIFT}));
@@ -2374,38 +2375,74 @@ function btNew(code){return {sa:0,code,cid:CID,resend:0,pollT:null,r:null,hp:hmx
    1. 等待中的房主：確認同學已加入（status=playing）就重新廣播自己的狀態；
    2. 還沒看到對手時，兩邊都每 2.5 秒重送一次，避免任何一方的第一則廣播漏掉就永遠卡在等待畫面。 */
 function startRoomPoll(game){
-  if(!game||game.bot||game.pollT||!cloudClient)return;
+  if(!game||game.bot||game.pollT||!game.c)return;
   game.pollT=setInterval(async function(){
     if(BT!==game||game.over){clearInterval(game.pollT);game.pollT=null;return}
     if(game.opp){clearInterval(game.pollT);game.pollT=null;if(view==='battle')render();return}
     try{
-      const res=await cloudClient.rpc('battle_room_enter',{p_room_code:null,p_matchmaking:!!game.mm,p_env:STAGE?'jstg':'ja'});
+      const res=await game.c.rpc('battle_room_enter',{p_room_code:null,p_matchmaking:!!game.mm,p_env:STAGE?'jstg':'ja'});
       const r=res.data&&res.data[0];
       if(BT!==game||game.over)return;
       if(r&&r.room_id===game.roomId){if(r.role)game.role=r.role;if(r.status==='playing'){game.resend=(game.resend||0)+1;game.force=1;btSend()}}
     }catch(e){}
   },2500)}
 function stopRoomPoll(game){if(game&&game.pollT){clearInterval(game.pollT);game.pollT=null}}
-async function btJoin(code,options={}){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!options.matchmaking&&code.length<4){toast('房間代碼要 4–8 個日文或數字');return}
-  if(!cloudClient||!cloudSession){toast('訪客連不到同學的房間，先幫你配對電腦對手');go('battle');btAiMatch();return}
-  if(BT)btLeave();await battleClosePromise.catch(()=>{});const user=cloudSession.user;if(!user||!user.id){toast('登入狀態已失效，請重新登入。');return}
-  if(STAGE&&!options.matchmaking&&!code.startsWith('STG'))code='STG'+code.slice(0,5);let {data:rows,error}=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking,p_env:STAGE?'jstg':'ja'});if(error&&/p_env|function|404/.test(String(error.message||error.code||''))){const r2=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking});rows=r2.data;error=r2.error}if(options.matchmaking&&!MM){if(rows&&rows[0])Promise.resolve(cloudClient.rpc('battle_room_close',{p_room_id:rows[0].room_id})).catch(()=>{});return}if(error||!Array.isArray(rows)||!rows[0]){if(!options.matchmaking)toast('建立或加入房間失敗：'+((error&&error.message)||'請先在 Supabase 執行新版 SQL'));return}
-  const room=rows[0],game=btNew(room.room_code);game.roomId=room.room_id;game.role=room.role;game.mm=!!options.matchmaking;BT=game;
-  try{const ch=cloudClient.channel(battleChannelName(room.room_id),{config:{private:true}});game.r={ch,leave:()=>cloudClient.removeChannel(ch)};
-    ch.on('broadcast',{event:'state'},msg=>{if(BT!==game||!msg)return;const d=msg.payload||msg,stt=d.state;if(!stt)return;if(d.cid){if(d.cid===game.cid)return}else if(d.role===game.role)return;game.peerRole=d.role;game.peerCid=d.cid||d.role;btPeers([{...stt,peerUid:d.cid||d.role,you:false}])});ch.on('broadcast',{event:'leave'},()=>{if(BT===game){toast('對手已離開房間，改由機器人接手。');btAiMatch()}});
-    await battleWaitSubscribed(ch,status=>{if(status==='SUBSCRIBED'&&BT===game){game.connected=true;game.peerDisconnected=false;game.sent='';btSend()}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&BT===game){game.connected=false;game.log.unshift('連線暫時中斷，正在保留對局並嘗試恢復…');game.log=game.log.slice(0,6)}});
-    if(BT!==game){cloudClient.removeChannel(ch);return}game.connected=true;btSend();render();
-    startRoomPoll(game);
-    if(game.mm)game.mmFallbackTimer=setTimeout(()=>{if(BT===game&&!game.opp&&!game.over){toast('目前沒有真人加入，改由機器人接手。');btAiMatch()}},45000);
-  }catch(e){if(game.r&&game.r.ch)cloudClient.removeChannel(game.r.ch);if(BT===game){BT=null;if(!options.matchmaking)toast('連線失敗：請確認已執行新版 Supabase SQL 並登入；'+((e&&(e.code||e.message))||''))}}}
-function btLeave(){mmStop();if(BT){stopRoomPoll(BT);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer)}if(BT&&BT.r){const game=BT,ch=game.r.ch;let p=Promise.resolve();if(game.roomId&&cloudClient){p=p.then(()=>ch.send({type:'broadcast',event:'leave',payload:{role:game.role}}).catch(()=>{})).then(()=>cloudClient.rpc('battle_room_close',{p_room_id:game.roomId})).catch(()=>{})}battleClosePromise=Promise.all([battleClosePromise.catch(()=>{}),p]).finally(()=>{try{game.r.leave&&game.r.leave()}catch(e){}})}if(BT&&BT.tm)clearTimeout(BT.tm);BT=null;render()}
+/* ---------- 免登入真人對戰（guest-battle.js） ----------
+   GBL＝正在找對手的狀態（隨機配對或房間代碼）。兩條路同時走，先配到的算：
+   A. 資料庫房間：已登入用帳號，訪客用匿名登入；  B. 公開 Broadcast 頻道：不用帳號，已登入的人也會聽。
+   18 秒沒有真人就先跟電腦打；房間代碼會繼續留 10 分鐘，同學進來就自動切換成真人對戰（GBL.warm）。 */
+let GBL=null;const GB_AI=18000,GB_KEEP=600000;
+function gbStop(){const g=GBL;if(!g||g.hold)return;GBL=null;clearTimeout(g.tm);if(g.h)g.h.stop()}
+const gbReal=()=>!!(BT&&!BT.bot&&(BT.opp||BT.pub));
+function gbAi(msg){const g=GBL;if(gbReal())return;if(g&&!g.mm&&g.h&&g.h.on&&view!=='battle'){clearTimeout(g.tm);g.tm=setTimeout(()=>{if(GBL===g)gbAi(msg)},3000);return}/* 正在看別的頁面：等他回來 */if(g&&!g.mm&&g.h&&g.h.on){g.hold=1;btAiMatch();g.hold=0;g.warm=1;g.after=0;clearTimeout(g.tm);g.tm=setTimeout(()=>{if(GBL===g){gbStop();if(view==='battle')render()}},GB_KEEP);toast(`先跟電腦暖身，房間 ${g.code} 還開著，同學進來會自動切換`);render();return}
+  if(BT)btLeave();mmStop();if(view==='battle'){toast(msg||'目前沒有真人加入，先由電腦陪你打');btAiMatch()}}
+/* 兩條路都確定連不上：不用等，直接跟電腦打 */
+function gbCheck(g){if(GBL===g&&g.db===false&&g.h&&g.h.on===false&&!g.warm&&!gbReal())gbAi('目前連不到真人對手，改由電腦陪你打')}
+function gbStart(code,mm){gbStop();const g=GBL={code,mm,db:null,after:Infinity,hold:0,warm:0,h:null,tm:0};
+  g.tm=setTimeout(()=>{if(GBL!==g||gbReal())return;if(g.db&&!mm&&!(g.h&&g.h.on))return;/* 只有資料庫房間能用：留在房間等同學 */gbAi()},GB_AI);
+  g.h=HX_GB.find({client:cloudClient,lang:'ja',env:STAGE||TESTQ?'stg':'pub',code:mm?'':code,cid:CID,ready:()=>GBL===g&&view==='battle'&&!gbReal()&&Date.now()>=g.after,onPair:p=>gbPair(g,p),onState:()=>gbCheck(g)});return g}
+/* 真人對戰頻道的收訊（資料庫房間和公開頻道共用） */
+function btWire(game,ch){game.r={ch,leave:()=>game.c.removeChannel(ch)};
+  ch.on('broadcast',{event:'state'},msg=>{if(BT!==game||!msg)return;const d=msg.payload||msg;let stt=d.state;if(!stt)return;if(d.cid){if(d.cid===game.cid)return}else if(d.role===game.role)return;game.heard=Date.now();game.peerRole=d.role;game.peerCid=d.cid||d.role;
+    if(game.pub){if(d.sn&&stt.sa)stt={...stt,sa:stt.sa+Date.now()-d.sn};/* 兩支手機時鐘不同：換算成自己的時間 */if(!stt.op)game.force=1}btPeers([{...stt,peerUid:d.cid||d.role,you:false}])});
+  ch.on('broadcast',{event:'hb'},msg=>{const d=msg&&(msg.payload||msg);if(d&&d.cid!==game.cid){game.heard=Date.now();game.hb=1}});
+  ch.on('broadcast',{event:'leave'},msg=>{if(BT!==game)return;const d=msg&&(msg.payload||msg);if(game.over){if(!(d&&d.again))game.gone=1;return}if(!game.opp&&GBL)return;toast('對手已離開房間，改由電腦接手。');btAiMatch()});return ch}
+const btStatus=game=>status=>{if(status==='SUBSCRIBED'&&BT===game){game.connected=true;game.peerDisconnected=false;game.sent='';btSend()}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)&&BT===game){game.connected=false;game.log.unshift('連線暫時中斷，正在保留對局並嘗試恢復…');game.log=game.log.slice(0,6)}};
+/* 公開頻道配對成功：換到只有兩個人知道的對戰頻道 */
+async function gbPair(g,p){if(GBL!==g)return;const warm=g.warm;GBL=null;clearTimeout(g.tm);if(BT)btLeave();mmStop();
+  const game=btNew(g.mm?p.room.slice(0,6):g.code);Object.assign(game,{pub:1,cid:p.cid,role:p.role,mm:g.mm,c:cloudClient,heard:Date.now()});BT=game;if(warm)toast('同學進來了，換真人對戰！');render();
+  const lost=()=>{if(BT===game&&!game.opp&&!game.over){toast('對手沒有連上，改由電腦陪你打');btAiMatch()}};game.mmFallbackTimer=setTimeout(lost,12000);
+  try{const ch=await HX_GB.join(cloudClient,`wko-g:ja:${STAGE||TESTQ?'stg':'pub'}:b:${p.room}`,c=>btWire(game,c),btStatus(game));if(BT!==game){cloudClient.removeChannel(ch);return}game.connected=true;game.force=1;btSend();render()}catch(e){lost()}}
+/* 心跳：每 4 秒報平安；對手 16 秒沒消息（關掉網頁、斷線）就由電腦接手，不會卡住。自己的手機剛從背景回來時先不算 */
+let hbAt=Date.now();setInterval(()=>{const now=Date.now(),gap=now-hbAt;hbAt=now;const g=BT;if(!g||g.bot||!g.r||g.over)return;if(gap>3000&&g.heard)g.heard+=gap;
+  if(g.connected&&g.opp&&now-(g.hbT||0)>=4000){g.hbT=now;try{Promise.resolve(g.r.ch.send({type:'broadcast',event:'hb',payload:{cid:g.cid}})).catch(()=>{})}catch(e){}}
+  if(g.pub&&g.connected&&!g.opp){g.force=1;btSend()}
+  if(g.opp&&g.hb&&now-g.heard>16000){toast('對手斷線了，改由電腦接手。');btAiMatch()}},1000);
+async function btJoin(code,options={}){const mm=!!options.matchmaking;code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!mm&&code.length<4){toast('房間代碼要 4–8 個英文或數字');return}
+  if(BT)btLeave();await Promise.race([battleClosePromise.catch(()=>{}),new Promise(f=>setTimeout(f,3000))]);if(mm&&!MM)return;
+  if(!cloudClient){go('battle');if(!mm)toast('目前連不到真人對手，改由電腦陪你打');mmStop();btAiMatch();return}
+  if(STAGE&&!mm&&!code.startsWith('STG'))code='STG'+code.slice(0,5);
+  const g=gbStart(code,mm),hold=btNew(code);hold.mm=mm;BT=hold;go('battle');/* 先顯示等待畫面 */
+  const stale=()=>GBL!==g||BT!==hold&&!g.warm,no=()=>{g.db=false;g.after=0;gbCheck(g)};
+  const c=cloudSession&&cloudSession.user?cloudClient:await HX_GB.client(CLOUD_URL,CLOUD_KEY);if(stale())return;if(!c){no();return}
+  let rows,error;try{({data:rows,error}=await c.rpc('battle_room_enter',{p_room_code:mm?null:code,p_matchmaking:mm,p_env:STAGE?'jstg':'ja'}));if(error&&/p_env|function|404/.test(String(error.message||error.code||'')))({data:rows,error}=await c.rpc('battle_room_enter',{p_room_code:mm?null:code,p_matchmaking:mm}))}catch(e){error=e}
+  const room=!error&&Array.isArray(rows)&&rows[0],shut=()=>{if(room)Promise.resolve(c.rpc('battle_room_close',{p_room_id:room.room_id})).catch(()=>{})};
+  if(stale()||g.warm){shut();return}if(!room){no();return}
+  const game=btNew(room.room_code);Object.assign(game,{roomId:room.room_id,role:room.role,mm,c,heard:Date.now()});BT=game;
+  try{const ch=c.channel(battleChannelName(room.room_id),{config:{private:true}});btWire(game,ch);await battleWaitSubscribed(ch,btStatus(game));
+    if(BT!==game){c.removeChannel(ch);return}game.connected=true;g.db=true;g.after=Date.now()+(room.role==='guest'?6000:1500);/* 資料庫已經配到人時，先等對方 */btSend();render();startRoomPoll(game);
+  }catch(e){try{c.removeChannel(game.r.ch)}catch(x){}shut();if(BT===game&&GBL===g){BT=hold;render();no()}}}
+function btLeave(){if(!(GBL&&GBL.hold))gbStop();mmStop();if(BT){stopRoomPoll(BT);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer)}if(BT&&BT.r){const game=BT,ch=game.r.ch;let p=Promise.resolve();if((game.roomId||game.pub)&&game.c){p=p.then(()=>ch.send({type:'broadcast',event:'leave',payload:{role:game.role,again:game.again?1:0}})).catch(()=>{});if(game.roomId)p=p.then(()=>game.c.rpc('battle_room_close',{p_room_id:game.roomId})).catch(()=>{})}battleClosePromise=Promise.all([battleClosePromise.catch(()=>{}),p]).finally(()=>{try{game.r.leave&&game.r.leave()}catch(e){}})}if(BT&&BT.tm)clearTimeout(BT.tm);BT=null;render()}
+addEventListener('pagehide',()=>{const g=BT;if(g&&g.pub&&g.r&&!g.over)try{g.r.ch.send({type:'broadcast',event:'leave',payload:{role:g.role}})}catch(e){}});
 function btRealtimeLost(game){if(BT!==game||!game||game.bot||game.over)return;game.connected=false;game.log.unshift('連線暫時中斷，對局仍保留；恢復後會同步目前狀態。');game.log=game.log.slice(0,6);if(view==='battle')render()}
 const BOT={easy:['簡單',6000,10],hard:['困難',3500,15],xhard:['極難',2500,20],hell:['地獄',1800,25]},BOTACC=.8;
 /* 隨機配對由資料庫 RPC 原子加入等待房間；逾時則轉由 AI 對手接手。 */
 const AIN=['小安','阿哲','Mina','柏宇','子晴','Kevin','品妤','冠廷','Yuki','宥辰','思妤','承恩','Amy','家豪','欣怡','Leo','詠晴','睿哲','Ruby','奕廷','佳穎','Ken','雅筑','宇翔','Nina','俊傑','芷晴','Ian','于婷','昱翔'];
 let MM=null;
 const mmHash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36).toUpperCase().slice(0,6)};
-async function mmStart(){if(TESTQ){if(BT)btLeave();toast('測試模式不進入真人配對，改為機器人對戰');go('battle');btAiMatch();return}if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題才能對戰`);go('battle');return}if(BT)btLeave();mmStop();if(!cloudClient||!cloudSession||!cloudSession.user){toast('訪客模式：直接幫你配對電腦對手');go('battle');btAiMatch();return}MM={t0:Date.now(),sec:0};go('battle');const mm=MM,toAi=()=>{if(MM!==mm)return;mmStop();toast('目前連不到真人對手，改由電腦對手陪你打');btAiMatch()};setTimeout(()=>{if(!BT)toAi()},45000);MM.tk=setInterval(()=>{if(!MM)return;MM.sec=Math.floor((Date.now()-MM.t0)/1000);const e=document.getElementById('mmSec');if(e)e.textContent=MM.sec},1000);try{await btJoin('',{matchmaking:true});if(!(BT&&BT.mm&&!BT.opp&&!BT.over))toAi()}catch(e){toAi()}}
+async function mmStart(){if(TESTQ){if(BT)btLeave();toast('測試模式不進入真人配對，改為機器人對戰');go('battle');btAiMatch();return}if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題才能對戰`);go('battle');return}if(BT)btLeave();mmStop();
+  MM={t0:Date.now(),sec:0};const mm=MM;go('battle');MM.tk=setInterval(()=>{if(!MM)return;MM.sec=Math.floor((Date.now()-MM.t0)/1000);const e=document.getElementById('mmSec');if(e)e.textContent=MM.sec},1000);
+  try{await btJoin('',{matchmaking:true})}catch(e){if(MM===mm)gbAi('目前連不到真人對手，改由電腦陪你打')}}
 function mmStop(){if(!MM)return;clearInterval(MM.tk);try{MM.r&&MM.r.ch&&MM.r.ch.untrack()}catch(e){}try{MM.r&&MM.r.leave&&MM.r.leave()}catch(e){}MM=null;lobbyPush()}
 function btAiMatch(){if(MM)mmStop();const ks=['easy','easy','hard','hard','xhard','hell'],k=ks[Math.floor(Math.random()*ks.length)],hs=Object.keys(HEROES).filter(h=>h!=='h7'),h=hs[Math.floor(Math.random()*hs.length)];
   const lv={easy:[2,6],hard:[5,10],xhard:[8,13],hell:[11,16]}[k];btBot(k);if(!BT)return;BT.opp={...BT.opp,n:AIN[Math.floor(Math.random()*AIN.length)],h,ai:1,diff:({easy:0,hard:2,xhard:3,hell:4}[k]??0),lv:lv[0]+Math.floor(Math.random()*(lv[1]-lv[0]+1)),f:['fr0','fr0','fr1','fr2'][Math.floor(Math.random()*4)]};BT.opp.hp=hmx(h);render()}
@@ -2426,18 +2463,18 @@ function botAct(){if(!BT||!BT.bot||BT.over||!BT.q)return;const o=BT.opp,oh=oppH(
   const E2=o.ef||{};if(!drank&&E2.burn>0&&o.hp>0&&BT.hp>0){E2.burn--;if(oh==='h4'&&o.nimm>0){o.nimm=0;BT.log.unshift(`🥷 ${o.n} 用忍術擋下了灼燒`)}else if(hurt(o,oh,Number(E2.burnV)||BURN,'opp')){btFloat('opp',Number(E2.burnV)||BURN);BT.log.unshift(`🔥 ${o.n} 被灼燒 −${BURN}（還剩 ${E2.burn} 次）`)}}
   o.mode=o.hp<=BLOW?'def':'atk';
   BT.log=BT.log.slice(0,6);if(BT.hp<=0)btEnd('lose');else if(o.hp<=0)btEnd('win');if(view==='battle')render()}
-function btSend(){if(!BT||!BT.r||!BT.r.ch||!BT.connected)return;const game=BT;btAuto();const qk=game.q&&game.q.w?mmHash(String(game.q.w).toLowerCase()):'',state={sa:game.sa||0,v:1,ready:true,role:game.role||'',roomStarted:!!game.roomStarted,qk,question:game.q?{w:game.q.w,pos:game.q.pos}:null,diff:(game.diff??(game.diff=rng()[1])),n:nick(),f:st.eq.f,h:heroOK(st.eq.h),b:BGS[st.eq.b]?st.eq.b:'b0',lv:level(st.xp),hp:game.hp,mx:hmx(myH()),mode:game.mode,dmg:game.dmg,freezeUntil:game.ef.freezeUntil||0,awaken:!!game.awaken,combo:game.combo||0,stunUntil:game.stunUntil||0,ex:game.exn||0,ls:game.ls>Date.now()?1:0,fz:game.ef&&game.ef.frz?1:0,fx:game.fxo||[],over:game.over,rs:game.resend||0};const payload={v:1,role:game.role,cid:game.cid,state},signature=JSON.stringify(payload);if(signature===game.sent&&!game.force)return;game.force=0;game.sent=signature;game.r.ch.send({type:'broadcast',event:'state',payload}).catch(()=>{})}
+function btSend(){if(!BT||!BT.r||!BT.r.ch||!BT.connected)return;const game=BT;btAuto();const qk=game.q&&game.q.w?mmHash(String(game.q.w).toLowerCase()):'',state={sa:game.sa||0,v:1,ready:true,role:game.role||'',roomStarted:!!game.roomStarted,qk,question:game.q?{w:game.q.w,pos:game.q.pos}:null,diff:(game.diff??(game.diff=rng()[1])),n:nick(),f:st.eq.f,h:heroOK(st.eq.h),b:BGS[st.eq.b]?st.eq.b:'b0',lv:level(st.xp),hp:game.hp,mx:hmx(myH()),mode:game.mode,dmg:game.dmg,freezeUntil:game.ef.freezeUntil||0,awaken:!!game.awaken,combo:game.combo||0,stunUntil:game.stunUntil||0,ex:game.exn||0,ls:game.ls>Date.now()?1:0,fz:game.ef&&game.ef.frz?1:0,fx:game.fxo||[],over:game.over,rs:game.resend||0};if(game.pub)state.op=game.opp?1:0;if(!cloudSession)state.g=1;const payload={v:1,role:game.role,cid:game.cid,state},signature=JSON.stringify(payload);if(signature===game.sent&&!game.force)return;game.force=0;game.sent=signature;game.r.ch.send({type:'broadcast',event:'state',payload:game.pub?{...payload,sn:Date.now()}:payload}).catch(()=>{})}
 function btPeers(L){if(!BT)return;const peers=(Array.isArray(L)?L:[]).filter(p=>!pYou(p)).map(p=>{const s=pState(p)||p;return s&&{...s,peerUid:p.peerUid||s.peerUid}}).filter(s=>s&&s.v===1&&typeof s.dmg==='number').sort((a,b)=>String(a.peerUid||'').localeCompare(String(b.peerUid||''))),o=peers[0]||null;
-  if(o){if(MM)mmStop();BT.peerSeen=true;BT.peerDisconnected=false;
+  if(o){if(MM)mmStop();gbStop();BT.peerSeen=true;BT.peerDisconnected=false;
     const on=String(o.n||'對手').slice(0,12),d=Math.max(0,Math.min(1000,o.dmg))-BT.seen,exe=(+o.ex||0)>(BT.exSeen||0);BT.exSeen=Math.max(BT.exSeen||0,+o.ex||0);
     if(d>0&&!BT.over){const [d2,msg]=defend(BT,myH(),d);btFx('atk','opp',d2);if(d2>0){hurt(BT,myH(),d2,'me');BT.log.unshift(exe?`👑 ${on} 斬殺！你被直接擊倒`:`💥 ${on} 打中你 −${d2}`);if(exe)btExe('opp')}else BT.log.unshift(msg)}BT.seen=Math.max(BT.seen,Math.min(1000,o.dmg));
-    const hk=HEROES[o.h]&&o.h!=='h0'?o.h:'',mx=hmx(hk||'h0'),prev=BT.opp;BT.opp={b:BGS[o.b]?o.b:'',n:on,f:FR[o.f]?o.f:'fr0',h:hk,lv:Math.max(1,Math.min(999,+o.lv||1)),diff:Math.max(0,Math.min(4,Number(o.diff)||0)),qk:String(o.qk||''),hp:Math.max(0,Math.min(mx,+o.hp||0)),mode:o.mode==='def'?'def':'atk',fz:o.fz?1:0,ls:o.ls?(prev&&prev.ls>Date.now()?prev.ls:Date.now()+BLS):0,freezeUntil:o.freezeUntil||0,awaken:!!o.awaken,combo:o.combo||0,stunUntil:o.stunUntil||0,ef:{...(prev&&prev.ef||{}),frz:!!o.fz}};if(prev&&BT.opp.hp>prev.hp&&!BT.over)btFx('heal','opp');BT.started=!!o.ready;
+    const hk=HEROES[o.h]&&o.h!=='h0'?o.h:'',mx=hmx(hk||'h0'),prev=BT.opp;BT.opp={g:o.g?1:0,b:BGS[o.b]?o.b:'',n:on,f:FR[o.f]?o.f:'fr0',h:hk,lv:Math.max(1,Math.min(999,+o.lv||1)),diff:Math.max(0,Math.min(4,Number(o.diff)||0)),qk:String(o.qk||''),hp:Math.max(0,Math.min(mx,+o.hp||0)),mode:o.mode==='def'?'def':'atk',fz:o.fz?1:0,ls:o.ls?(prev&&prev.ls>Date.now()?prev.ls:Date.now()+BLS):0,freezeUntil:o.freezeUntil||0,awaken:!!o.awaken,combo:o.combo||0,stunUntil:o.stunUntil||0,ef:{...(prev&&prev.ef||{}),frz:!!o.fz}};if(prev&&BT.opp.hp>prev.hp&&!BT.over)btFx('heal','opp');BT.started=!!o.ready;
     if(!BT.sa){const hs=+o.sa||0;if(BT.role==='guest'){if(hs>0)BT.sa=Math.min(hs,Date.now()+4500)}else if(BT.role==='host')BT.sa=Date.now()+4000;else BT.sa=Math.min(Math.max(Date.now()+3000,hs),Date.now()+4500)}if(!BT.clk)btClock(BT);if(o.ready&&!BT.roomStarted)btCdArm();
     if(BT.role==='guest'&&!BT.picked&&BT.q&&BT.opp.qk&&mmHash(String(BT.q.w).toLowerCase())===BT.opp.qk){BT.qid=(BT.qid||0)+1;btNextQ()}
     if(Array.isArray(o.fx))for(const f of o.fx.slice(-4)){const id=Array.isArray(f)?+f[0]:0,k=Array.isArray(f)?f[1]:'';if(id>(BT.fxSeen||0)&&['hell','cov','frz','freeze','burn','sil','tdmg'].includes(k)&&!BT.over){BT.fxSeen=id;fxMe(k,on,f[2],f[3])}}}
   else if(BT.peerSeen){/* Broadcast 是事件式；沒收到新訊息不代表對手離線，不清除對局狀態。 */}else{BT.opp=null;BT.roomStarted=false}
   BT.log=BT.log.slice(0,6);if(!BT.over&&BT.hp<=0)btEnd('lose');else if(!BT.over&&BT.opp&&BT.opp.hp<=0&&BT.started)btEnd('win');btSend();if(view==='battle')render()}
-function btEnd(r){if(BT.over)return;BT.over=r;if(!TESTQ&&!STAGE&&window.HX_HERO_STATS)HX_HERO_STATS.report(cloudSession?cloudClient:null,{roomId:BT.roomId,ai:!!(BT.bot&&BT.opp&&BT.opp.ai),hero:myH(),opp:oppH(),win:r==='win'});clearTimeout(btAnimT);BT.anim=r==='win'?'win':r==='lose'?'lose':'idle';setTimeout(btAnimPaint,0);stopRoomPoll(BT);if(BT.peerGapTimer)clearTimeout(BT.peerGapTimer);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer);battleSound(r==='win'?'win':'lose');if(!TESTQ)try{st.btHist=[{t:(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})(),n:String(BT.opp?BT.opp.n:'？').slice(0,14),r,k:btKind(),h:BT.opp&&BT.opp.h||(BT.bot?'h7':''),hp:BT.hp,ws:(BT.words||[]).slice(0,60)},...(st.btHist||[])].slice(0,10);if(r==='win'){const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1}}setTimeout(()=>achCheck(),0)}catch(e){}if(BT.tm)clearTimeout(BT.tm);BT.log.unshift(r==='win'?'🏆 你贏了！':'💀 你輸了…');const x=r==='win'?(BT.bot?BOT[BT.bot][2]:15):5;gain(x,'battle');BT.rew=x;pop(r==='win'?'🏆':'⚔️',r==='win'?`對戰勝利 +${x} XP`:`對戰結束 +${x} XP`,'');btSend()}
+function btEnd(r){if(BT.over)return;BT.over=r;if(!TESTQ&&!STAGE&&window.HX_HERO_STATS)HX_HERO_STATS.report(cloudSession&&!(BT.opp&&BT.opp.g)?cloudClient:null,/* 訪客的場次不列入角色勝率 */{roomId:BT.roomId,ai:!!(BT.bot&&BT.opp&&BT.opp.ai),hero:myH(),opp:oppH(),win:r==='win'});clearTimeout(btAnimT);BT.anim=r==='win'?'win':r==='lose'?'lose':'idle';setTimeout(btAnimPaint,0);stopRoomPoll(BT);if(BT.peerGapTimer)clearTimeout(BT.peerGapTimer);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer);battleSound(r==='win'?'win':'lose');if(!TESTQ)try{st.btHist=[{t:(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})(),n:String(BT.opp?BT.opp.n:'？').slice(0,14),r,k:btKind(),h:BT.opp&&BT.opp.h||(BT.bot?'h7':''),hp:BT.hp,ws:(BT.words||[]).slice(0,60)},...(st.btHist||[])].slice(0,10);if(r==='win'){const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1}}setTimeout(()=>achCheck(),0)}catch(e){}if(BT.tm)clearTimeout(BT.tm);BT.log.unshift(r==='win'?'🏆 你贏了！':'💀 你輸了…');const x=r==='win'?(BT.bot?BOT[BT.bot][2]:15):5;gain(x,'battle');BT.rew=x;pop(r==='win'?'🏆':'⚔️',r==='win'?`對戰勝利 +${x} XP`:`對戰結束 +${x} XP`,'');btSend()}
 function btNextQ(){if(!BT||BT.over)return;const game=BT,[lo,hi]=rng(),words=all();let src=words.filter(x=>{const d=lvOf(x);return d>=lo&&d<=hi}),hell=false;
   if(game.ef&&game.ef.hell){game.ef.hell=0;let h=[];for(const t of [4,3,2]){h=words.filter(x=>{const d=lvOf(x);return d>=Math.max(t,lo)&&d<=hi});if(h.length>=4)break}if(h.length){src=h;hell=true}}
   if(game.easyN){game.easyN=0;const e=words.filter(x=>lvOf(x)===0);if(e.length>=4){src=e;hell=false}}
@@ -2541,8 +2578,8 @@ function btCdArm(){if(!BT||!BT.sa||BT.roomStarted||BT.over||!BT.opp)return;if(CD
 function btCdClear(){if(!CD)return;clearInterval(CD.tm);if(CD.el)CD.el.remove();CD=null}
 /* v2.21 伺服器時間同步：battle_room_clock 回傳開始時間＋伺服器現在時間，用來回時間估算手機時鐘誤差，換成本機的開始時間。
    SQL 還沒執行、或連線失敗時什麼都不做，退回廣播的做法。倒數已經出現數字後不再改時間，避免數字重跳。 */
-async function btClock(game){if(!game||game.clk||!game.roomId||!cloudClient||game.bot)return;game.clk=1;
-  for(let i=0;i<3;i++){try{const t0=Date.now(),res=await cloudClient.rpc('battle_room_clock',{p_room_id:game.roomId}),t1=Date.now();
+async function btClock(game){if(!game||game.clk||!game.roomId||!game.c||game.bot)return;game.clk=1;
+  for(let i=0;i<3;i++){try{const t0=Date.now(),res=await game.c.rpc('battle_room_clock',{p_room_id:game.roomId}),t1=Date.now();
     if(res&&res.error)return;const r=Array.isArray(res&&res.data)?res.data[0]:res&&res.data,sa=Number(r&&r.start_at_ms),now=Number(r&&r.server_now_ms);
     if(sa>0&&now>0&&t1-t0<3000){const loc=Math.round(sa-(now-(t0+t1)/2));if(BT!==game||game.roomStarted||game.over)return;
       if(CD&&CD.cdLast!=null)return;if(loc-Date.now()<2300)return;game.sa=loc;game.cdArmed=1;game.srvSa=1;if(game.opp)btCdArm();return}
@@ -2554,21 +2591,21 @@ function btCdTick(){const c=CD;if(!c)return;if(!BT||BT.over||BT.sa!==c.sa){btCdC
   clearInterval(c.tm);if(M){M.beep(1319,.28,.3);M.go()}
   if(!BT.roomStarted){BT.roomStarted=true;BT.qid=1;btNextQ();if(!BT.bot)btSend();if(view==='battle')render()}
   setTimeout(()=>{if(c.el)c.el.remove();if(CD===c)CD=null},600)}
-function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰</h2>`+wBlockH('對戰');if(MM&&(!BT||(BT.mm&&!BT.opp&&!BT.over)))return `<h2>⚔️ 單字對戰</h2><div class="empty"><div class="big">🔎 正在找對手…</div><p>已經找了 <b id="mmSec">${MM.sec||0}</b> 秒…（最多等 45 秒，沒人就改打機器人）</p><p class="note">系統會在資料庫中尋找尚未過期的等待房間；配對不到真人時會改由機器人陪你練習。</p><div class="row" style="justify-content:center"><button type="button" id="mmAI">不等了，打機器人</button><button type="button" id="mmX">取消</button></div></div>`;
+function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰</h2>`+wBlockH('對戰');if(MM&&(!BT||(BT.mm&&!BT.opp&&!BT.over)))return `<h2>⚔️ 單字對戰</h2><div class="empty"><div class="big">🔎 正在找對手…</div><p>已經找了 <b id="mmSec">${MM.sec||0}</b> 秒…（最多等 18 秒，沒人就先跟電腦打）</p><p class="note">不用登入也能配對到真人同學。</p><div class="row" style="justify-content:center"><button type="button" id="mmAI">不等了，打機器人</button><button type="button" id="mmX">取消</button></div></div>`;
   if(!BT)return `<h2>⚔️ 單字對戰</h2><button type="button" class="pri" id="mmGo" style="width:100%;min-height:58px;font-size:20px;margin:6px 0 12px">🎲 隨機配對</button><div class="row" style="margin-top:-6px;align-items:center;justify-content:space-between"><span class="note">按下去就開始幫你找對手。</span><button type="button" id="btPickB" style="min-height:40px;display:inline-flex;align-items:center;gap:4px"><span class="btHk" aria-hidden="true">${ART('l','atk',HEROES[heroOK(st.eq.h)][3].bot,heroOK(st.eq.h))}</span>換角色 →</button></div><p>或是兩個人輸入<b>同一個房間代碼</b>對戰。每人 ${BMAX} 滴血（藍色騎士 120），答對單字就攻擊，先把對方打到 0 的人贏。</p>${kjH()}
   <details class="mbox"><summary style="cursor:pointer;font-weight:800">查看對戰規則 ▾</summary><b>⚔️ 攻擊</b>：答對打對方 −${BATK}，答錯自己 −${BMISS}。<br><b>🛡️ 減傷</b>：血量 30 以下，受到的傷害自動減少 40%。<br><b class="potI">＋</b> <b>回血藥水</b>：每場 ${BHN} 瓶（橘色勇者 4 瓶），按一下 +${BHEAL} 血（橘色勇者 +20），每次用完要冷卻 ${BCD/1000} 秒。<br><b>🦸 角色被動</b>：每個角色都有自己的被動技能，有些會在喝藥水時發動。詳細請到「商店 → 角色」看角色說明。<br><span class="note">隨機配對沒有同學在線上時，會由電腦角色陪你練習；世界排行也有電腦角色一起排名。</span></details>
   <h3>進入房間</h3><div class="row"><input id="btCode" maxlength="8" placeholder="房間代碼，例如 ABCD" style="text-transform:uppercase;max-width:220px" autocomplete="off"><button type="button" class="pri" id="btGo">進入</button><button type="button" id="btRand">隨機產生代碼</button></div>
-  <p class="note">把代碼用 LINE 傳給同學，兩個人都按「進入」就會開始。勝利 +15 XP，輸了也有 +5 XP。題目從你設定的難度範圍出。</p>
+  <p class="note">把代碼用 LINE 傳給同學，兩個人都按「進入」就會開始，不用登入。勝利 +15 XP，輸了也有 +5 XP。題目從你設定的難度範圍出。</p>
   ${btHistH()}
   <h3>🤖 跟機器人對戰</h3><p class="note">一個人也能玩。題目難度一樣，差在機器人的手速；機器人大約答對 8 成。</p>
   <div class="row">${Object.entries(BOT).map(([k,[nm,ms,x]])=>`<button type="button" data-bot="${k}"${k==='hell'?' class="pri"':''}>${nm}（約 ${(ms/1000).toFixed(ms<2000?1:0)} 秒答一題・勝 +${x} XP）</button>`).join('')}</div>`;
   const o=BT.opp,q=BT.q;
-  return `<h2>⚔️ 單字對戰 <span class="note">${BT.bot?(BT.opp&&BT.opp.ai?'隨機配對':'練習模式'):BT.mm?'隨機配對':'房間 '+esc(BT.code)}</span></h2>
+  return `<h2>⚔️ 單字對戰 <span class="note">${BT.bot?(GBL&&GBL.warm?'暖身中・房間 '+esc(GBL.code)+' 等同學':BT.opp&&BT.opp.ai?'隨機配對':'練習模式'):BT.mm?'隨機配對':'房間 '+esc(BT.code)}</span></h2>
   ${hkSkillH()}
-  <div class="arena">${btBg()}${fighter('ftMe',nick()+'（我）',st.eq.f,BT.hp,BT.mode,'l',false,heroOK(st.eq.h),{mx:hmx(myH()),frz:BT.ef.frz,ls:BT.ls,awaken:BT.awaken,diff:rng()[1]})}<div class="vs">VS</div>${o?fighter('ftOpp',o.n,o.f,o.hp,o.mode,'r',!!BT.bot&&!o.h,o.h||'',{mx:hmx(oppH()),frz:BT.bot?o.ef&&o.ef.frz:o.fz,ls:o.ls,awaken:o.awaken,diff:o.diff}):`<div class="ft r wait"><div class="fn">${BT.mm?'正在配對同學…':'等對手進來…'}</div><div class="note">${BT.mm?'已在配對大廳等待（最多 45 秒）':'把代碼 <b>'+esc(BT.code)+'</b> 傳給同學'}</div></div>`}</div>
+  <div class="arena">${btBg()}${fighter('ftMe',nick()+'（我）',st.eq.f,BT.hp,BT.mode,'l',false,heroOK(st.eq.h),{mx:hmx(myH()),frz:BT.ef.frz,ls:BT.ls,awaken:BT.awaken,diff:rng()[1]})}<div class="vs">VS</div>${o?fighter('ftOpp',o.n,o.f,o.hp,o.mode,'r',!!BT.bot&&!o.h,o.h||'',{mx:hmx(oppH()),frz:BT.bot?o.ef&&o.ef.frz:o.fz,ls:o.ls,awaken:o.awaken,diff:o.diff}):`<div class="ft r wait"><div class="fn">${BT.mm?'正在配對同學…':'等對手進來…'}</div><div class="note">${BT.mm?'已在配對大廳等待（最多 18 秒）':'把代碼 <b>'+esc(BT.code)+'</b> 傳給同學'}</div></div>`}</div>
   ${BT.over?`<div class="empty"><div class="big">${BT.over==='win'?'🏆 勝利！':'💀 戰敗'}</div><p class="note">對手：<b>${esc(BT.opp?BT.opp.n:'')}</b>${btKind()==='真人'?'（真人）':`（${btKind()}）`}</p><p>+${BT.rew} XP</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="btAgain">再來一場</button><button type="button" id="btQuit">離開房間</button></div></div>`
   :`<div class="row" style="justify-content:space-between;align-items:center;margin:2px 0;flex-wrap:nowrap"><span class="note">${BT.mode==='def'?'🛡️ 血量 30 以下：受到的傷害減少 40%':'⚔️ 答對就攻擊・血量 30 以下自動減傷 40%'}</span>${btPotH()}</div>
-  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qwr"><div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${jaTerm(q.w,BT.picked!=null)} <span class="note">${esc(jaPos(q.pos))}</span></div>${window.HX_WR&&byW(q.w)&&!byW(q.w).own?HX_WR.btn(q.w):''}</div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':'<p class="note" style="text-align:center">對手進來後就會出題。</p>'))}
+  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qwr"><div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${jaTerm(q.w,BT.picked!=null)} <span class="note">${esc(jaPos(q.pos))}</span></div>${window.HX_WR&&byW(q.w)&&!byW(q.w).own?HX_WR.btn(q.w):''}</div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':`<p class="note" style="text-align:center">對手進來後就會出題。${BT.mm?'':'18 秒內沒人來，會先跟電腦暖身，房間繼續開著。'}</p>`))}
   <div class="row" style="margin-top:10px"><button type="button" id="btQuit">離開房間</button></div>`}
   <div class="blog">${BT.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#btGo,#btRand,#btQuit,#btAgain,#mmGo,#mmAI,#mmX,#btHistTg,[data-btm],[data-bto],[data-bot]');if(!b)return;
@@ -2577,7 +2614,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#btGo,#btRand,#b
   if(b.id==='btGo'){btJoin(($('btCode')||{}).value);return}
   if(b.id==='btRand'){const c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');$('btCode').value=c;return}
   if(b.id==='btQuit'){btLeave();return}
-  if(b.id==='btAgain'){if(BT.bot&&BT.opp&&BT.opp.ai){mmStart();return}if(BT.bot){btBot(BT.bot);return}const c=BT.code;btLeave();btJoin(c);return}
+  if(b.id==='btAgain'){if(GBL&&GBL.warm){GBL.hold=1;btAiMatch();GBL.hold=0;return}if(BT.gone&&BT.mm){mmStart();return}if(BT.bot&&BT.opp&&BT.opp.ai){mmStart();return}if(BT.bot){btBot(BT.bot);return}const c=BT.code;BT.again=1;btLeave();btJoin(c);return}
   if(b.dataset.bot){btBot(b.dataset.bot);return}
   if(b.dataset.btm){if(BT&&BT.ef&&BT.ef.freezeUntil>Date.now()){toast('❄️ 冰凍中，不能切換攻防');return}if(BT&&!BT.over){BT.mode=b.dataset.btm;btSend();render()}return}
   if(b.dataset.bto){btPick(+b.dataset.bto)}});
@@ -2966,7 +3003,7 @@ window.__HXEV=(c)=>eval(c);
   after:w=>{allC=null;dueC=null;
     if(sess){sess.q=sess.q.filter(i=>i.w!==w);if(sess.cur&&sess.cur.w===w)nextCard()}
     if(wc){wc.q=wc.q.filter(k=>k!==w);if(wc.cur===w)nextWC()}
-    if(qz&&!qz.done&&qz.qs[qz.i]&&qz.qs[qz.i].w===w){if(qz.picked!=null)nextQ();else{const has=new Set(qz.qs.map(q=>q.w)),n=(qz.mode==='wrong'?shuffle(wrongList().filter(inTarget)):levelWords()).find(x=>!has.has(x.w));
+    if(qz&&!qz.done&&qz.qs[qz.i]&&qz.qs[qz.i].w===w){if(qz.picked!=null)nextQ();else{const has=new Set(qz.qs.map(q=>jaKey(q.w))),n=(qz.mode==='wrong'?shuffle(wrongList().filter(inTarget)):levelWords()).find(x=>!has.has(jaKey(x.w)));
       if(n){qz.qs[qz.i]=makeQ(n,all().filter(inTarget));speak(n.w)}else{qz.qs.splice(qz.i,1);if(!qz.qs.length)qz=null;else if(qz.i>=qz.qs.length){qz.i=qz.qs.length-1;nextQ()}}}}
     render()}};
  const _sp=sbPaint;sbPaint=function(){_sp();if(window.HX_WR)HX_WR.paint()};render()}

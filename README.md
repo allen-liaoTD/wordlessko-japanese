@@ -19,7 +19,7 @@
 
 ## Supabase
 和英文版共用同一個專案，但日文版有自己的資料表（`*_ja`），進度不會互相覆蓋。
-第一次使用前，到 Supabase → SQL Editor 執行 `supabase-ja-setup.sql`（可重複執行）。
+第一次使用前，到 Supabase → SQL Editor 執行 `supabase-ja-setup.sql`（可重複執行）；好友每日送禮要再執行 `supabase-ja-friend-gifts.sql`。
 
 ## 和英文版不同的地方
 - 難度 = N5～N1；發音用日文語音，唸假名讀音。

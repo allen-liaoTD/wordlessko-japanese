@@ -56,13 +56,13 @@
   background:linear-gradient(180deg,#8b5cf6,#6d28d9);box-shadow:0 4px 0 #4c1d95,0 6px 14px rgba(76,29,149,.35);transition:transform .08s,box-shadow .08s}
 .gc-btn{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .gc-btn small{display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:800;opacity:.95}
-.gc-btn.ten{background:linear-gradient(180deg,#f59e0b,#d97706);box-shadow:0 4px 0 #92400e,0 6px 14px rgba(146,64,14,.35)}
+.gc-btn.ten{background:linear-gradient(180deg,#1e88e5,#1565c0);box-shadow:0 4px 0 #0b4a8f,0 6px 14px rgba(11,74,143,.35)}
 .gc-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4c1d95}
 .gc-btn:disabled{filter:grayscale(.7);opacity:.6;cursor:not-allowed}
 .gc-pity{display:flex;gap:6px;margin-top:10px}
 .gc-pity>div{flex:1;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.75);font-size:12px;font-weight:700}
 .gc-pbar{height:6px;margin-top:4px;border-radius:3px;background:rgba(30,27,75,.12);overflow:hidden}
-.gc-pbar i{display:block;height:100%;background:linear-gradient(90deg,#a855f7,#f59e0b);border-radius:3px;transition:width .3s}
+.gc-pbar i{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#1565c0);border-radius:3px;transition:width .3s}
 .gc-rates{margin-top:10px;font-size:12px}
 .gc-rates summary{cursor:pointer;font-weight:800}
 .gc-rates table{width:100%;border-collapse:collapse;margin-top:4px}

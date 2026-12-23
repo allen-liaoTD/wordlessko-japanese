@@ -10,12 +10,15 @@
 |---|---|---|
 | words_n5.json | N5 | 697 |
 | words_n4.json | N4 | 649 |
-| words_n3.json | N3 | 1779 |
-| words_n2.json | N2 | 1834 |
-| words_n1.json | N1 | 3471 |
+| words_n3.json | N3 | 1772 |
+| words_n2.json | N2 | 1822 |
+| words_n1.json | N1 | 3464 |
 
 每筆：`w` 單字、`kana` 讀音、`pc` 詞性代號、`pos` 畫面顯示的「讀音｜詞性」、`zh` 中文、`ex` 例句、`exz` 例句翻譯、`lv`（0＝N5 … 4＝N1）。
 同一個寫法有兩種讀音時，比較難的那筆寫成「漢字（かな）」。跨等級重複的字保留比較簡單的等級（`docs/duplicates.txt`）。
+
+## 角色台詞與音效（data/hero-voices.json）
+13 隻角色的台詞、Web Speech 音高／語速、技能音效參數。試聽開 `hero-voices-preview.html`；改完用 `python3 tools/check-hero-voices.py` 檢查。遊戲還沒有載入這個檔案；欄位說明寫在檔案的 `format`。
 
 ## Supabase
 和英文版共用同一個專案，但日文版有自己的資料表（`*_ja`），進度不會互相覆蓋。
@@ -24,7 +27,10 @@
 ## 和英文版不同的地方
 - 難度 = N5～N1；發音用日文語音，唸假名讀音。
 - 本機存檔 key：`japub1`／`jatest`（和英文版分開）。
-- 對戰、測驗關卡、錯題本作答時只顯示假名，不顯示漢字。
+- 對戰、測驗關卡、錯題本作答時只顯示假名，作答後才顯示「漢字（假名）」。準備頁和難度設定有「顯示漢字」開關（預設關閉）。
+- 同一題的 4 個選項、同一回關卡、同一場對戰，不會出現讀音相同的字（片假名和平假名視為同音）。
+- 沒登入也能和真人對戰（`guest-battle.js`）：18 秒沒有真人就換電腦，成績只存這台裝置，不寫雲端排行和角色勝率。設定方式見 `docs/merge-guide.md`。
+- 對戰答對後停 0.5 秒、答錯停 1 秒就換下一題（和英文版一致）。
 - 試題專區改成原創模擬題（見下）；暫時沒有每日聽力閱讀。
 
 ## 試題專區（exam/）
@@ -36,3 +42,9 @@ N5～N1 各 10 回、每回 15 題，共 750 題，每題有中文翻譯和詳�
 - 題庫一回一個檔：`data/jlpt/n1/set_01.json`；目錄是 `data/jlpt/index.json`。網頁做到哪一回才下載哪一回。
 - 改題目：編輯 `exam/src/jlpt/n1_01.txt`（格式見 `docs/jlpt-format.md`），執行 `python3 tools/build-jlpt.py`，再執行 `python3 tools/validate-jlpt.py`，錯誤要是 0。
 - 畫面和聽力播放器在 `jlpt.js`，由 `index.html` 接上。聽力用瀏覽器的日文語音，沒有音檔。
+
+## 單字問題回報（word-report.js）
+- 玩家按紅色三角形回報，只有自己不會再抽到這個字（存在 `st.rpSkip`，單字本可以恢復）；其他玩家不受影響。
+- 回報寫進 Supabase `word_reports`，作者在 `admin.html` →「修改單字」按「修改並結案」「全服下架」或「不處理，結案」。
+- 上線前要在 Supabase SQL Editor 執行 `supabase-word-reports.sql`（英、日共用，整個專案執行一次就好）。還沒執行時玩家仍可略過單字，回報會先排隊在手機裡。
+- 畫面預覽：`word-report-preview.html`（示範資料，不連雲端）。

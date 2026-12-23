@@ -22,11 +22,15 @@
     let html = await r.text();
     if (html.indexOf('<title>詞窮必敗｜Wordless KO 日文版</title>') < 0) throw new Error('找不到標題');
     html = html.replace('<title>詞窮必敗｜Wordless KO 日文版</title>', '<title>詞窮必敗 日文版（測試版）</title>');
+    html = html.replace('<script src="cross-leaderboard.js"><\/script>', '<script src="../cross-leaderboard.js"><\/script>');
     html = html.replace('<script src="hero-art.js"><\/script>', '<script src="../hero-art.js"><\/script>');
     html = html.replace('<script src="jlpt.js"><\/script>', '<script src="../jlpt.js"><\/script>');
+    html = html.replace('<script src="word-report.js"><\/script>', '<script src="../word-report.js"><\/script>');
+    html = html.replace('<script src="guest-battle.js"><\/script>', '<script src="../guest-battle.js"><\/script>');
     html = html.replace('<script src="bgm.js"><\/script>', '<script src="../bgm.js"><\/script>');
     html = html.replace('<script src="xmas-skins.js"><\/script>', '<script src="../xmas-skins.js"><\/script>');
     html = html.replace('<script src="gacha.js"><\/script>', '<script src="../gacha.js"><\/script>');
+    html = html.replace('<script src="hero-stats.js"><\/script>', '<script src="../hero-stats.js"><\/script>');
     // 抽獎模組＋聖誕素材路徑改到上一層
     html = html.replace('<link rel="stylesheet" href="gacha.css">', '<link rel="stylesheet" href="../gacha.css">');
     html = html.replace('<link rel="stylesheet" href="xmas.css">', '<link rel="stylesheet" href="../xmas.css">');

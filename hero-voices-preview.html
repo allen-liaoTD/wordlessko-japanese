@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角色台詞與音效試聽</title>
+<style>
+body{margin:0;background:#fff8ec;color:#3a2a18;font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}.note{color:#6d5b45;font-size:14px;margin:4px 0}
+label{font-weight:700;display:block;margin:12px 0 4px}
+select,button{font:inherit;min-height:44px;border-radius:10px;border:1px solid #d9c7a8;background:#fff;color:inherit;padding:6px 12px}
+select{width:100%}button{cursor:pointer}button.pri{background:#c2410c;color:#fff;border-color:#c2410c;font-weight:700}
+h2{font-size:16px;margin:16px 0 4px}
+.l{display:block;width:100%;text-align:left;margin:4px 0}
+button:focus-visible,select:focus-visible{outline:3px solid #2b5fd9;outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>角色台詞與音效試聽</h1>
+<p class="note">點一句就會用手機內建的中文語音唸出來。每支手機的聲音不同，音高和語速只是建議值。</p>
+<label for="h">角色</label><select id="h"></select>
+<p class="note" id="tone"></p>
+<button type="button" class="pri" id="sfx"></button>
+<div id="L"></div>
+</main>
+<script>
+'use strict';
+let D, ac;
+const $ = i => document.getElementById(i);
+/* 播放 sfx.layers（遊戲之後要接音效時，可以直接搬這個函式） */
+function playSfx(c, layers, dest = c.destination) {
+  const t0 = c.currentTime + .02;
+  for (const l of layers) {
+    const t = t0 + l.t, end = t + l.d, g = c.createGain(); let src, out;
+    if (l.type !== 'noise') {
+      src = c.createOscillator(); src.type = l.type; out = src;
+      src.frequency.setValueAtTime(l.f0, t); src.frequency.exponentialRampToValueAtTime(l.f1, end);
+    } else {
+      const b = c.createBuffer(1, Math.ceil(c.sampleRate * l.d), c.sampleRate), a = b.getChannelData(0);
+      for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+      src = c.createBufferSource(); src.buffer = b;
+      const f = c.createBiquadFilter(); f.type = l.filter; f.Q.value = l.q || 1;
+      f.frequency.setValueAtTime(l.f0, t); f.frequency.exponentialRampToValueAtTime(l.f1, end); src.connect(f); out = f;
+    }
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(l.g, t + Math.min(.012, l.d / 3)); g.gain.exponentialRampToValueAtTime(.0001, end);
+    out.connect(g); g.connect(dest); src.start(t); src.stop(end + .01);
+  }
+}
+function say(h, t) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
+  Object.assign(u, h.voice, { lang: D.lang }); speechSynthesis.speak(u);
+}
+function paint() {
+  const h = D.heroes[$('h').value]; $('tone').textContent = `${h.persona}（音高 ${h.voice.pitch}・語速 ${h.voice.rate}）`;
+  $('sfx').textContent = '🔊 技能音效：' + h.sfx.name; $('L').textContent = '';
+  for (const k in h.lines) {
+    const t = document.createElement('h2'); t.textContent = D.scenes[k]; $('L').append(t);
+    for (const s of h.lines[k]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'l'; b.textContent = s; b.onclick = () => say(h, s); $('L').append(b); }
+  }
+}
+fetch('data/hero-voices.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {
+  D = d; for (const k in d.heroes) $('h').add(new Option(d.heroes[k].name, k));
+  $('h').onchange = paint; $('sfx').onclick = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); playSfx(ac, D.heroes[$('h').value].sfx.layers); }; paint();
+}).catch(() => { $('L').textContent = '讀不到 data/hero-voices.json，請重新整理。'; });
+</script></body></html>

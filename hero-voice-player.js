@@ -19,15 +19,15 @@
 (function () {
 'use strict';
 const URL_JSON = new URL('data/hero-voices.json', (document.currentScript && document.currentScript.src) || location.href).href;
-const PRI = { enter: 3, tap: 1, attack: 2, skill: 4, hurt: 2, correct: 3, wrong: 3, win: 5, lose: 5 };   // 數字大的可以插話
-const ALIAS = { 登場: 'enter', 點擊: 'tap', 點擊互動: 'tap', 攻擊: 'attack', 技能: 'skill', 技能發動: 'skill', 受傷: 'hurt', 答對: 'correct', 答對稱讚: 'correct', 答錯: 'wrong', 答錯鼓勵: 'wrong', 勝利: 'win', 失敗: 'lose' };
+const PRI = { enter: 3, tap: 1, study: 1, attack: 2, skill: 4, hurt: 2, correct: 3, wrong: 3, win: 5, lose: 5 };   // 數字大的可以插話
+const ALIAS = { 登場: 'enter', 點擊: 'tap', 點擊互動: 'tap', 陪練: 'study', 攻擊: 'attack', 技能: 'skill', 技能發動: 'skill', 受傷: 'hurt', 答對: 'correct', 答對稱讚: 'correct', 答錯: 'wrong', 答錯鼓勵: 'wrong', 勝利: 'win', 失敗: 'lose' };
 /* 短技能名（2～4 字），對戰放技能時播報 */
 const SKILL = { h0: '勇氣湧現', h1: '鐵壁守護', h2: '疾風一箭', h3: '星光封印', h4: '替身忍術', h5: '櫻花吹雪', h6: '極冰封印', h7: '難度駭入', h8: '王權制裁', h9: '不朽之歌', h10: '時間倒流', h11: '烈焰灼燒', h12: '劍意覺醒' };
 const REPEAT_MS = 400;                 // 這麼短時間內重複觸發技能音效就略過
 /* 各角色音效的放大倍數：讓 13 個音效在手機喇叭上差不多大聲（改了 JSON 的 sfx 要重調） */
 const LEVEL = { h0: 2.3, h1: 2.7, h2: 4.1, h3: 2.4, h4: 3.6, h5: 2.1, h6: 1.6, h7: 5.9, h8: 2.8, h9: 2.3, h10: 2, h11: 4.7, h12: 2.3 };
 let wait = 0, data = null, ac = null, bus = null, now = null, cur = null, noise = null;
-const last = {};                       // 上一句，避免連續兩次一樣
+const last = {}, bag = {};             // 上一句、這一輪還沒講的句子
 
 const ready = fetch(URL_JSON).then(r => { if (!r.ok) throw new Error('hero-voices.json ' + r.status); return r.json(); }).then(j => (data = j));
 ready.catch(e => console.warn('HX_VOICE：', e.message));
@@ -38,8 +38,10 @@ const evt = e => ALIAS[e] || e;
 
 function line(h, e) {
   const H = hero(h), L = H && H.lines[evt(e)]; if (!L || !L.length) return '';
-  const k = h + evt(e), pool = L.length > 1 ? L.filter(t => t !== last[k]) : L;
-  return (last[k] = pool[Math.floor(Math.random() * pool.length)]);
+  /* 像洗牌：全部講過一輪才重來，新一輪的第一句也不會和上一句相同 */
+  const k = h + evt(e); if (!bag[k] || !bag[k].length) bag[k] = [...L];
+  const pool = bag[k].length > 1 ? bag[k].filter(t => t !== last[k]) : bag[k], t = pool[Math.floor(Math.random() * pool.length)];
+  bag[k].splice(bag[k].indexOf(t), 1); return (last[k] = t);
 }
 
 /* ---------- 技能音效（Web Audio） ---------- */

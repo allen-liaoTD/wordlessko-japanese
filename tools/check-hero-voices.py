@@ -7,8 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / 'data/hero-voices.json').read_text(encoding='utf-8'))
-KEYS = ['enter', 'tap', 'attack', 'skill', 'hurt', 'correct', 'wrong', 'win', 'lose']
-MIN = 3
+KEYS = ['enter', 'tap', 'study', 'attack', 'skill', 'hurt', 'correct', 'wrong', 'win', 'lose']
+MIN = {'enter': 8, 'tap': 8, 'study': 8}   # 非對錯台詞要多一點，其他情境至少 3 句
 # 常見簡體字（繁體不會用到的字形）
 SIMP = set('这个们来时会对错习单词记开关门问闻间听说读写话语谁请让认识应该过还进远运动车东风飞马鸟鱼龙剑战胜输赢强热无为么样种点灯钱银铁钟错长张红绿线级练绝给经结继续总约纪纸终组细织节药药叶号头买卖书画电视图国园圆场坏块声处备复够梦头实宝审宫宽对寻导将层岁币师带帮应库庆废异弃张弯归录彻忆怀态怜总恋恶惊惧惨惯愿')
 err = []
@@ -23,7 +23,7 @@ for hid, h in D['heroes'].items():
     if not 0 < v['pitch'] <= 2 or not .5 <= v['rate'] <= 2: err.append(f'{hid} 音高／語速超出範圍')
     if list(h['lines']) != KEYS: err.append(f'{hid} 情境不齊')
     for k, L in h['lines'].items():
-        if len(L) < MIN: err.append(f'{hid}.{k} 只有 {len(L)} 句')
+        if len(L) < MIN.get(k, 3): err.append(f'{hid}.{k} 只有 {len(L)} 句')
         for t in L:
             per[k] += 1
             if not t.strip() or t != t.strip() or len(t) > 30: err.append(f'{hid}.{k} 空白或太長：{t!r}')

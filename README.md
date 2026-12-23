@@ -18,7 +18,7 @@
 同一個寫法有兩種讀音時，比較難的那筆寫成「漢字（かな）」。跨等級重複的字保留比較簡單的等級（`docs/duplicates.txt`）。
 
 ## 角色台詞與音效（data/hero-voices.json）
-13 隻角色的台詞、Web Speech 音高／語速、技能音效參數。試聽開 `hero-voices-preview.html`；改完用 `python3 tools/check-hero-voices.py` 檢查。遊戲還沒有載入這個檔案；欄位說明寫在檔案的 `format`。
+13 隻角色的台詞、Web Speech 音高／語速、技能音效參數。試聽開 `hero-voices-preview.html`；改完用 `python3 tools/check-hero-voices.py` 檢查。遊戲由 `hero-voice-player.js` 載入；`study` 是學習夥伴的陪練台詞；欄位說明寫在檔案的 `format`。
 
 ## Supabase
 和英文版共用同一個專案，但日文版有自己的資料表（`*_ja`），進度不會互相覆蓋。

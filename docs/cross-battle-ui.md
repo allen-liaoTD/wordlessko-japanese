@@ -3,7 +3,13 @@
 兩個 repo 的 `cross-battle.js` 是同一份檔案，要一起改。示範頁 `cross-battle-demo.html` 只放在英文版 repo，不連正式資料庫。
 
 ## 狀態
-模組已完成，**還沒接進遊戲**：`index.html` 沒有改，玩家看不到。上線前要先執行 `claude/cross-leaderboard` 分支的 `supabase-leaderboard-cross.sql`，正式資料庫才有 `battle_room_enter_cross()`。
+已接進兩版 `index.html`：對戰頁 →「🌏 英日跨服對戰」。
+
+配對有兩條路：
+1. **免登入頻道（平常都走這條）**：和一般免登入對戰用同一個 `guest-battle.js`，大廳是 `wko-g:x:…`。前 8 秒只找另一個版本，之後同版本也能配。需要的 SQL 是 `supabase-guest-battle.sql`，和一般免登入對戰相同。
+2. **資料庫房間（備用）**：頻道連不上、而且玩家已登入時才用。需要 `supabase-leaderboard-cross.sql`；沒執行只是少了備用路線。
+
+測試版（`/staging/`）和 `?stage=1` 用另一個大廳，不會配到正式玩家。
 
 ## 規則
 - 每人 100 血。答對 10 傷害，連對每題多 2，最多多 6；對手剩 30 血以下時傷害 ×0.6。
@@ -15,24 +21,12 @@
 ## 血條怎麼共用
 雙方只交換累計數字：打出的傷害、答錯自傷、補血。兩邊用同一條 `hpOf()` 算血量，漏掉的訊息會由下一則補齊。倒下由本人宣告，對方回覆收到後才定勝負。題目不共用，只把正在答的單字顯示給對方看。
 
-## 接進遊戲
-1. `index.html` 載入 `hero-art.js` 的下一行加 `<script src="cross-battle.js"></script>`，`staging/index.html` 也要加對應的路徑替換。
-2. 在主程式的 `{ }` 區塊裡加這段（日文版把 `lang` 改成 `'ja'`）：
-```js
-let XB=null;
-function xbOpen(el){if(XB)XB.destroy();XB=HX_CROSS.mount(el,{lang:'en',stage:STAGE,heroes:HEROES,
-  client:()=>cloudClient,loggedIn:()=>!!cloudSession,onLogin:()=>{welcomeAuthOpen=true;go('home')},
-  me:()=>({n:nick(),h:heroOK(st.eq.h),lv:level(st.xp)}),
-  levels:[['0-1','簡單'],['1-2','中等'],['2-4','困難']],
-  question:k=>{const [a,b]=k.split('-').map(Number),L=all().filter(x=>{const d=lvOf(x);return x.zh&&d>=a&&d<=b}),x=L[Math.floor(Math.random()*L.length)];
-    if(!x)return null;const q=makeQ(x,L);return q.opts.length===4?{...q,after:typeof jaKana==='function'?jaKana(x.w):''}:null},
-  speak:w=>speak(w),onPractice:()=>{go('battle');btAiMatch()},
-  onEnd:r=>{if(!TESTQ&&r.r!=='void')gain(r.r==='win'?15:5,'battle')}})}
-```
-3. 加一個畫面放 `<div id="xb"></div>`，畫完後呼叫 `xbOpen(document.getElementById('xb'))`；**離開畫面一定要呼叫 `XB.destroy()`**，才會關房。
-4. 這個畫面開著時不要重畫它的容器，否則對戰會被清掉。
-
-`onEnd` 會收到 `{r:'win'|'lose'|'draw'|'void', left, right, wrong, hp, foe:{n,h,lang}, roomId}`。
+## 遊戲裡的接法
+程式在 `index.html` 的「英日跨服對戰」註解區：`xbOpen()` 開啟、`xbClose()` 關閉並關房、`xbQ()` 出題、`xbEnd()` 結算。
+- `render()` 重畫時會保留 `XBE` 這個容器，所以背景同步不會清掉對戰。
+- 切到別的頁面會自動關房；對戰中離開記一敗，不給經驗值。
+- 贏 +15 XP、輸或平手 +5 XP；答錯的字進錯題本；勝負寫進對戰紀錄（平手和斷線不寫）。
+- 版面高度固定，作答、低血量、離開確認都不會讓畫面跳動。樣式名稱都用 `x-` 開頭，避免和遊戲的樣式撞名。
 
 ## 限制
 傷害由玩家的瀏覽器計算，可能作假，所以不要用跨服勝負發大獎。

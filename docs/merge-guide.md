@@ -1,5 +1,9 @@
 # 上線步驟
 
+> **2026-12-23 已上線：** 英文版 v2.32、日文版 日 v1.5。第 4 步已完成，本頁留作 SQL 清單與退回步驟參考。
+>
+> 真人對戰連不上時，看對戰頁下方的「連線：…」，點開有最近的連線紀錄；瀏覽器 console 也會印 `[對戰連線]`。
+
 英、日兩個 repo 都用 `claude/merge-dryrun-all`。它已經包含所有要上線的功能，**其他分支不用再合併**。
 
 ## 1. 先跑 SQL（Supabase → SQL Editor，照順序貼上執行）
@@ -35,7 +39,7 @@
 
 ## 4. 合併到 main（先日文版，沒問題再英文版）
 
-GitHub → Pull requests → New → base 選 `main`、compare 選 `claude/merge-dryrun-all` → Create → 按 **Create a merge commit**（不要選 Squash）。約 1～2 分鐘後網站會更新，重新整理看右下角版本：英文版 `v2.30`、日文版 `日 v1.4`。
+GitHub → Pull requests → New → base 選 `main`、compare 選 `claude/merge-dryrun-all` → Create → 按 **Create a merge commit**（不要選 Squash）。約 1～2 分鐘後網站會更新，重新整理看右下角版本：英文版 `v2.32`、日文版 `日 v1.5`。
 
 如果 GitHub 顯示有衝突，代表 `main` 又有新的修改，先不要按，請 Claude 重新整合。
 

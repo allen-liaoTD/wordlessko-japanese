@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>角色語音試聽</title>
+<meta name="claude:search" content="詞窮必敗遊戲的角色語音試聽頁。選一隻角色，點九種情境按鈕聽台詞，也能單獨聽技能音效、測試連點和靜音。畫面是舞台上的 Q 版角色、對話泡泡和大按鈕。">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110c);--ink:light-dark(#2a1a10,#f7ece2);--mute:light-dark(#6d5646,#c2ad9b);--btn:light-dark(#fff1e4,#33231a);--line:light-dark(#ecd3bd,#4d3728)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding-bottom:28px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
+#stage{position:relative;height:300px;background:linear-gradient(#8fd0f5,#fff0c9 72%);overflow:hidden;color:#2a1a10}
+#stage::after{content:"";position:absolute;inset:auto -10% -70px;height:150px;border-radius:50%;background:#7cc36a}
+#art{position:absolute;z-index:1;left:50%;bottom:14px;width:154px;margin-left:-77px}
+#art svg{width:100%;height:auto;display:block}
+#art.go{animation:hop .3s}
+svg .hx-eH,svg .hx-eW,svg .hx-mo,svg .hx-ml,svg .hx-ms{display:none}.hap .hx-eN,.hap .hx-mc{display:none}.hap .hx-eH,.hap .hx-ml{display:inline!important}
+@keyframes hop{40%{transform:translateY(-10px) scale(1.03)}}
+#say{position:absolute;z-index:2;top:58px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#fff;border:2px solid #2a1a10;border-radius:16px;padding:6px 14px;font-weight:700;text-align:center}
+h1{position:absolute;z-index:2;margin:0;left:16px;top:12px;font-size:21px;line-height:1.3}
+#mute{position:absolute;z-index:2;right:12px;top:8px;min-height:44px;padding:0 14px;border-radius:22px;background:#2a1a10;color:#fff;font-weight:700}
+#mute[aria-pressed=true]{background:#d1293d}
+#who{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:thin}
+#who button{flex:none;width:74px;padding:4px 2px 6px;border-radius:12px;background:var(--btn);border:2px solid transparent;font-size:13px;line-height:1.25}
+#who button[aria-pressed=true]{border-color:#c2410c;font-weight:800}
+#who svg{width:44px;height:52px;display:block;margin:auto}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 16px}
+.g button{min-height:54px;border-radius:14px;background:var(--btn);border:1px solid var(--line);font-weight:700}
+.g .hot{background:#c2410c;border-color:#c2410c;color:#fff}
+.g button:active{transform:scale(.97)}
+p{margin:8px 16px 0;color:var(--mute);font-size:14px}#st{color:var(--ink);font-weight:700;min-height:21px}
+@media(prefers-reduced-motion:reduce){#art.go{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage"><h1 id="nm">角色語音試聽</h1><button id="mute" type="button" aria-pressed="false">聲音：開</button><div id="say" aria-live="polite">選角色，再點下面的按鈕</div><div id="art"></div></div>
+<div id="who" role="group" aria-label="選角色"></div>
+<div class="g" id="ev"></div>
+<div class="g"><button type="button" class="hot" id="fx">技能音效</button><button type="button" class="hot" id="rapid">連點 10 下</button><button type="button" id="stop">停止</button></div>
+<p id="st" role="status"></p>
+<p id="info"></p>
+<p>聽不到時：確認媒體音量有開；iPhone 側邊的靜音鍵會把技能音效也關掉。台詞用手機內建的中文語音，每支手機的聲音不一樣。</p>
+</main>
+<script src="hero-art.js"></script>
+<script src="hero-voice-player.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), V = HX_VOICE;
+const H12 = { h12: { style: { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' } } };
+let hk = 'h0', H = H12;
+const art = k => { try { const s = H[k].style; return HX_ART({ [k]: [0, 0, 0, s] }, 'l', 'atk', s.bot, k); } catch (e) { return ''; } };
+const tell = r => { $('st').textContent = r.why ? '沒念出來：' + r.why : (r.sfx ? '台詞＋技能音效' : '台詞'); };
+const hop = () => { const a = $('art'); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); };
+function info() {
+  const v = V.info(hk).voice, n = V.voiceName();
+  $('info').textContent = `音高 ${v.pitch}・語速 ${v.rate}・技能音效「${V.info(hk).sfx.name}」・` + (n ? '語音：' + n : '這台裝置沒有中文語音，台詞可能不會出聲');
+}
+function pick(k) {
+  hk = k; $('nm').textContent = V.info(k).name; $('art').innerHTML = art(k); $('art').className = ''; info();
+  document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === k));
+}
+function go(e) { const r = V.speak(hk, e); if (r.text) $('say').textContent = r.text; tell(r); hop(); $('art').classList.toggle('hap', e === 'win' || e === 'correct'); }
+const mute = () => { const m = V.muted(); $('mute').textContent = m ? '聲音：關' : '聲音：開'; $('mute').setAttribute('aria-pressed', m); };
+
+$('mute').onclick = () => { try { localStorage.setItem('bgmMute', V.muted() ? '0' : '1'); } catch (e) {} mute(); };
+$('fx').onclick = () => { const ok = V.sfx(hk); $('st').textContent = ok ? '技能音效' : V.muted() ? '沒出聲：已靜音' : '點太快，這一下略過'; hop(); };
+$('rapid').onclick = () => { let n = 0, s = 0, t = 0; const i = setInterval(() => { const r = V.speak(hk, n % 2 ? 'skill' : 'attack'); s += r.spoken; t += r.sfx; hop(); if (++n === 10) { clearInterval(i); $('st').textContent = `連點 10 下：念了 ${s} 句、放了 ${t} 次音效，其他自動略過`; } }, 90); };
+$('stop').onclick = () => { V.stop(); $('st').textContent = '已停止'; };
+
+Promise.all([V.ready, fetch('data/heroes.json').then(r => r.json()).catch(() => ({}))]).then(([J, h]) => {
+  H = { ...H12, ...h };
+  $('who').innerHTML = V.heroes().map(k => `<button type="button" data-h="${k}">${art(k)}<span></span></button>`).join('');
+  document.querySelectorAll('#who button').forEach(b => { b.lastChild.textContent = V.info(b.dataset.h).name; b.onclick = () => { V.stop(); pick(b.dataset.h); go('enter'); }; });
+  $('ev').innerHTML = V.events.map(e => `<button type="button" data-e="${e}"></button>`).join('');
+  document.querySelectorAll('#ev button').forEach(b => { b.textContent = J.scenes[b.dataset.e]; b.onclick = () => go(b.dataset.e); });
+  pick(hk); mute();
+  try { speechSynthesis.addEventListener('voiceschanged', info); } catch (e) {}
+}).catch(() => { $('st').textContent = '台詞檔載入失敗，請重新整理'; });
+}
+</script>
+</body>
+</html>

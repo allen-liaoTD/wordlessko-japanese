@@ -3095,6 +3095,9 @@ function gcTestLoad(){if(!TESTQ||STAGE||gcTestLoad.on)return;gcTestLoad.on=1;win
 </script>
 <script src="xmas-art.js"></script>
 <script>if(HX_XMAS.season()){const A=window.HX_ART;if(A)window.HX_ART=(...a)=>{const r=A(...a);return window.HX_NOXACC&&HX_NOXACC()?r:HX_XMAS.dress(r)};const s=document.createElement('div');s.className='bg-xmas';s.style.cssText='position:fixed;inset:0;background:none;pointer-events:none;z-index:5';document.body.append(s);new MutationObserver(()=>{const b=document.getElementById('homeBg');if(b&&!b.classList.contains('xbg')&&b.querySelector('#gb0')&&!(window.HX_XBGOWN&&HX_XBGOWN()))b.outerHTML=HX_XMAS.bg.replace('<svg class="bg xbg"','<svg class="bg xbg" id="homeBg"');s.hidden=!document.body.classList.contains('homev')||!document.querySelector('#homeBg.xbg')}).observe(document.body,{childList:true,subtree:true});if(typeof render==='function')render()}</script>
+<!-- 角色 5 種動作。順序固定：聖誕帽（上面）→ 動作 → gacha.js（聖誕永久造型優先）。血量 30 以下的待機保留原本的減傷盾牌圖；畫不出來就退回原圖 -->
+<script src="hero-poses.js"></script>
+<script>{const A=window.HX_ART;if(A&&window.HX_POSE)window.HX_ART=(H,kind,mode,bot,hk,ov)=>{try{if(window.HX_GAPI&&kind==='l'&&hk&&H[hk]&&!ov){const s=HX_GAPI.anim();if(!(s==='idle'&&mode==='def')){const v=HX_POSE(H,hk,s);if(v)return v}}}catch(e){}return A(H,kind,mode,bot,hk,ov)}}</script>
 <script src="xmas-skins.js"></script>
 <script src="hero-stats.js"></script>
 <script src="gacha.js"></script>

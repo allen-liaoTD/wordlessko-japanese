@@ -878,10 +878,11 @@ const jaKeyM=new Map(),jaKey=w=>{let k=jaKeyM.get(w);if(k==null){k=jaKana(w).tri
 const jaTake=(L,n,used=new Set())=>{const o=[];for(const x of L){if(o.length>=n)break;const k=jaKey(x.w);if(used.has(k))continue;used.add(k);o.push(x)}return o};
 /* 作答前只給假名；done（已作答）或開了「顯示漢字」才給 漢字＋假名 */
 const jaKanji=w=>{const k=jaKana(w),b=jaBare(w);return KJ.test(b)&&!KJ.test(k)?b:''};
-const jaTerm=(w,done)=>{const k=jaKana(w),b=done||st.kj?jaKanji(w):'';return b?`${esc(b)}<span class="jk">（${esc(k)}）</span>`:esc(k)};
+const jaTerm=(w,done)=>{const k=jaKana(w),b=done||st.kj==='1'?jaKanji(w):'';return b?`${esc(b)}<span class="jk">（${esc(k)}）</span>`:esc(k)};
 const jaFull=w=>{const b=jaKanji(w);return b?`${b}（${jaKana(w)}）`:jaKana(w)};
-const kjH=()=>`<label class="row" style="margin:8px 0;gap:8px;flex-wrap:nowrap"><input type="checkbox" data-kj style="flex:none;width:22px;height:22px;min-height:0;margin:0" ${st.kj?'checked':''}> <b style="flex:none">顯示漢字</b><span class="note">新手輔助：作答時就看得到漢字</span></label>`;
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-kj]')){st.kj=e.target.checked?1:0;save();render()}});
+/* st.kj 用字串存（'1' 開、'0' 關）：雲端合併時數字會取大的，登入後會關不掉；字串以這台裝置為準 */
+const kjH=()=>`<label class="row" style="margin:8px 0;gap:8px;flex-wrap:nowrap"><input type="checkbox" data-kj style="flex:none;width:22px;height:22px;min-height:0;margin:0" ${st.kj==='1'?'checked':''}> <b style="flex:none">顯示漢字</b><span class="note">新手輔助：作答時就看得到漢字</span></label>`;
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-kj]')){st.kj=e.target.checked?'1':'0';save();render()}});
 const jaPos=p=>String(p||'').split('｜').pop();
 function stopSay(){sayN++;sayUI('');try{tts&&tts.stop&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function speak(w,v,slow){w=jaSayText(w);const key=w+'|'+(v||'')+'|'+(slow?1:'');v=v||curV();const n=++sayN;saySt=0;clearTimeout(sayT);sayUI(key);sayT=setTimeout(()=>sayEnd(n),20000+w.length*200);const rate=rateNow(slow);
@@ -1202,7 +1203,7 @@ function pickQ(oi){if(!qz||qz.picked!=null||qz.done)return;const q=qz.qs[qz.i];q
   if(oi===q.ans){qz.right++;if(qz.mode==='wrong'){okUp(q.w);const fixed=markRight(q.w);qz.xp+=XP.wq;gain(XP.wq,null);if(fixed){qz.xp+=XP.wFix;gain(XP.wFix,null);toast(`克服錯題！+${XP.wq+XP.wFix} XP`)}else toast(`答對 +${XP.wq} XP，再對 1 次就克服`)}
     else{const c=card(q.w);if(!c.b){c.b=1;c.ok=0;c.due=addD(today(),1);day().new=(day().new||0)+1}okUp(q.w);qz.xp+=XP.qz;gain(XP.qz,'quiz')}}
   else{markWrong(q.w);save()}
-  render();if(oi===q.ans&&st.fast)setTimeout(()=>{if(qz&&qz.picked===oi&&!qz.done)nextQ()},220)}
+  render();if(oi===q.ans&&st.fast)setTimeout(()=>{if(qz&&qz.picked===oi&&!qz.done)nextQ()},500)}
 function nextQ(){if(!qz)return;if(qz.i<qz.qs.length-1){qz.i++;qz.picked=null;render();speak(qz.qs[qz.i].w);return}
   qz.done=true;const n=qz.qs.length,r=qz.right;
   if(qz.mode==='level'){const s=st.quiz,lv=s.lv,pass=r>=7;if(pass){const Lq=qz.qs.map(q=>{const y=byW(q.w);return y?lvOf(y):0}),hN=Lq.filter(v=>v>=2).length*2>=n,eN=Lq.filter(v=>v===4).length*2>=n,A=st.ach||{};st.ach={...A,hard:(A.hard||0)+(hN?1:0),hell:(A.hell||0)+(eN?1:0),hellP:(A.hellP||0)+(eN&&r===n?1:0)};setTimeout(()=>achCheck(),0);st.quiz={...s,lv:lv+1,clears:s.clears+1,perfect:s.perfect+(r===n?1:0)};qz.xp+=XP.qzClear;gain(XP.qzClear,'qzc');if(r===n){qz.xp+=XP.qzPerfect;gain(XP.qzPerfect,null)}}qz.res={lv,pass}}
@@ -1227,7 +1228,7 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=Object.keys(st.wrong).len
   <div class="row" style="justify-content:center"><button type="button" class="pri" data-start="level">${qz.res.pass?'挑戰下一關':'再挑戰一次'}</button>${wn?'<button type="button" data-start="wrong">打錯題關卡</button>':''}<button type="button" id="qx">回關卡選單</button></div></div>`}
 function vQuiz(){if(qz&&qz.mode==='level')return qz.done?vQuizEnd():vQuizBody();
   const s=st.quiz,wn=Object.keys(st.wrong).length,d=day();
-  return `<h2>測驗關卡</h2>${targetH()}<p>${st.kj?'看單字':'看假名（作答後才顯示漢字）'}，選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>${kjH()}
+  return `<h2>測驗關卡</h2>${targetH()}<p>${st.kj==='1'?'看單字':'看假名（作答後才顯示漢字）'}，選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>${kjH()}
   <div class="lvs">
     <div class="lvc"><span class="tag">關卡一・生字</span><h3>第 ${s.lv} 關</h3><p class="note" style="margin:0">從剛學的字和還沒學的字出 10 題，答對 7 題過關。答對沒學過的字，也算學會一個新字。</p>
       <p class="note" style="margin:0">答對 +${XP.qz}／題・過關 +${XP.qzClear}・全對再 +${XP.qzPerfect}</p><p class="note" style="margin:0">已通過 ${s.clears} 關・全對 ${s.perfect} 次・今天過了 ${d.qzc||0} 關</p>
@@ -2300,9 +2301,9 @@ function startRoomPoll(game){
   },2500)}
 function stopRoomPoll(game){if(game&&game.pollT){clearInterval(game.pollT);game.pollT=null}}
 async function btJoin(code,options={}){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);if(!options.matchmaking&&code.length<4){toast('房間代碼要 4–8 個日文或數字');return}
-  if(!cloudClient||!cloudSession){toast('真人對戰需要先登入帳號；也可以直接選下方機器人對戰。');welcomeAuthOpen=true;go('home');return}
+  if(!cloudClient||!cloudSession){toast('訪客連不到同學的房間，先幫你配對電腦對手');go('battle');btAiMatch();return}
   if(BT)btLeave();await battleClosePromise.catch(()=>{});const user=cloudSession.user;if(!user||!user.id){toast('登入狀態已失效，請重新登入。');return}
-  if(STAGE&&!options.matchmaking&&!code.startsWith('STG'))code='STG'+code.slice(0,5);let {data:rows,error}=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking,p_env:STAGE?'jstg':'ja'});if(error&&/p_env|function|404/.test(String(error.message||error.code||''))){const r2=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking});rows=r2.data;error=r2.error}if(error||!Array.isArray(rows)||!rows[0]){toast('建立或加入房間失敗：'+((error&&error.message)||'請先在 Supabase 執行新版 SQL'));return}
+  if(STAGE&&!options.matchmaking&&!code.startsWith('STG'))code='STG'+code.slice(0,5);let {data:rows,error}=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking,p_env:STAGE?'jstg':'ja'});if(error&&/p_env|function|404/.test(String(error.message||error.code||''))){const r2=await cloudClient.rpc('battle_room_enter',{p_room_code:options.matchmaking?null:code,p_matchmaking:!!options.matchmaking});rows=r2.data;error=r2.error}if(options.matchmaking&&!MM){if(rows&&rows[0])Promise.resolve(cloudClient.rpc('battle_room_close',{p_room_id:rows[0].room_id})).catch(()=>{});return}if(error||!Array.isArray(rows)||!rows[0]){if(!options.matchmaking)toast('建立或加入房間失敗：'+((error&&error.message)||'請先在 Supabase 執行新版 SQL'));return}
   const room=rows[0],game=btNew(room.room_code);game.roomId=room.room_id;game.role=room.role;game.mm=!!options.matchmaking;BT=game;
   try{const ch=cloudClient.channel(battleChannelName(room.room_id),{config:{private:true}});game.r={ch,leave:()=>cloudClient.removeChannel(ch)};
     ch.on('broadcast',{event:'state'},msg=>{if(BT!==game||!msg)return;const d=msg.payload||msg,stt=d.state;if(!stt)return;if(d.cid){if(d.cid===game.cid)return}else if(d.role===game.role)return;game.peerRole=d.role;game.peerCid=d.cid||d.role;btPeers([{...stt,peerUid:d.cid||d.role,you:false}])});ch.on('broadcast',{event:'leave'},()=>{if(BT===game){toast('對手已離開房間，改由機器人接手。');btAiMatch()}});
@@ -2310,7 +2311,7 @@ async function btJoin(code,options={}){code=String(code||'').trim().toUpperCase(
     if(BT!==game){cloudClient.removeChannel(ch);return}game.connected=true;btSend();render();
     startRoomPoll(game);
     if(game.mm)game.mmFallbackTimer=setTimeout(()=>{if(BT===game&&!game.opp&&!game.over){toast('目前沒有真人加入，改由機器人接手。');btAiMatch()}},45000);
-  }catch(e){if(game.r&&game.r.ch)cloudClient.removeChannel(game.r.ch);if(BT===game){BT=null;toast('連線失敗：請確認已執行新版 Supabase SQL 並登入；'+((e&&(e.code||e.message))||''))}}}
+  }catch(e){if(game.r&&game.r.ch)cloudClient.removeChannel(game.r.ch);if(BT===game){BT=null;if(!options.matchmaking)toast('連線失敗：請確認已執行新版 Supabase SQL 並登入；'+((e&&(e.code||e.message))||''))}}}
 function btLeave(){mmStop();if(BT){stopRoomPoll(BT);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer)}if(BT&&BT.r){const game=BT,ch=game.r.ch;let p=Promise.resolve();if(game.roomId&&cloudClient){p=p.then(()=>ch.send({type:'broadcast',event:'leave',payload:{role:game.role}}).catch(()=>{})).then(()=>cloudClient.rpc('battle_room_close',{p_room_id:game.roomId})).catch(()=>{})}battleClosePromise=Promise.all([battleClosePromise.catch(()=>{}),p]).finally(()=>{try{game.r.leave&&game.r.leave()}catch(e){}})}if(BT&&BT.tm)clearTimeout(BT.tm);BT=null;render()}
 function btRealtimeLost(game){if(BT!==game||!game||game.bot||game.over)return;game.connected=false;game.log.unshift('連線暫時中斷，對局仍保留；恢復後會同步目前狀態。');game.log=game.log.slice(0,6);if(view==='battle')render()}
 const BOT={easy:['簡單',6000,10],hard:['困難',3500,15],xhard:['極難',2500,20],hell:['地獄',1800,25]},BOTACC=.8;
@@ -2318,7 +2319,7 @@ const BOT={easy:['簡單',6000,10],hard:['困難',3500,15],xhard:['極難',2500,
 const AIN=['小安','阿哲','Mina','柏宇','子晴','Kevin','品妤','冠廷','Yuki','宥辰','思妤','承恩','Amy','家豪','欣怡','Leo','詠晴','睿哲','Ruby','奕廷','佳穎','Ken','雅筑','宇翔','Nina','俊傑','芷晴','Ian','于婷','昱翔'];
 let MM=null;
 const mmHash=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36).toUpperCase().slice(0,6)};
-async function mmStart(){if(TESTQ){if(BT)btLeave();toast('測試模式不進入真人配對，改為機器人對戰');go('battle');btAiMatch();return}if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題才能對戰`);go('battle');return}if(BT)btLeave();mmStop();if(!cloudClient||!cloudSession){toast('隨機真人配對需要先登入；未登入仍可選機器人。');welcomeAuthOpen=true;go('home');return}MM={t0:Date.now(),sec:0};go('battle');MM.tk=setInterval(()=>{if(!MM)return;MM.sec=Math.floor((Date.now()-MM.t0)/1000);const e=document.getElementById('mmSec');if(e)e.textContent=MM.sec},1000);try{await btJoin('',{matchmaking:true});if(MM&&!(BT&&BT.mm&&!BT.opp&&!BT.over)){mmStop();if(BT)btAiMatch()}}catch(e){if(MM){mmStop();toast('真人配對失敗：'+(e.message||'請稍後再試'))}}}
+async function mmStart(){if(TESTQ){if(BT)btLeave();toast('測試模式不進入真人配對，改為機器人對戰');go('battle');btAiMatch();return}if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題才能對戰`);go('battle');return}if(BT)btLeave();mmStop();if(!cloudClient||!cloudSession||!cloudSession.user){toast('訪客模式：直接幫你配對電腦對手');go('battle');btAiMatch();return}MM={t0:Date.now(),sec:0};go('battle');const mm=MM,toAi=()=>{if(MM!==mm)return;mmStop();toast('目前連不到真人對手，改由電腦對手陪你打');btAiMatch()};setTimeout(()=>{if(!BT)toAi()},45000);MM.tk=setInterval(()=>{if(!MM)return;MM.sec=Math.floor((Date.now()-MM.t0)/1000);const e=document.getElementById('mmSec');if(e)e.textContent=MM.sec},1000);try{await btJoin('',{matchmaking:true});if(!(BT&&BT.mm&&!BT.opp&&!BT.over))toAi()}catch(e){toAi()}}
 function mmStop(){if(!MM)return;clearInterval(MM.tk);try{MM.r&&MM.r.ch&&MM.r.ch.untrack()}catch(e){}try{MM.r&&MM.r.leave&&MM.r.leave()}catch(e){}MM=null;lobbyPush()}
 function btAiMatch(){if(MM)mmStop();const ks=['easy','easy','hard','hard','xhard','hell'],k=ks[Math.floor(Math.random()*ks.length)],hs=Object.keys(HEROES).filter(h=>h!=='h7'),h=hs[Math.floor(Math.random()*hs.length)];
   const lv={easy:[2,6],hard:[5,10],xhard:[8,13],hell:[11,16]}[k];btBot(k);if(!BT)return;BT.opp={...BT.opp,n:AIN[Math.floor(Math.random()*AIN.length)],h,ai:1,diff:({easy:0,hard:2,xhard:3,hell:4}[k]??0),lv:lv[0]+Math.floor(Math.random()*(lv[1]-lv[0]+1)),f:['fr0','fr0','fr1','fr2'][Math.floor(Math.random()*4)]};BT.opp.hp=hmx(h);render()}

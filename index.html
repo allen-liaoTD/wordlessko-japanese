@@ -381,6 +381,7 @@ html.testmode header::after{content:'🧪';margin-left:6px}
 <main id="main"></main>
 <div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.1</span>
 <script src="hero-art.js"></script>
+<script src="word-report.js"></script>
 <script>
 {
 
@@ -763,8 +764,9 @@ const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.strin
     /* 同一個字出現第二次（作者的正式修改）：蓋過中文、難度，位置不變 */
     if(seen.has(k)){const i=seen.get(k),o=out[i];out[i]={...o,zh:x0.zh||o.zh,lv:x0.lv!=null?x0.lv:o.lv,pos:x0.pos||o.pos,ex:o.ex||x0.ex,exz:o.exz||x0.exz};continue}seen.set(k,out.length);out.push(x0)}
   for(let i=0;i<out.length;i++){const x=out[i],w=x.w;if(Z[w]!=null||Lo[w]!=null||SQ.has(w)){out[i]={...x,zh:Z[w]!=null?Z[w]:x.zh,lv:Lo[w]!=null?Lo[w]:x.lv,ed:SQ.has(w)?(Z[w]==null&&Lo[w]==null?2:1):0}}}
-  if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,w:dw||y.w,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags}}
+  if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,k0:y.w,w:dw||y.w,lv:Number.isInteger(o.lv)?o.lv:y.lv,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags}}
   }
+  if(window.HX_WR&&window.HX_WAPI)HX_WR.filter(out,WOV);
   allC=out;allK=[POOL,POOL.length,cu,cu.length,lv,st];return out.slice()};
 const byW=w=>all().find(x=>x.w===w);
 const today=()=>ymd(),day=()=>st.days[today()]||(st.days[today()]={xp:0,new:0,rev:0,quiz:0});
@@ -1159,7 +1161,7 @@ function grade(ok){const s=sess,it=s.cur,x=byW(it.w),c=card(it.w),t=today();s.n+
   else if(ok){okUp(it.w);c.b=Math.min(7,(c.b||1)+1);c.due=addD(t,INT[c.b]);c.r=(c.r||0)+1;s.xp+=XP.rem;gain(XP.rem,it.k==='rev'?'rev':null);toast(`記得 +${XP.rem} XP，${INT[c.b]} 天後再見`)}
   else{markWrong(it.w);if(s.again.has(it.w))c.due=addD(t,1);else{s.again.add(it.w);s.q.push({w:it.w,k:'rev2'})}s.xp+=XP.forgot;gain(XP.forgot,it.k==='rev'?'rev':null);toast(`已記進錯題本 +${XP.forgot} XP`)}
   nextCard();render()}
-function cardBack(x,noEx){return `<div class="ans"><div class="mn">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}</div>${noEx?'':exH(x)}<div style="margin-top:8px"><button type="button" data-rep="${esc(x.w)}" style="min-height:34px;padding:2px 10px;font-size:13px;font-weight:500">這個字有錯？回報</button></div></div>`}
+function cardBack(x,noEx){return `<div class="ans"><div class="mn">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}</div>${noEx?'':exH(x)}${window.HX_WR?'':`<div style="margin-top:8px"><button type="button" data-rep="${esc(x.w)}" style="min-height:34px;padding:2px 10px;font-size:13px;font-weight:500">這個字有錯？回報</button></div>`}</div>`}
 function vLearn(){const d=day(),{due,nw:nl}=poolCounts();
   if(wFull())return `<h2>背單字</h2>`+wBlockH('背單字');
   if(!sess)return `<h2>背單字</h2>${targetH()}<p>先複習到期的字，再學 10 個新字。<b>不限量</b>：一輪結束後可以一直按「再學 10 個新字」。</p>
@@ -1198,7 +1200,7 @@ function nextQ(){if(!qz)return;if(qz.i<qz.qs.length-1){qz.i++;qz.picked=null;ren
   else{day().wqz=(day().wqz||0)+1;save()}
   render()}
 function vQuizBody(){const q=qz.qs[qz.i],x=byW(q.w),p=qz.picked;if(!x){nextQ();return ''}
-  return `<div class="row" style="justify-content:space-between"><span class="note">${qz.mode==='wrong'?`錯題關卡・單字錯題還剩 <b>${Object.keys(st.wrong).length}</b> 個`:'生字關卡 第 '+st.quiz.lv+' 關'}</span><button type="button" id="qx">結束</button></div>
+  return `<div class="row" style="justify-content:space-between"><span class="note">${qz.mode==='wrong'?`錯題關卡・單字錯題還剩 <b>${wrongList().length}</b> 個`:'生字關卡 第 '+st.quiz.lv+' 關'}</span><button type="button" id="qx">結束</button></div>
   <div class="goal"><i style="width:${Math.round((qz.i+(p!=null?1:0))/qz.qs.length*100)}%"></i></div>
   <div class="deck"><div class="card" style="min-height:200px"><span class="ring"></span><span class="hole"></span>
   <span class="kind">${qz.i+1} / ${qz.qs.length} · 答對 ${qz.right}</span>
@@ -1206,8 +1208,8 @@ function vQuizBody(){const q=qz.qs[qz.i],x=byW(q.w),p=qz.picked;if(!x){nextQ();r
   <div class="opts">${q.opts.map((o,oi)=>`<button type="button" data-qo="${oi}" class="${p!=null?(oi===q.ans?'right':oi===p?'wrong':''):''}"${p!=null?' disabled':''}><b>${oi+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
   ${p!=null?`<p class="nt" style="margin-top:10px">${p===q.ans?'✓ 答對':'✗ 答錯，已記進錯題本'}・${esc(x.w)} = ${esc(x.zh)}</p><button type="button" class="pri" id="nq" style="width:100%;min-height:52px;margin-top:6px">${qz.i<qz.qs.length-1?'下一題':'看結果'}（Enter）</button>`:''}`}
 function qzRecH(){const L=qz.qs.map(q=>({q,y:byW(q.w)})).filter(o=>o.y);if(!L.length)return '';
-  return `<div class="exrec" style="margin-top:10px;text-align:left"><b>剛才答過的 ${L.length} 題</b> <span class="note">中文或難度不對，可以按「✏️ 修改」</span><div class="list">${L.map(({q,y})=>`<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span style="color:${q.ok?'#1a9b3c':'#d23'}">${q.ok?'✓':'✗'}</span> <b style="font-size:19px">${esc(y.w)}</b> <span class="note">${esc(y.pos)}</span> ${esc(y.zh)} <span class="note">${LV[lvOf(y)]}${st.wrong[y.w]?'':'・已克服'}</span></span><button type="button" data-edw="${esc(y.w)}">${editW===y.w?'取消':'✏️ 修改'}</button></div>${editW===y.w?editH(y):''}</div>`).join('')}</div></div>`}
-function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=Object.keys(st.wrong).length;
+  return `<div class="exrec" style="margin-top:10px;text-align:left"><b>剛才答過的 ${L.length} 題</b> <span class="note">${isOwner?'中文或難度不對，可以按「✏️ 修改」':'有錯就按紅色三角形回報'}</span><div class="list">${L.map(({q,y})=>`<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span style="color:${q.ok?'#1a9b3c':'#d23'}">${q.ok?'✓':'✗'}</span> <b style="font-size:19px">${esc(y.w)}</b> <span class="note">${esc(y.pos)}</span> ${esc(y.zh)} <span class="note">${LV[lvOf(y)]}${st.wrong[y.w]?'':'・已克服'}</span></span>${edBtn(y)}</div>${editW===y.w?editH(y):''}</div>`).join('')}</div></div>`}
+function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=wrongList().length;
   if(qz.mode==='wrong')return `<div class="empty"><div class="big">錯題關卡完成</div><p>${r} / ${n} 題答對，+${qz.xp} XP。同一個錯題連續答對 2 次就克服，現在還有 ${wn} 個。</p><div class="row" style="justify-content:center"><button type="button" class="pri" data-start="wrong"${wn?'':' disabled'}>再打一輪</button><button type="button" id="qx">回錯題本</button></div></div>${qzRecH()}`;
   const stars=r===n?3:r>=8?2:r>=7?1:0;
   return `<div class="empty"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
@@ -1215,7 +1217,7 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=Object.keys(st.wrong).len
   <p>${r} / ${n} 題答對，+${qz.xp} XP${qz.res.pass?'':'（答對 7 題以上才能過關）'}。${r<n?'答錯的字已經記進錯題本。':''}</p>
   <div class="row" style="justify-content:center"><button type="button" class="pri" data-start="level">${qz.res.pass?'挑戰下一關':'再挑戰一次'}</button>${wn?'<button type="button" data-start="wrong">打錯題關卡</button>':''}<button type="button" id="qx">回關卡選單</button></div></div>`}
 function vQuiz(){if(qz&&qz.mode==='level')return qz.done?vQuizEnd():vQuizBody();
-  const s=st.quiz,wn=Object.keys(st.wrong).length,d=day();
+  const s=st.quiz,wn=wrongList().length,d=day();
   return `<h2>測驗關卡</h2>${targetH()}<p>看假名（不顯示漢字），選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>
   <div class="lvs">
     <div class="lvc"><span class="tag">關卡一・生字</span><h3>第 ${s.lv} 關</h3><p class="note" style="margin:0">從剛學的字和還沒學的字出 10 題，答對 7 題過關。答對沒學過的字，也算學會一個新字。</p>
@@ -1231,11 +1233,11 @@ function startWC(){if(waitCloud())return;const l=shuffle(wrongList());if(!l.leng
 function nextWC(){wc.show=false;wc.cur=null;while(wc.q.length){const k=wc.q.shift();if(byW(k)&&st.wrong[k]){wc.cur=k;speak(k);return}}}
 function gradeWC(ok){const k=wc.cur;if(ok){okUp(k);const fixed=markRight(k);gain(XP.wCard,null);toast(fixed?`克服錯題！+${XP.wCard} XP`:`+${XP.wCard} XP，再答對 1 次就克服`)}else{markWrong(k);wc.q.push(k);gain(1,null);toast('+1 XP，這輪最後再出一次')}
   day().wqz=(day().wqz||0);nextWC();render()}
-function vWrong(){const tabs=`<div class="seg" role="group" aria-label="錯題本" style="margin-bottom:12px"><button type="button" data-wt="word"${wrongTab==='word'?' class="on"':''}>單字錯題 ${Object.keys(st.wrong).length}</button><button type="button" data-wt="exam"${wrongTab==='exam'?' class="on"':''}>試題錯題 ${Object.keys(st.exW||{}).length}</button></div>`;
+function vWrong(){const tabs=`<div class="seg" role="group" aria-label="錯題本" style="margin-bottom:12px"><button type="button" data-wt="word"${wrongTab==='word'?' class="on"':''}>單字錯題 ${wrongList().length}</button><button type="button" data-wt="exam"${wrongTab==='exam'?' class="on"':''}>試題錯題 ${Object.keys(st.exW||{}).length}</button></div>`;
   if(exS&&exS.mode==='wrong')return vExamWrong();if(wrongTab==='exam')return `<h2>錯題本</h2>${tabs}${vExamWrong()}`;
   if(qz&&qz.mode==='wrong')return qz.done?vQuizEnd():vQuizBody();
   if(wc&&wc.cur){const x=byW(wc.cur),w=st.wrong[wc.cur]||{};
-    return `<div class="row" style="justify-content:space-between"><span class="note">錯題卡・剩 ${wc.q.length+1} 張・單字錯題還剩 <b>${Object.keys(st.wrong).length}</b> 個・錯過 ${w.n||1} 次・已連續答對 ${w.ok||0} 次</span><button type="button" id="wcx">結束</button></div>
+    return `<div class="row" style="justify-content:space-between"><span class="note">錯題卡・剩 ${wc.q.length+1} 張・單字錯題還剩 <b>${wrongList().length}</b> 個・錯過 ${w.n||1} 次・已連續答對 ${w.ok||0} 次</span><button type="button" id="wcx">結束</button></div>
     <div class="deck"><div class="card tap" id="wcard" tabindex="0"><span class="ring"></span><span class="hole"></span><span class="kind">錯題</span>
     <div class="term">${esc(jaKana(x.w))}</div><div class="pos">${esc(jaPos(x.pos))} ${dlH(x)} ${exTag(x)}</div><div style="margin-top:10px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button> <button type="button" data-say="${esc(x.w)}" data-slow="1" data-lab="慢速">🐢 慢速</button></div>
     ${wc.show?`<div style="margin-top:8px;font-weight:700">寫法：${esc(x.w)}</div>`+cardBack(x,1):'<p class="note" style="margin-top:14px">想好再點卡片翻面</p>'}</div></div>
@@ -1258,19 +1260,21 @@ function vAdd(){return `<h2>➕ 新增單字</h2><p class="note" style="margin:0
   <div class="row" style="margin-top:14px"><button type="button" data-go="list" style="flex:1 1 200px;min-height:50px">📚 打開單字本</button></div>`}
 /* 單字本：全部的字；每個字都能改中文和難度（存在自己的進度裡，並送給作者審核，作者同意後變成正式版） */
 let editW='';
+/* 一般玩家不能直接改單字，改成回報（word-report.js）；作者改正式單字，自己加的字仍可自己改 */
+const canEd=x=>isOwner||!!(x&&x.own),edBtn=x=>canEd(x)?`<button type="button" data-edw="${esc(x.w)}">${editW===x.w?'取消':'✏️ 修改'}</button>`:window.HX_WR?HX_WR.btn(x.w):'';
 const myEdit=w=>(st.sugQ||[]).find(x=>x.w===w);
 function editH(x){return `<form class="edf" data-edf="${esc(x.w)}" style="margin-top:8px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 7em">${isOwner?`<input id="ed_w" maxlength="60" value="${esc(x.w)}" aria-label="日文單字" placeholder="日文單字（可改拼字或大小寫，例如 Internet）" autocomplete="off" autocapitalize="off" spellcheck="false" style="grid-column:1/-1;font-weight:700">`:''}<input id="ed_z" maxlength="40" value="${esc(x.zh)}" aria-label="中文解釋" placeholder="中文解釋，兩個意思用「；」隔開"><select id="ed_l" aria-label="難度">${LV.map((n,i)=>`<option value="${i}"${lvOf(x)===i?' selected':''}>${n}</option>`).join('')}</select>
-  <div class="row" style="grid-column:1/-1"><button type="submit" class="pri">儲存</button><button type="button" id="edX">取消</button><span class="note">${STAGE&&isOwner?'你是作者：儲存後直接變成正式版。':isOwner?'你是作者：日文、中文、難度會直接寫入 Supabase 正式覆寫（word_overrides），失敗會顯示真正原因。':'儲存後你自己的單字本馬上改好，同時送給作者審核，作者同意後所有同學都會看到。'}</span></div></form>`}
+  <div class="row" style="grid-column:1/-1"><button type="submit" class="pri">儲存</button><button type="button" id="edX">取消</button><span class="note">${STAGE&&isOwner?'你是作者：儲存後直接變成正式版。':isOwner?'你是作者：日文、中文、難度會直接寫入 Supabase 正式覆寫（word_overrides），失敗會顯示真正原因。':'這是你自己加的字，只有你的單字本會改。'}</span></div></form>`}
 let listN=120;
 function vList(){const q=listQ.trim().toLowerCase(),A=(listF==='daily'?all().slice().sort((a,b)=>String(b.src||'').localeCompare(String(a.src||''))):all()).filter(x=>inTarget(x)&& (listD==='all'||String(lvOf(x))===listD)&&(listF==='all'||(String(stOf(x.w))===listF&&(listF!=='2'||listP==='all'||String(pfS(st.cards[x.w]))===listP))||(listF==='own'&&x.own)||(listF==='mine'&&x.ed)||(listF==='daily'&&x.src)||(listF==='wrong'&&st.wrong[x.w])||(listF==='exam'&&exCount(x.w)>0))&&(!q||(x.w+' '+x.zh).toLowerCase().includes(q)));
   const f=(k,l)=>`<button type="button" data-lf="${k}"${listF===k?' class="on"':''}>${l}</button>`;
   return `<h2>📚 單字本</h2><div class="row" style="margin:4px 0 8px"><button type="button" class="pri" data-go="add" style="flex:1 1 200px;min-height:50px">➕ 新增單字（拍照・打字）</button></div>
-  <h3>全部 ${all().length} 個 <span class="note">／字庫上限 10000</span></h3><div class="goal"><i style="width:${Math.min(100,all().length/100)}%"></i></div><p class="note">字庫是 JLPT N5～N1，共 8430 個字（讀音、中文、例句都有）。覺得中文或難度不對，按字旁邊的「✏️ 修改」就能改。</p>
+  <h3>全部 ${all().length} 個 <span class="note">／字庫上限 10000</span></h3><div class="goal"><i style="width:${Math.min(100,all().length/100)}%"></i></div><p class="note">字庫是 JLPT N5～N1，共 8430 個字（讀音、中文、例句都有）。${isOwner?'覺得中文或難度不對，按字旁邊的「✏️ 修改」就能改。':'覺得哪個字有錯，按旁邊的紅色三角形回報。'}</p>
   ${targetH()}<input id="lq" placeholder="搜尋日文或中文" value="${esc(listQ)}" aria-label="搜尋">
   <div class="seg" role="group" aria-label="篩選" style="margin-top:10px">${f('all','全部')}${f('0','未學')}${f('1','學習中')}${f('2','熟練')}${f('wrong','錯題')}${f('daily','每日新增')}${f('own','我加的')}${f('mine','我改的')}${EXD&&exMarkOn()?f('exam','歷屆考過'):''}</div>${listF==='2'?(()=>{const n=[0,0,0,0];for(const x of all()){const c=st.cards[x.w];if(inTarget(x)&&stOf(x.w)===2)n[pfS(c)]++}return `<div class="seg" role="group" aria-label="熟練程度" style="margin-top:6px"><button type="button" data-lp="all"${listP==='all'?' class="on"':''}>全部熟練 <span class="note">${n[1]+n[2]+n[3]}</span></button>${[1,2,3].map(g=>`<button type="button" data-lp="${g}"${listP===String(g)?' class="on"':''}>${PFN[g]} <span class="note">${n[g]}</span></button>`).join('')}</div>`})():''}
   <div class="seg" role="group" aria-label="難度" style="margin-top:8px"><button type="button" data-ld="all"${listD==='all'?' class="on"':''}>全部難度</button>${LV.map((n,i)=>`<button type="button" data-ld="${i}"${listD===String(i)?' class="on"':''}>${n} <span class="note">${all().filter(x=>lvOf(x)===i).length}</span></button>`).join('')}</div>
-  <p class="note">難度就是日檢等級：N5 入門・N4 初級・N3 中級・N2 中高級・N1 高級。單字下面的小字是假名讀音和詞性。新單字和關卡題目都是隨機出，不照難度也不照五十音。</p>
-  <div class="list">${A.slice(0,listN).map(x=>{const s=stOf(x.w);return `<div class="it"><div class="row" style="justify-content:space-between"><span><span class="t">${esc(x.w)}</span> <span class="note">${esc(x.pos)}</span> ${esc(x.zh)}</span><span class="row">${exTag(x)}${dlH(x,1)}<span class="pill s${s}">${STN[s]}</span>${s?(()=>{const c=st.cards[x.w],g=pfS(c);return `<span class="pill pf${g}" title="連對 ${okOf(c)} 次">${PFN[g]}・連對 ${okOf(c)}</span>`})():''}${st.wrong[x.w]?'<span class="pill s0">錯題</span>':''}<button type="button" data-edw="${esc(x.w)}">✏️ 修改</button>${x.ed?`<span class="pill exm" title="你改過這個字">${x.ed===2?'已採用':'我改的・待審'}</span>`:''}${x.own?`<button type="button" data-del="${esc(x.w)}"${arm==='d:'+x.w?' class="arm"':''}>${arm==='d:'+x.w?'確定刪除':'刪除'}</button>`:''}</span></div>${(()=>{const e=exOf(x);return `<div class="exl"><div class="row" style="gap:6px;margin:2px 0">${sayBtns(x.w,'發音')}</div>${e?(exOpen.has(x.w)?`<div class="en">${esc(e[0])}</div>${e[1]?`<div class="exz">${esc(e[1])}</div>`:''}<div class="row" style="gap:6px;margin-top:2px">${sayBtns(e[0],'例句')}${exBtn(x.w,true)}</div>`:`<div class="row" style="gap:6px;margin-top:2px">${exBtn(x.w,false)}</div>`):''}</div>`})()}${editW===x.w?editH(x):''}</div>`}).join('')}</div>
+  ${window.HX_WR?HX_WR.skipH():''}<p class="note">難度就是日檢等級：N5 入門・N4 初級・N3 中級・N2 中高級・N1 高級。單字下面的小字是假名讀音和詞性。新單字和關卡題目都是隨機出，不照難度也不照五十音。</p>
+  <div class="list">${A.slice(0,listN).map(x=>{const s=stOf(x.w);return `<div class="it"><div class="row" style="justify-content:space-between"><span><span class="t">${esc(x.w)}</span> <span class="note">${esc(x.pos)}</span> ${esc(x.zh)}</span><span class="row">${exTag(x)}${dlH(x,canEd(x))}<span class="pill s${s}">${STN[s]}</span>${s?(()=>{const c=st.cards[x.w],g=pfS(c);return `<span class="pill pf${g}" title="連對 ${okOf(c)} 次">${PFN[g]}・連對 ${okOf(c)}</span>`})():''}${st.wrong[x.w]?'<span class="pill s0">錯題</span>':''}${edBtn(x)}${x.ed?`<span class="pill exm" title="你改過這個字">${x.ed===2?'已採用':'我改的・待審'}</span>`:''}${x.own?`<button type="button" data-del="${esc(x.w)}"${arm==='d:'+x.w?' class="arm"':''}>${arm==='d:'+x.w?'確定刪除':'刪除'}</button>`:''}</span></div>${(()=>{const e=exOf(x);return `<div class="exl"><div class="row" style="gap:6px;margin:2px 0">${sayBtns(x.w,'發音')}</div>${e?(exOpen.has(x.w)?`<div class="en">${esc(e[0])}</div>${e[1]?`<div class="exz">${esc(e[1])}</div>`:''}<div class="row" style="gap:6px;margin-top:2px">${sayBtns(e[0],'例句')}${exBtn(x.w,true)}</div>`:`<div class="row" style="gap:6px;margin-top:2px">${exBtn(x.w,false)}</div>`):''}</div>`})()}${editW===x.w?editH(x):''}</div>`}).join('')}</div>
   ${A.length>listN?`<button type="button" data-lmore="1" style="width:100%;min-height:48px">顯示更多（還有 ${A.length-listN} 個）</button>`:A.length>120?'<p class="note">已顯示全部。</p>':''}`}
 /* 存修改：作者（測試版）直接改正式版；同學存在自己的進度，並排進「同學加的」等作者審核 */
 /* v2.19：單字覆寫寫入。以前作者改單字是「先 toast 成功、後才送 upsert」，而且沒有檢查寫回的資料列；
@@ -1286,7 +1290,7 @@ async function woSaveRpc(p){if(!cloudClient)throw new Error('雲端未連線，�
     const {data,error}=await cloudClient.from('word_overrides_ja').upsert(p,{onConflict:'w'}).select('*').maybeSingle();
     if(error)throw error;if(!data||!data.w)throw new Error('資料庫沒有寫入任何資料（可能沒有管理員權限或登入已過期）');return data}
   throw (r.error||new Error('寫入失敗'));}
-function saveEdit(w,zh,lv,disp){const x=byW(w);if(!x)return;zh=String(zh||'').trim().slice(0,40);if(!zh){toast('中文不能空白');return}
+function saveEdit(w,zh,lv,disp){const x=byW(w);if(!x)return;if(!canEd(x)){editW='';render();toast('單字有問題請按紅色三角形回報');return}zh=String(zh||'').trim().slice(0,40);if(!zh){toast('中文不能空白');return}
   if(isOwner&&!STAGE){ /* 作者：直接寫入 Supabase word_overrides，所有玩家重新載入即同步 */
     if(!cloudClient||!cloudSession){toast('請先用管理員帳號登入，再修改正式單字');return}
     const key=String(w).toLowerCase(),o=(WOV&&WOV[key])||{},dw=disp==null?w:String(disp).trim().slice(0,60)||w;
@@ -1296,6 +1300,7 @@ function saveEdit(w,zh,lv,disp){const x=byW(w);if(!x)return;zh=String(zh||'').tr
     return}
   if(STAGE&&isOwner){officialEdit(w,x.pos,zh,lv,x.ex||'',x.exz||'');editW='';render();toast(`已改好 ${w}（正式版，下一次同步後同學也會看到）`);return}
   st.zhOv={...(st.zhOv||{}),[w]:zh};st.lvOv={...(st.lvOv||{}),[w]:lv};
+  if(!isOwner){save();editW='';render();toast(`已改好 ${w}`);return} /* 自己加的字：只存在自己的進度 */
   const q=(st.sugQ||[]).filter(s=>s.w!==w);q.push({w,p:x.pos,z:zh,l:lv,t:today()});st.sugQ=q.slice(-60);save();
   contribute([[w,x.pos,zh,lv,'','']],'修改');lbPush(true);editW='';render();
   toast(`已送出，待作者審核（${w}）`);if(cloudClient)try{cloudClient.from('word_override_requests_ja').insert({w,zh,lv}).then(({error})=>{if(error)toast('送審失敗：'+error.message+'（只有本機已改好）')},()=>{})}catch(e){}}
@@ -1374,7 +1379,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#card,#wc
   if(b.dataset.lp){listP=b.dataset.lp;listN=120;render();return}
   if(b.dataset.lmore){listN+=120;render();return}
   if(b.dataset.ld){listD=b.dataset.ld;listN=120;render();return}
-  if(b.dataset.dl){if(waitCloud())return;const w=b.dataset.dl,x=byW(w);if(!x)return;const nl=(lvOf(x)+1)%5;st.lvOv={...(st.lvOv||{}),[w]:nl};save();render();toast(`${w} 改成「${LV[nl]}」`);return}
+  if(b.dataset.dl){if(waitCloud())return;const w=b.dataset.dl,x=byW(w);if(!x||!canEd(x))return;const nl=(lvOf(x)+1)%5;st.lvOv={...(st.lvOv||{}),[w]:nl};save();render();toast(`${w} 改成「${LV[nl]}」`);return}
   if(b.dataset.del){const w=b.dataset.del,k='d:'+w;if(arm!==k){arm=k;render();setTimeout(()=>{if(arm===k){arm='';render()}},3000)}else{if(waitCloud())return;st.custom=st.custom.filter(c=>c[0]!==w);delete st.cards[w];delete st.wrong[w];arm='';save();render();toast('已刪除')}return}
   if(b.dataset.rep!=null){rep={...rep,word:b.dataset.rep,type:'單字有錯'};sess=null;wc=null;qz=null;go('report');return}
   if(b.dataset.rt){readRep();rep={...rep,type:b.dataset.rt};render();return}
@@ -2390,7 +2395,7 @@ let btHistOpen=false,btHistTab='match',btWEdit='';
 function btHistH(){const L=(st.btHist||[]).slice(0,10);if(!L.length)return '';const w=L.filter(x=>x.r==='win').length;
   return `<h3>📜 對戰紀錄 <span class="note">最近 ${L.length} 場・${w} 勝 ${L.length-w} 敗</span></h3><button type="button" id="btHistTg">${btHistOpen?'收合紀錄':`查看最近對戰紀錄 (${L.length})`}</button>`+(btHistOpen?`<div class="seg" role="group" aria-label="紀錄" style="margin:8px 0"><button type="button" data-bht="match"${btHistTab==='match'?' class="on"':''}>📜 對戰紀錄</button><button type="button" data-bht="words"${btHistTab==='words'?' class="on"':''}>📖 單字紀錄</button></div>`+(btHistTab==='words'?btWordsH(L):`<div class="list">${L.map(x=>`<div class="it" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="color:${x.r==='win'?'#2f855a':'#c53030'}">${x.r==='win'?'🏆 勝':'💀 敗'}</b> vs ${esc(x.n)} <span class="note">${x.k==='真人'?'（真人）':'（'+esc(x.k)+'）'}</span></span><span class="note">${esc(x.t.slice(5).replace('T',' '))}</span></div>`).join('')}</div>`):'')}
 /* 單字紀錄：每場對戰出現過的單字（舊紀錄沒有 ws 就顯示「無單字紀錄」）；修改按鈕只給管理員（admins 白名單 → isOwner） */
-function btWordsH(L){return `<div class="list">${L.map((x,i)=>{const ws=Array.isArray(x.ws)?x.ws:[];return `<div class="it"><div><b style="color:${x.r==='win'?'#2f855a':'#c53030'}">${x.r==='win'?'🏆 勝':'💀 敗'}</b> vs ${esc(x.n)} <span class="note">${esc(String(x.t||'').slice(5).replace('T',' '))}・${ws.length} 個單字</span></div>${ws.length?ws.map(w=>{const y=byW(w)||all().find(z=>z.w.toLowerCase()===String(w).toLowerCase()),id=i+'|'+w;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)"><span><b>${esc(y?y.w:w)}</b> <span class="note">${esc(y&&y.pos||'')}</span> ${y?esc(y.zh):'<span class="note">（單字庫找不到）</span>'}${y?` <span class="note">${LV[lvOf(y)]}</span>`:''}</span>${isOwner&&y?`<button type="button" data-bwe="${esc(id)}">${btWEdit===id?'取消':'✏️ 修改'}</button>`:''}</div>${isOwner&&y&&btWEdit===id?`<form class="bwf" data-bwf="${esc(y.w)}" style="display:grid;gap:6px;grid-template-columns:minmax(0,1fr) 5.5em 6.5em auto;margin:4px 0 8px"><input id="bw_z" maxlength="40" value="${esc(y.zh)}" aria-label="中文解釋" placeholder="中文解釋"><input id="bw_p" maxlength="12" value="${esc(y.pos||'')}" aria-label="詞性" placeholder="詞性"><select id="bw_l" aria-label="難度">${LV.map((n,j)=>`<option value="${j}"${lvOf(y)===j?' selected':''}>${n}</option>`).join('')}</select><button type="submit" class="pri">儲存</button></form>`:''}`}).join(''):'<p class="note" style="margin:6px 0 0">無單字紀錄</p>'}</div>`}).join('')}</div>`}
+function btWordsH(L){return `<div class="list">${L.map((x,i)=>{const ws=Array.isArray(x.ws)?x.ws:[];return `<div class="it"><div><b style="color:${x.r==='win'?'#2f855a':'#c53030'}">${x.r==='win'?'🏆 勝':'💀 敗'}</b> vs ${esc(x.n)} <span class="note">${esc(String(x.t||'').slice(5).replace('T',' '))}・${ws.length} 個單字</span></div>${ws.length?ws.map(w=>{const y=byW(w)||all().find(z=>z.w.toLowerCase()===String(w).toLowerCase()),id=i+'|'+w;return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)"><span><b>${esc(y?y.w:w)}</b> <span class="note">${esc(y&&y.pos||'')}</span> ${y?esc(y.zh):'<span class="note">（單字庫找不到）</span>'}${y?` <span class="note">${LV[lvOf(y)]}</span>`:''}</span>${isOwner&&y?`<button type="button" data-bwe="${esc(id)}">${btWEdit===id?'取消':'✏️ 修改'}</button>`:y&&window.HX_WR?edBtn(y):''}</div>${isOwner&&y&&btWEdit===id?`<form class="bwf" data-bwf="${esc(y.w)}" style="display:grid;gap:6px;grid-template-columns:minmax(0,1fr) 5.5em 6.5em auto;margin:4px 0 8px"><input id="bw_z" maxlength="40" value="${esc(y.zh)}" aria-label="中文解釋" placeholder="中文解釋"><input id="bw_p" maxlength="12" value="${esc(y.pos||'')}" aria-label="詞性" placeholder="詞性"><select id="bw_l" aria-label="難度">${LV.map((n,j)=>`<option value="${j}"${lvOf(y)===j?' selected':''}>${n}</option>`).join('')}</select><button type="submit" class="pri">儲存</button></form>`:''}`}).join(''):'<p class="note" style="margin:6px 0 0">無單字紀錄</p>'}</div>`}).join('')}</div>`}
 async function btWordSave(w,zh,pos,lv){if(!isOwner){toast('只有管理員可以修改單字');return}zh=String(zh||'').trim().slice(0,40);pos=String(pos||'').trim().slice(0,12);if(!zh){toast('中文不能空白');return}
   if(STAGE){const x=byW(w);officialEdit(w,pos||(x&&x.pos)||'',zh,lv,x&&x.ex||'',x&&x.exz||'');btWEdit='';render();toast(`✓ 已改好 ${w}（測試版：正式版要等同步）`);return}
   if(!cloudClient||!cloudSession){toast('✗ 修改失敗：請先用管理員帳號登入');return}
@@ -2468,7 +2473,7 @@ function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰
   <div class="arena">${btBg()}${fighter('ftMe',nick()+'（我）',st.eq.f,BT.hp,BT.mode,'l',false,heroOK(st.eq.h),{mx:hmx(myH()),frz:BT.ef.frz,ls:BT.ls,awaken:BT.awaken,diff:rng()[1]})}<div class="vs">VS</div>${o?fighter('ftOpp',o.n,o.f,o.hp,o.mode,'r',!!BT.bot&&!o.h,o.h||'',{mx:hmx(oppH()),frz:BT.bot?o.ef&&o.ef.frz:o.fz,ls:o.ls,awaken:o.awaken,diff:o.diff}):`<div class="ft r wait"><div class="fn">${BT.mm?'正在配對同學…':'等對手進來…'}</div><div class="note">${BT.mm?'已在配對大廳等待（最多 45 秒）':'把代碼 <b>'+esc(BT.code)+'</b> 傳給同學'}</div></div>`}</div>
   ${BT.over?`<div class="empty"><div class="big">${BT.over==='win'?'🏆 勝利！':'💀 戰敗'}</div><p class="note">對手：<b>${esc(BT.opp?BT.opp.n:'')}</b>${btKind()==='真人'?'（真人）':`（${btKind()}）`}</p><p>+${BT.rew} XP</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="btAgain">再來一場</button><button type="button" id="btQuit">離開房間</button></div></div>`
   :`<div class="row" style="justify-content:space-between;align-items:center;margin:2px 0;flex-wrap:nowrap"><span class="note">${BT.mode==='def'?'🛡️ 血量 30 以下：受到的傷害減少 40%':'⚔️ 答對就攻擊・血量 30 以下自動減傷 40%'}</span>${btPotH()}</div>
-  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${esc(jaKana(q.w))} <span class="note">${BT.picked!=null&&KJ.test(q.w)?`${esc(q.w)}・`:''}${esc(jaPos(q.pos))}</span></div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':'<p class="note" style="text-align:center">對手進來後就會出題。</p>'))}
+  ${btStH()}${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov">🌸🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸🌸</div>`:`<div class="qwr"><div class="qw${BT.ef.freezeUntil>Date.now()?' frzw':''}" style="font-size:28px;font-weight:800;text-align:center;margin:4px 0">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${esc(jaKana(q.w))} <span class="note">${BT.picked!=null&&KJ.test(q.w)?`${esc(q.w)}・`:''}${esc(jaPos(q.pos))}</span></div>${window.HX_WR&&byW(q.w)&&!byW(q.w).own?HX_WR.btn(q.w):''}</div>`}<div class="opts${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}" style="position:relative">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':'<p class="note" style="text-align:center">對手進來後就會出題。</p>'))}
   <div class="row" style="margin-top:10px"><button type="button" id="btQuit">離開房間</button></div>`}
   <div class="blog">${BT.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#btGo,#btRand,#btQuit,#btAgain,#mmGo,#mmAI,#mmX,#btHistTg,[data-btm],[data-bto],[data-bot]');if(!b)return;
@@ -2608,8 +2613,8 @@ function exTyAdd(){const i=$('exTy'),L=(i&&i.value||'').split(/[,，、;；\s]+/
   if(!L.length){toast('先打日文單字');i&&i.focus();return}for(const w of L)exPick.add(w);i.value='';exAddPicked()}
 let exRec=[];
 function exRecH(){const L=exRec.slice(0,12);if(!L.length)return '';
-  return `<div class="exrec" style="margin-top:10px"><b>剛加入的字</b> <span class="note">中文不對可以按「✏️ 修改」</span><div class="list">${L.map(w=>{const x=exFind(w),y=x&&byW(x.w);if(!y)return `<div class="it"><b>${esc(w)}</b> <span class="note">${aiBusy?'查詢中…':'還沒加進單字本（可以到「新增單字」自己填）'}</span></div>`;
-    return `<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font-size:19px">${esc(y.w)}</b> <span class="note">${esc(y.pos)}</span> ${esc(y.zh)} <span class="note">${LV[lvOf(y)]}</span></span><button type="button" data-edw="${esc(y.w)}">${editW===y.w?'取消':'✏️ 修改'}</button></div>${editW===y.w?editH(y):''}</div>`}).join('')}</div></div>`}
+  return `<div class="exrec" style="margin-top:10px"><b>剛加入的字</b> <span class="note">${isOwner?'中文不對可以按「✏️ 修改」':'有錯就按紅色三角形回報'}</span><div class="list">${L.map(w=>{const x=exFind(w),y=x&&byW(x.w);if(!y)return `<div class="it"><b>${esc(w)}</b> <span class="note">${aiBusy?'查詢中…':'還沒加進單字本（可以到「新增單字」自己填）'}</span></div>`;
+    return `<div class="it"><div class="row" style="justify-content:space-between;align-items:center"><span><b style="font-size:19px">${esc(y.w)}</b> <span class="note">${esc(y.pos)}</span> ${esc(y.zh)} <span class="note">${LV[lvOf(y)]}</span></span>${edBtn(y)}</div>${editW===y.w?editH(y):''}</div>`}).join('')}</div></div>`}
 function exAddPicked(){const L=[...exPick];exRec=[...new Set([...L,...exRec])].slice(0,12);if(!L.length){toast('先點選不會的字');return}const known=[],unknown=[];
   for(const w of L){const x=exFind(w);if(x)known.push(x.w);else unknown.push(w)}
   if(known.length){for(const w of known){const c=st.cards[w];if(c&&c.b)c.due=today()}st.exPri=[...new Set([...known,...(st.exPri||[])])].slice(0,300);save()}
@@ -2865,6 +2870,16 @@ try{const l=JSON.parse(localStorage.getItem(LSKEY)||'null');if(l&&l.cards)st=nor
 if(nick()&&!st.tutDone)setTimeout(()=>{if(tutI<0&&!st.tutDone)tutStart()},2600);
 // GitHub Pages standalone mode: no Claude SDK, remote database, or room service is initialized.
 window.__HXEV=(c)=>eval(c);
+/* 單字問題回報（word-report.js）用的接口；after：回報後把這個字從正在進行的學習、關卡、錯題卡換掉（對戰中的這一題照常作答，避免拿回報來跳題） */
+{const ttl=w=>jaKana(w);window.HX_WAPI={lang:'ja',test:TESTQ||STAGE,st:()=>st,save,toast,word:byW,lv:lvOf,wov:()=>WOV,client:()=>cloudClient,title:x=>ttl(x.w),refresh:()=>{allC=null;render()},
+  cur:()=>{const w=view==='learn'?sess&&sess.cur&&sess.cur.w:(view==='quiz'||view==='wrong')?(qz?!qz.done&&qz.qs[qz.i]&&qz.qs[qz.i].w:view==='wrong'&&wc&&wc.cur):'';const x=w&&byW(w);return x&&!x.own?x.w:''},
+  after:w=>{allC=null;dueC=null;
+    if(sess){sess.q=sess.q.filter(i=>i.w!==w);if(sess.cur&&sess.cur.w===w)nextCard()}
+    if(wc){wc.q=wc.q.filter(k=>k!==w);if(wc.cur===w)nextWC()}
+    if(qz&&!qz.done&&qz.qs[qz.i]&&qz.qs[qz.i].w===w){if(qz.picked!=null)nextQ();else{const has=new Set(qz.qs.map(q=>q.w)),n=(qz.mode==='wrong'?shuffle(wrongList().filter(inTarget)):levelWords()).find(x=>!has.has(x.w));
+      if(n){qz.qs[qz.i]=makeQ(n,all().filter(inTarget));speak(n.w)}else{qz.qs.splice(qz.i,1);if(!qz.qs.length)qz=null;else if(qz.i>=qz.qs.length){qz.i=qz.qs.length-1;nextQ()}}}}
+    render()}};
+ const _sp=sbPaint;sbPaint=function(){_sp();if(window.HX_WR)HX_WR.paint()};render()}
 /* 抽獎模組（gacha.js）讀寫存檔用的介面 */
 {window.HX_GAPI={anim:()=>view==='battle'&&BT&&BT.anim||window.__SBA||'idle',bgs:BGS,st:()=>st,save,header,pop,toast,nick,today,day:()=>st.days&&st.days[today()]||{},heroes:()=>HEROES,shop:k=>SHOPK[k][1](),avbuy:AVBUY,fr:FR};const b=$('buildTag');if(b&&STAGE)b.textContent='v2.29 測試'}
 /* 作者測試模式 ?stage=1：管理員登入後，每次打開把鑽石補到 100000（這個模式不寫雲端，存檔只在這台裝置） */

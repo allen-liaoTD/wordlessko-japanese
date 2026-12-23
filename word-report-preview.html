@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>單字回報預覽</title>
+<style>
+:root{--card:#fff;--ink:#2a1a10}
+*{box-sizing:border-box}
+body{margin:0;background:#fbf4ea;color:#2a1a10;font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:26px 0 8px}.note{font-size:14px;color:#6f5847;margin:4px 0}
+button{font:inherit;min-height:44px;border-radius:12px;border:1px solid #d8c4a8;background:#fff;color:inherit;padding:8px 14px;cursor:pointer}
+button.pri{background:#c2410c;border-color:#c2410c;color:#fff;font-weight:700}button.bad{color:#b42318;border-color:#e4a59d}button:disabled{opacity:.5}
+.sbud{display:flex;justify-content:flex-end;align-items:flex-end;gap:6px}
+.sbB{background:#fff;border:2px solid #f0b400;border-radius:14px 14px 2px 14px;padding:4px 10px;font-size:14px;margin-bottom:20px}
+.sbF{width:54px;height:62px;padding:0;border:0;background:none}.sbF svg{width:100%;height:100%}
+.sbq{min-height:22px;padding:0 4px;font-size:11px;border:0;background:none;opacity:.5}
+.card{background:#fff;border:1px solid #e4d3ba;border-radius:16px;padding:22px 16px;text-align:center}
+.term{font-size:34px;font-weight:800}
+.opts{display:grid;gap:8px;margin-top:10px}.opts button{text-align:left}
+.it{background:#fff;border:1px solid #e4d3ba;border-radius:12px;padding:12px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:#ffe0c2;color:#8a3d00;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#ffc61a;padding:10px 16px;border-radius:14px;font-weight:700;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+</style>
+</head>
+<body><main id="main">
+<h1>單字回報預覽</h1>
+<p class="note">示範資料，不會送到雲端。按角色旁邊的紅色三角形試試看。</p>
+<h2>玩家看到的畫面</h2>
+<div id="game"></div>
+<div id="skip"></div>
+<h2>作者後台「修改單字」看到的畫面</h2>
+<div id="adm"></div>
+</main><div id="toast" role="status"></div>
+<script src="hero-art.js"></script>
+<script src="word-report.js"></script>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const W = [{ w: 'refund', pos: 'n.', zh: '退款', o: ['行李', '退款', '會議', '折扣'], lv: 1 }, { w: 'schedule', pos: 'n.', zh: '行程表', o: ['行程表', '收據', '機場', '禮物'], lv: 1 }, { w: 'comfortable', pos: 'adj.', zh: '舒服的', o: ['吵鬧的', '昂貴的', '舒服的', '危險的'], lv: 1 }];
+const st = { uid: 'preview' }, KN = { content: '單字問題', level: '難度問題', other: '其他' }, R = []; let i = 0, T;
+const all = () => { const L = W.slice(); HX_WR.filter(L); return L; }, cur = () => { const L = all(); return L.length ? L[i % L.length] : null; };
+function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(T); T = setTimeout(() => $('toast').classList.remove('on'), 2200); }
+let hero = '🙂'; try { hero = HX_ART({ h0: ['橘色勇者', 0, '', { c1: '#e8590c', c2: '#ffb84d', hair: '#3b2314', cape: '#c2410c', em: '#ffd84d' }] }, 'l', 'atk', 0, 'h0'); } catch (e) {}
+window.HX_WAPI = { lang: 'en', test: false, st: () => st, save() {}, toast, word: w => W.find(x => x.w === w), lv: x => x.lv, wov: () => null, title: x => x.w, refresh: draw, cur: () => (cur() || {}).w, after: draw,
+  client: () => ({ rpc: async (n, a) => { R.push(a.p); draw(); return { data: { ok: true } }; } }) };
+function draw() {
+  const x = cur();
+  $('game').innerHTML = x ? `<div class="sbud" id="sbud"><span class="sbB">一劍一字，慢慢來！</span><button type="button" class="sbF" id="sbF" aria-label="學習夥伴">${hero}</button><button type="button" class="sbq" aria-label="安靜模式">🔇</button></div><div class="deck"><div class="card"><div class="term">${x.w}</div><div class="note">${x.pos}</div></div></div><div class="opts">${x.o.map((o, k) => `<button type="button" data-o>${k + 1}　${o}</button>`).join('')}</div>` : '<p class="card">三個示範單字都略過了。按下面的「恢復出題」拿回來。</p>';
+  $('skip').innerHTML = HX_WR.skipH(); HX_WR.paint();
+  $('adm').innerHTML = R.length ? R.map((r, k) => `<div class="it"><b>${esc(r.w_show)}</b> <span class="note">${esc(r.pos)} ${esc(r.zh)}</span> <span class="pill">${KN[r.kind]} 1</span>${r.note ? `<p class="note">「${esc(r.note)}」</p>` : ''}<div class="row"><button type="button" class="pri" data-a="${k}">修改並結案</button><button type="button" class="bad" data-a="${k}">全服下架</button><button type="button" data-a="${k}">不處理，結案</button></div></div>`).join('') : '<p class="note">還沒有回報。</p>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-a],[data-o]'); if (!b) return; if (b.dataset.o != null) { i++; draw(); return; } R.splice(+b.dataset.a, 1); draw(); toast('示範：' + b.textContent); });
+localStorage.removeItem('hx_wr_q_en'); draw();
+</script></body></html>

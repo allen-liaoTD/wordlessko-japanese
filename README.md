@@ -37,8 +37,8 @@
 N5～N1 各 10 回、每回 15 題，共 750 題，每題有中文翻譯和詳解。題目是參考日檢題型的原創模擬題，不是官方考古題。
 - 改題目：編輯 `exam/src/n1.txt`～`n5.txt`（正確答案寫第一個），再執行 `python3 tools/build-exam.py` 產生 `exam/data.json`。
 
-## 完整模擬卷（data/jlpt/，v1.2）
-- N5～N1 各 5 回，題數比照正式日檢（規格在 `tools/jlpt_spec.py`），每題有 `subtype`、中文翻譯、詳解；聽解題有 `dialogue`（M 男／F 女／N 旁白）。都是原創題，不是官方考古題。
+## 完整模擬卷（data/jlpt/）
+- N5～N1 各 10 回、共 5,010 題，題數比照正式日檢（規格在 `tools/jlpt_spec.py`），每題有 `subtype`、中文翻譯、詳解；聽解題有 `dialogue`（M 男／F 女／N 旁白）。都是原創題，不是官方考古題。
 - 題庫一回一個檔：`data/jlpt/n1/set_01.json`；目錄是 `data/jlpt/index.json`。網頁做到哪一回才下載哪一回。
 - 改題目：編輯 `exam/src/jlpt/n1_01.txt`（格式見 `docs/jlpt-format.md`），執行 `python3 tools/build-jlpt.py`，再執行 `python3 tools/validate-jlpt.py`，錯誤要是 0。
 - 畫面和聽力播放器在 `jlpt.js`，由 `index.html` 接上。聽力用瀏覽器的日文語音，沒有音檔。

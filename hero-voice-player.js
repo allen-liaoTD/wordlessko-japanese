@@ -12,7 +12,7 @@
    speak 第三個參數 { cut:true }：同一隻角色重複點擊時，新台詞換掉舊台詞。
    speak 回傳 { text, spoken, sfx, why }：靜音或不該出聲時 spoken 是 false，但 text 仍然有值。
    規則：
-   - 靜音跟著 bgm.js 的小喇叭（BGM.muted()；沒有 BGM 就看 localStorage bgmMute）。
+   - 靜音跟著 bgm.js 的鈴鐺（BGM.muted()；沒有 BGM 就看 localStorage bgmMute）。
    - 正在念單字時，角色不搶話；只有勝利／失敗會排在單字後面。
    - 角色正在講話時，只有更重要的事件能插話，所以連擊不會疊在一起。
    - 技能音效同時只有一個：太快重複就略過，否則先淡出上一個。 */

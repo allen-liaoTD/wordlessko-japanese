@@ -3,7 +3,7 @@
    - 用到哪首才建立／載入哪首（lazy loading），音量 0.35、循環播放
    - 對戰畫面先安靜，等倒數歸零呼叫 BGM.go() 才開始播戰鬥音樂
    - 瀏覽器擋自動播放時，等使用者第一次點畫面再播
-   - 右下角小喇叭開關，狀態存在 localStorage「bgmMute」；也控制倒數提示音
+   - 右上角鈴鐺開關（一般頁在信箱下面、跟著標題列捲走，不會蓋到內文；對戰時在標題列右邊），狀態存在 localStorage「bgmMute」；也控制倒數提示音
    對外：BGM.go()、BGM.beep(頻率,秒數,音量)、BGM.muted()（倒數只用提示音，不用語音） */
 (function () {
 'use strict';
@@ -38,9 +38,16 @@ function onFirstTap() {
   try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
   if (want && !muted) { const a = track(want); if (a.paused) a.play().catch(() => {}); }
 }
+const BELL = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a1.4 1.4 0 0 1 1.4 1.4v.5A5.6 5.6 0 0 1 17.6 10.6c0 4 1.7 5.6 1.7 5.6H4.700s1.700-1.600 1.700-5.600A5.600 5.600 0 0 1 10.600 5.100v-.5A1.400 1.400 0 0 1 12 3.200z" fill="currentColor"/><path d="M9.800 18.800a2.300 2.300 0 0 0 4.400 0" stroke="currentColor" stroke-width="2"/>';
+const RING = '<path d="M2.600 9.500c.2-2.200 1-4 2.300-5.400M21.400 9.500c-.2-2.200-1-4-2.300-5.400" stroke="currentColor" stroke-width="1.800"/>';
+const SLASH = '<path d="M4 3.500l16.500 17" stroke="#fff" stroke-width="5"/><path d="M4 3.500l16.500 17" stroke="#d92d20" stroke-width="2.800"/>';
+const CSS = `#bgmToggle{position:absolute;z-index:21;top:calc(74px + env(safe-area-inset-top));right:max(5vw,16px,calc((100vw - 880px) / 2));width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#ffd84d;color:#5a2a00;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bgmToggle.off{background:#eef1f5;color:#6b7280}#bgmToggle:focus-visible{outline:3px solid #2b5fd9;outline-offset:2px}
+body.homev #bgmToggle{position:fixed;top:calc(96px + env(safe-area-inset-top));right:12px}
+body.btOn #bgmToggle{top:max(8px,env(safe-area-inset-top));width:44px;height:44px;box-shadow:none}`;
 function draw() {
   if (!btn) return;
-  btn.textContent = muted ? '🔇' : '🔊';
+  btn.innerHTML = BELL + (muted ? SLASH : RING) + '</svg>'; btn.classList.toggle('off', muted); btn.setAttribute('aria-pressed', String(muted));
   btn.setAttribute('aria-label', muted ? '開啟音樂與音效' : '關閉音樂與音效');
   btn.title = btn.getAttribute('aria-label');
 }
@@ -48,7 +55,7 @@ function mountBtn() {
   if (btn || !document.body) return;
   btn = document.createElement('button');
   btn.type = 'button'; btn.id = 'bgmToggle';
-  btn.style.cssText = 'position:fixed;right:10px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:40;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(15,23,42,.55);color:#fff;font-size:16px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent';
+const cs = document.createElement('style'); cs.textContent = CSS; document.head.appendChild(cs);
   btn.addEventListener('click', e => {
     e.stopPropagation();
     muted = !muted; try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (er) {}

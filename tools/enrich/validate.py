@@ -11,7 +11,7 @@ SIMP=set((R/'tools/enrich/simplified_chars.txt').read_text('utf8').strip())
 BAD=re.compile(r'[\ufffd\ue000-\uf8ff\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\ufeff]|[ÃÂâ][\x80-\xbf€™œ]|锟斤拷')
 BASE={'english':'f2f1a966112a48d344ae8e979f634296e2c77ea4','japanese':'908ebc727186996f64e0358212929d8701277e8e'}['japanese' if (R/'data/words_n1.json').exists() else 'english']
 # 這次有意修改的原有檔案；其他原有檔案有變動就算錯誤
-ALLOW=re.compile(r"(index\.html|data/words_\w+\.json|README\.md|admin\.html|staging/index\.html|bgm\.js|gacha\.css)$") # 後面 4 個是整合分支裡其他功能改的
+ALLOW=re.compile(r"(index\.html|data/words_\w+\.json|README\.md|admin\.html|staging/index\.html|bgm\.js|gacha\.(css|js)|data/gacha\.json|docs/data-workflow\.md|tools/sync-data\.mjs)$") # 後面幾個是整合時其他功能改的
 err=[];warn=[];out=[]
 def E(m):err.append(m)
 def dup(p):

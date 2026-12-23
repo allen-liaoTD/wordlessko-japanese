@@ -35,7 +35,7 @@
 
 ## 4. 合併到 main（先日文版，沒問題再英文版）
 
-GitHub → Pull requests → New → base 選 `main`、compare 選 `claude/merge-dryrun-all` → Create → 按 **Create a merge commit**（不要選 Squash）。約 1～2 分鐘後網站會更新，重新整理看右下角版本：英文版 `v2.30`、日文版 `日 v1.3`。
+GitHub → Pull requests → New → base 選 `main`、compare 選 `claude/merge-dryrun-all` → Create → 按 **Create a merge commit**（不要選 Squash）。約 1～2 分鐘後網站會更新，重新整理看右下角版本：英文版 `v2.30`、日文版 `日 v1.4`。
 
 如果 GitHub 顯示有衝突，代表 `main` 又有新的修改，先不要按，請 Claude 重新整合。
 

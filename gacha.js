@@ -172,8 +172,9 @@ function rulesH() { const td = API().today(), used = freeUsed(td), mx = FREE_MAX
   <ol><li><b>遊玩掉落</b>：對戰、測驗關卡、錯題關卡、背單字 10 個，每完成 1 次有 ${Math.round(T.drop_on_finish.chance * 100)}% 機率掉 1 張</li>
   <li><b>每日任務</b>：每完成 1 項得 ${T.daily_quest.per || 2} 張</li>
   <li><b>連續登入</b>（7 天一輪）：第 1、3、5 天 ${L.odd || 5} 張；第 2、4、6 天 ${L.even || 10} 張；第 7 天 ${L.day7 || 20} 張</li>
+  <li><b>好友送禮</b>：每位好友每天可以送你 1 張，每天最多收 10 張</li>
   <li><b>鑽石購買</b>：💎 ${T.buy_with_diamond.price} 換 1 張</li></ol>
-  <p>前三種每天最多 <b>${mx} 張</b>（00:00 重置），超過的不會發；<b>鑽石購買不算在上限裡</b>，也不會被擋。</p></div>`; }
+  <p>前四種每天最多 <b>${mx} 張</b>（00:00 重置），超過的不會發；<b>鑽石購買不算在上限裡</b>，也不會被擋。</p></div>`; }
 function ticketBuyH() { const s = st(), tp = CFG.tickets.buy_with_diamond.price, d = s.dia || 0;
   return `<div class="gc-tbuy"><span class="ic">${tIco()}</span><div class="gc-tbt"><b>抽獎券</b><small>擁有 ${G().ticket} 張・💎 ${d}</small></div>${[1, 10].map(n => { const c = tp * n, ok = d >= c;
     return `<button type="button" class="gc-btn${n > 1 ? ' ten' : ''}" data-tbuy="${n}"${ok ? '' : ' disabled'} aria-label="用 ${c} 鑽石買 ${n} 張抽獎券">×${n}<small>💎 ${c}</small>${ok ? '' : `<em>還差 ${c - d}</em>`}</button>`; }).join('')}</div>`; }
@@ -234,10 +235,11 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 document.addEventListener('keydown', e => { const m = $('gcModal'); if (e.key === 'Escape' && m && !m.hidden) { m.hidden = true; draw(); } });
 
 /* ---------- 抽獎券掉落：比對今天的完成次數（每日任務、對戰、測驗關卡、錯題關卡、每背 10 個字） ---------- */
-/* ---------- 每日免費抽獎券上限：遊玩掉落＋每日任務＋登入獎勵，每天最多 100 張（跨日重置）；鑽石購買不算 ---------- */
+/* ---------- 每日免費抽獎券上限：遊玩掉落＋每日任務＋登入獎勵＋好友送禮，每天最多 100 張（跨日重置）；鑽石購買不算 ---------- */
 const FREE_MAX = () => ((CFG.tickets.daily_free_cap || {}).max) || 100;
 function freeUsed(td) { const g = G(); if (!g.free || g.free.d !== td) g.free = { d: td, n: 0 }; return g.free.n; }
 function freeGive(n, td) { const g = G(), used = freeUsed(td), give = Math.max(0, Math.min(n, FREE_MAX() - used)); g.free.n += give; g.ticket += give; return give; }
+function give(n) { const a = API(); if (!a || !a.st()) return 0; return freeGive(Math.max(0, Math.floor(Number(n) || 0)), a.today()); }   // 好友送禮用：同樣算進每日免費上限
 function loginTickets(c) { const L = CFG.tickets.login_streak || { odd: 5, even: 10, day7: 20 }; return c === 7 ? L.day7 : c % 2 ? L.odd : L.even; }
 function tick() { const a = API(); if (!a || !a.st()) return; const s = st(); if (!s.nick && !(a.nick && a.nick())) return;
   const d = a.day() || {}, td = a.today(), g = G(), qd = s.qDia && s.qDia.d === td ? (s.qDia.got || []).length : 0;
@@ -266,6 +268,6 @@ if (A0 && window.HX_XSKIN) window.HX_ART = function (H, kind, mode, bot, hk, ov)
   try { const a = API(), s = a && a.st(); if (s && s.gacha && hk && !ov && kind === 'l' && s.eq && s.eq.h === hk && s.gacha.skinOn && s.gacha.skinOn[hk] && s.gacha.skins.includes('xmas_' + hk)) { const v = HX_XSKIN('xmas_' + hk, (a.anim && a.anim()) || 'idle'); if (v) return v; } } catch (e) {}
   return A0.apply(this, arguments); };
 
-window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
+window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, give, freeMax: FREE_MAX, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
 })();

@@ -425,6 +425,7 @@ body.btOn header{display:none}body.btOn main{padding-top:max(8px,env(safe-area-i
 <script src="jlpt.js"></script>
 <script src="word-report.js"></script>
 <script src="guest-battle.js"></script>
+<script src="cross-battle.js"></script>
 <script>
 {
 
@@ -990,11 +991,12 @@ function header(){const xp=st.xp,l=level(xp),a=lvXp(l),b=lvXp(l+1);
   const set=(id,n)=>{const e=$(id);e.hidden=!n;e.textContent=n};
   set('dueN',Math.min(dueCount(),capLeft()));set('mbN',mailUnread());if(isOwner){set('aN',ADM.rows.filter(r=>!r.done).length)}$('admTab').hidden=!isOwner||!STAGE;set('wN',Object.keys(st.wrong).length+Object.keys(st.exW||{}).length);set('qN',quests().filter(x=>!x.done).length);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
-function render(){document.body.classList.toggle('btOn',view==='battle'&&!!BT&&!BT.over&&!!nick());if(STAGE&&!nick()){st.nick='我';if(!st.uid)st.uid=newUid();st.tutDone=1}checkBonus();header();const m=$('main');document.querySelector('nav').hidden=!nick();
+function render(){document.body.classList.toggle('btOn',view==='battle'&&(!!BT&&!BT.over||xbFight())&&!!nick());if(STAGE&&!nick()){st.nick='我';if(!st.uid)st.uid=newUid();st.tutDone=1}checkBonus();header();const m=$('main');document.querySelector('nav').hidden=!nick();
   if(!nick()){m.innerHTML=vWelcome();return}
   setTimeout(()=>paintMe($('pvPic')),0);
   document.body.classList.toggle('stg',true);$('homeBtn').hidden=false;document.querySelector('nav').hidden=!nick()||view==='home';document.body.classList.toggle('homev',view==='home');document.body.classList.toggle('float-home-hidden',view==='battle'||!nick());const fh=$('floatHome');if(fh)fh.hidden=view==='home'||view==='battle'||!nick();
-  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?vToday():view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe()}
+  if(XB&&view!=='battle')xbClose();if(XB&&m.contains(XBE))return;/* 跨服對戰中：保留它的畫面，不重畫 */
+  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?vToday():view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe();if(XB&&$('xbBox'))$('xbBox').replaceChildren(XBE)}
 /* 電腦版左右捲動：會超出畫面的橫列（上方分頁列、考卷原圖）加上 ◀ ▶ 按鈕、滑鼠滾輪和拖曳 */
 const HS_SEL='#nav,.pimg,.hs';
 function hsUpd(el){const w=el.parentNode;if(!w||!w.classList.contains('hsw'))return;const m=el.scrollWidth-el.clientWidth;w.classList.toggle('cl',m>4&&el.scrollLeft>4);w.classList.toggle('cr',m>4&&el.scrollLeft<m-4)}
@@ -2667,11 +2669,32 @@ document.addEventListener('toggle',e=>{if(e.target.id==='btRoute')btRouteH.on=e.
 /* 左上角離開鈕：先問一次；不用 confirm()，免得視窗開著時心跳停掉、被當成斷線 */
 function btQuitH(){const on=BT.qa>Date.now();return `<button type="button" id="btBack" aria-label="離開房間" title="離開房間" aria-expanded="${on}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${on?`<span class="btAsk" role="alertdialog" aria-label="確定要離開房間嗎？"><b>確定離開？</b><button type="button" id="btQuit">離開</button><button type="button" class="pri" id="btStay">繼續</button></span>`:''}`}
 /* 結算：這場出現過的單字，有錯可以在這裡回報 */
-function btOverW(){const L=BT.words||[];if(!L.length)return '';return `<details class="mbox" id="btOW"${btOverW.on?' open':''}><summary style="cursor:pointer;font-weight:800">📖 這場的單字（${L.length}）</summary>${L.map(w=>{const y=byW(w);return `<div class="btOWr"><span><b>${y?jaTerm(y.w,true):esc(w)}</b> ${y?esc(y.zh):'<span class="note">已回報並略過</span>'}</span>${y&&!y.own&&window.HX_WR?HX_WR.btn(y.w):''}</div>`}).join('')}</details>`}
+function btOverW(L=BT.words||[]){if(!L.length)return '';return `<details class="mbox" id="btOW"${btOverW.on?' open':''}><summary style="cursor:pointer;font-weight:800">📖 這場的單字（${L.length}）</summary>${L.map(w=>{const y=byW(w);return `<div class="btOWr"><span><b>${y?jaTerm(y.w,true):esc(w)}</b> ${y?esc(y.zh):'<span class="note">已回報並略過</span>'}</span>${y&&!y.own&&window.HX_WR?HX_WR.btn(y.w):''}</div>`}).join('')}</details>`}
 document.addEventListener('toggle',e=>{if(e.target.id==='btOW')btOverW.on=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#btBack,#btStay');if(!b||!BT)return;const g=BT;g.qa=b.id==='btBack'&&!(g.qa>Date.now())?Date.now()+5000:0;render();if(g.qa)setTimeout(()=>{if(BT===g&&g.qa&&g.qa<=Date.now()){g.qa=0;if(view==='battle')render()}},5050)});
-function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰</h2>`+wBlockH('對戰');if(MM&&(!BT||(BT.mm&&!BT.opp&&!BT.over)))return `<h2>⚔️ 單字對戰</h2><div class="empty"><div class="big">🔎 正在找對手…</div><p>已經找了 <b id="mmSec">${MM.sec||0}</b> 秒…（最多等 18 秒，沒人就先跟電腦打）</p><p class="note">不用登入也能配對到真人同學。</p><div class="row" style="justify-content:center"><button type="button" id="mmAI">不等了，打機器人</button><button type="button" id="mmX">取消</button></div></div>`;
-  if(!BT)return `<h2>⚔️ 單字對戰</h2><button type="button" class="pri" id="mmGo" style="width:100%;min-height:58px;font-size:20px;margin:6px 0 12px">🎲 隨機配對</button><div class="row" style="margin-top:-6px;align-items:center;justify-content:space-between"><span class="note">按下去就開始幫你找對手。</span><button type="button" id="btPickB" style="min-height:40px;display:inline-flex;align-items:center;gap:4px"><span class="btHk" aria-hidden="true">${ART('l','atk',HEROES[heroOK(st.eq.h)][3].bot,heroOK(st.eq.h))}</span>換角色 →</button></div><p>或是兩個人輸入<b>同一個房間代碼</b>對戰。每人 ${BMAX} 滴血（藍色騎士 120），答對單字就攻擊，先把對方打到 0 的人贏。</p>${kjH()}
+/* ---------- 英日跨服對戰（cross-battle.js） ----------
+   XB＝對戰畫面、XBE＝它的容器。render() 會重畫整頁，所以容器留著重用；離開對戰頁就關房。
+   規則、血條和配對都在 cross-battle.js；兩版那份檔案要一樣。測試版和 ?stage=1 走 stg，不會配到正式玩家。 */
+var XB=null,XBE=null;
+const xbFight=()=>!!(XB&&XB.stage==='fight');
+function xbClose(){const x=XB;if(!x)return;XB=XBE=null;x.destroy()}
+function xbQ(k,used){const [a,b]=k==='my'?rng():k==='easy'?[0,1]:[2,4],W=all(),L=W.filter(x=>{const d=lvOf(x);return x.zh&&d>=a&&d<=b}),N=L.filter(x=>!used.includes(x.w)),P=N.length?N:L;if(!P.length)return null;
+  const x=k==='my'?lvPick(P):P[Math.floor(Math.random()*P.length)],q=makeQ(x,L.length>=8?L:W);return q.opts.length===4?{...q,sub:jaPos(x.pos),after:jaKana(x.w)}:null}
+function xbEnd(r){const w=r.r==='win';if(r.r==='void'||r.left&&r.r!=='lose')return '';
+  if(!TESTQ&&r.r!=='draw')try{const d=new Date(),z=n=>String(n).padStart(2,'0');st.btHist=[{t:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`,n:r.foe.n,r:r.r,k:'跨服',h:r.foe.h,hp:r.hp,ws:[...new Set(r.words)].slice(0,60)},...(st.btHist||[])].slice(0,10);
+    if(w){const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1}}setTimeout(()=>achCheck(),0)}catch(e){}
+  if(r.left){save();return ''}const x=w?15:5;gain(x,'battle');save();return `+${x} XP`}
+function xbOpen(){if(XB||wFull())return;if(!window.HX_CROSS){toast('跨服對戰載入失敗，請重新整理');return}if(BT)btLeave();else{gbStop();mmStop()}
+  const used=[],e=document.createElement('div'),beep=(f,t,v)=>{if(window.BGM)BGM.beep(f,t,v)};XBE=e;
+  XB=HX_CROSS.mount(e,{lang:'ja',heroes:HEROES,stage:STAGE||TESTQ,client:()=>cloudClient,gb:()=>window.HX_GB,loggedIn:()=>!!(cloudSession&&cloudSession.user),
+    me:()=>({n:nick(),h:heroOK(st.eq.h),lv:level(st.xp)}),levels:[['my','我的難度'],['easy','簡單'],['hard','困難']],
+    question:k=>{const q=xbQ(k,used);if(q){used.push(q.w);if(used.length>20)used.shift()}return q},speak:w=>speak(w),onAnswer:(q,ok)=>{if(!ok){markWrong(q.w);save()}},
+    sound:k=>{if(k==='count')beep(523,.09,.24);else if(k==='go'){beep(1319,.28,.3);if(window.BGM)BGM.go()}else battleSound({ok:'attack',no:'hurt',draw:'heal',void:'heal'}[k]||k)},
+    words:L=>btOverW([...new Set(L)].slice(0,60)),onEnd:xbEnd,onStage:()=>{if(XB)render()},onExit:()=>{xbClose();render()},onPractice:()=>{xbClose();btAiMatch()}});
+  view='battle';window.scrollTo(0,0);render()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#xbGo'))xbOpen()});
+function vBattle(){if(XB)return '<div id="xbBox"></div>';btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰</h2>`+wBlockH('對戰');if(MM&&(!BT||(BT.mm&&!BT.opp&&!BT.over)))return `<h2>⚔️ 單字對戰</h2><div class="empty"><div class="big">🔎 正在找對手…</div><p>已經找了 <b id="mmSec">${MM.sec||0}</b> 秒…（最多等 18 秒，沒人就先跟電腦打）</p><p class="note">不用登入也能配對到真人同學。</p><div class="row" style="justify-content:center"><button type="button" id="mmAI">不等了，打機器人</button><button type="button" id="mmX">取消</button></div></div>`;
+  if(!BT)return `<h2>⚔️ 單字對戰</h2><button type="button" class="pri" id="mmGo" style="width:100%;min-height:58px;font-size:20px;margin:6px 0 12px">🎲 隨機配對</button><div class="row" style="margin-top:-6px;align-items:center;justify-content:space-between"><span class="note">按下去就開始幫你找對手。</span><button type="button" id="btPickB" style="min-height:40px;display:inline-flex;align-items:center;gap:4px"><span class="btHk" aria-hidden="true">${ART('l','atk',HEROES[heroOK(st.eq.h)][3].bot,heroOK(st.eq.h))}</span>換角色 →</button></div><button type="button" id="xbGo" style="width:100%;min-height:58px;margin:12px 0 0;line-height:1.3">🌏 英日跨服對戰<br><span class="note" style="font-weight:400">你答日文，對手答英文，打同一場</span></button><p>或是兩個人輸入<b>同一個房間代碼</b>對戰。每人 ${BMAX} 滴血（藍色騎士 120），答對單字就攻擊，先把對方打到 0 的人贏。</p>${kjH()}
   <details class="mbox"><summary style="cursor:pointer;font-weight:800">查看對戰規則 ▾</summary><b>⚔️ 攻擊</b>：答對打對方 −${BATK}，答錯自己 −${BMISS}。<br><b>🛡️ 減傷</b>：血量 30 以下，受到的傷害自動減少 40%。<br><b class="potI">＋</b> <b>回血藥水</b>：每場 ${BHN} 瓶（橘色勇者 4 瓶），按一下 +${BHEAL} 血（橘色勇者 +20），每次用完要冷卻 ${BCD/1000} 秒。<br><b>🦸 角色被動</b>：每個角色都有自己的被動技能，有些會在喝藥水時發動。詳細請到「商店 → 角色」看角色說明。<br><span class="note">隨機配對沒有同學在線上時，會由電腦角色陪你練習；世界排行也有電腦角色一起排名。</span></details>
   <h3>進入房間</h3><div class="row"><input id="btCode" maxlength="8" placeholder="房間代碼，例如 ABCD" style="text-transform:uppercase;max-width:220px" autocomplete="off"><button type="button" class="pri" id="btGo">進入</button><button type="button" id="btRand">隨機產生代碼</button></div>
   <p class="note">把代碼用 LINE 傳給同學，兩個人都按「進入」就會開始，不用登入。勝利 +15 XP，輸了也有 +5 XP。題目從你設定的難度範圍出。</p>
@@ -3055,7 +3078,7 @@ if(V29){const _cu=cloudUi;cloudUi=function(){const h=_cu();if(cloudSession||!clo
   const _so=cloudSignOut;cloudSignOut=async function(){if(!cloudClient)return;clearTimeout(cloudTimer);try{if(cloudReady&&!cloudBusy)await cloudSaveNow()}catch(e){}
     if(cloudError&&!TESTQ&&!confirm('雲端同步失敗（'+cloudError+'）。\n現在登出，這台裝置還沒同步的進度會消失。仍要登出嗎？'))return;
     await _so();if(cloudError||cloudSession)return;
-    try{if(BT)btLeave()}catch(e){}try{mmStop()}catch(e){}sess=null;qz=null;wc=null;allC=null;qTab='day';SB={m:'',t:0,s:''};
+    xbClose();try{if(BT)btLeave()}catch(e){}try{mmStop()}catch(e){}sess=null;qz=null;wc=null;allC=null;qTab='day';SB={m:'',t:0,s:''};
     st=norm({});st.noAuto=1;spendStamp(1);saveLocal();cloudEmail='';cloudOtpSent=false;cloudMessage='已登出。';welcomeAuthOpen=false;view='home';
     if(tutI>=0){tutI=-1;$('tut').hidden=true;$('tutHole').hidden=true}document.body.classList.remove('homev');const fh=$('floatHome');if(fh)fh.hidden=true;window.scrollTo(0,0);header();render();toast('已登出，本機遊戲資料已清除；雲端存檔還在，登入即可找回')}}
 /* 4／5. 角色覆寫（Supabase hero_overrides）：定位標籤、上手難度也同步到商店；冰雪公主說明依實際冰凍秒數 */

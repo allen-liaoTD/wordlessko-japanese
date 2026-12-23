@@ -48,3 +48,8 @@ N5～N1 各 10 回、每回 15 題，共 750 題，每題有中文翻譯和詳�
 - 回報寫進 Supabase `word_reports`，作者在 `admin.html` →「修改單字」按「修改並結案」「全服下架」或「不處理，結案」。
 - 上線前要在 Supabase SQL Editor 執行 `supabase-word-reports.sql`（英、日共用，整個專案執行一次就好）。還沒執行時玩家仍可略過單字，回報會先排隊在手機裡。
 - 畫面預覽：`word-report-preview.html`（示範資料，不連雲端）。
+
+## 主線闖關（地城）
+- `dungeon.js`：關卡切片、小怪與黑化 Boss、星數、祝福、獎勵、地圖與結算畫面；`dungeon.css`：樣式；`data/dungeon.json`：難度與獎勵設定。
+- 存檔在 `st.dg`（跟著原本的 localStorage／雲端存檔走），不需要 SQL。
+- 字庫新增單字時只會接在各區最後面，舊關卡的單字不變；不要更改 `dungeon.json` 的 `seed` 與各區 `base`。

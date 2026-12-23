@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "note": "主線地城設定（dungeon.js 讀取）。base＝切關卡時的字數，之後在 words_n*.json 最後面加新字不會打亂舊關卡；不要改 base、seed。",
+  "perFloor": 10,
+  "seed": "hx-dungeon-v1",
+  "zones": [
+    { "id": "n5", "label": "N5", "lv": 0, "name": "起始草原", "icon": "🌱", "color": "#2e7d32", "base": 697 },
+    { "id": "n4", "label": "N4", "lv": 1, "name": "迷霧森林", "icon": "🌲", "color": "#00796b", "base": 649 },
+    { "id": "n3", "label": "N3", "lv": 2, "name": "沉沒古城", "icon": "🏛️", "color": "#1565c0", "base": 1772 },
+    { "id": "n2", "label": "N2", "lv": 3, "name": "熔岩深淵", "icon": "🌋", "color": "#b23c17", "base": 1822 },
+    { "id": "n1", "label": "N1", "lv": 4, "name": "天空魔城", "icon": "🏯", "color": "#6a1b9a", "base": 3464 }
+  ],
+  "tiers": {
+    "mob":   { "bot": "easy",  "name": "小怪",      "ms": [7000, 5500], "acc": 0.7, "dmg": [0.6, 0.8], "hp": 100, "potions": 0, "dia": 2 },
+    "hard":  { "bot": "hard",  "name": "困難 Boss", "prefix": "墮落・", "ms": [3500, 3500], "acc": 0.8, "dmg": [0.7, 0.7],   "hp": 100, "potions": 1, "dia": 10, "span": 5 },
+    "xhard": { "bot": "xhard", "name": "極難 Boss", "prefix": "闇黑・", "ms": [2500, 2500], "acc": 0.8, "dmg": [0.6, 0.6],   "hp": 110, "potions": 1, "dia": 20, "span": 10, "affix": 1 },
+    "hell":  { "bot": "hell",  "name": "地獄 Boss", "prefix": "地獄・", "ms": [1800, 1800], "acc": 0.8, "dmg": [0.45, 0.45], "hp": 135, "potions": 1, "dia": 30, "ticket": 1, "span": 30, "affix": 2, "strong": 1 }
+  },
+  "affixes": {
+    "shield": { "name": "護盾",   "icon": "🛡️", "layers": [1, 2], "every": [8, 6], "desc": "開場有護盾，之後每隔幾題補 1 層" },
+    "regen":  { "name": "再生",   "icon": "💚", "every": [3, 3],  "heal": [4, 6],  "desc": "你每答 3 題，Boss 回一點血" },
+    "fog":    { "name": "黑霧",   "icon": "🌫️", "every": [4, 4],  "ms": [1200, 1800], "desc": "每 4 題有一題會短暫看不到單字" }
+  },
+  "blessMax": 6,
+  "bless": {
+    "hp":    { "icon": "❤️", "name": "強健", "cap": 3, "v": 10, "desc": "最大血量 +10%" },
+    "shield":{ "icon": "🛡️", "name": "守護", "cap": 2, "v": 1,  "desc": "開局多 1 層護盾，擋下 1 次攻擊" },
+    "atk":   { "icon": "⚔️", "name": "鋒利", "cap": 2, "v": 10, "desc": "答對的傷害 +10%" },
+    "pot":   { "icon": "🧪", "name": "補給", "cap": 2, "v": 1,  "desc": "回血藥水 +1 瓶" },
+    "combo": { "icon": "🔥", "name": "氣勢", "cap": 2, "v": 3,  "desc": "每連對 3 題回 3 點血" },
+    "miss":  { "icon": "🪶", "name": "沉著", "cap": 2, "v": 15, "desc": "答錯時自己扣的血少 15%" }
+  },
+  "bosses": ["h1", "h2", "h0", "h4", "h5", "h3", "h6", "h7", "h11", "h10", "h12", "h9", "h8"],
+  "mobs": [
+    ["slime", "史萊姆"], ["bat", "蝙蝠"], ["ghost", "小幽靈"], ["shroom", "毒菇"], ["eye", "獨眼怪"], ["bones", "骷髏兵"],
+    ["golem", "石巨人"], ["plant", "食人花"], ["spider", "蜘蛛"], ["crab", "鐵螯蟹"], ["snail", "殼蝸牛"], ["book", "咬人書"],
+    ["umbrella", "傘妖"], ["lantern", "燈籠怪"], ["daruma", "怒不倒翁"], ["flame", "狐火"], ["snake", "長蛇"], ["chest", "寶箱怪"]
+  ],
+  "tints": [
+    ["", "#4caf50", "#b9f6ca"], ["赤", "#e53935", "#ffcdd2"], ["蒼", "#1e88e5", "#bbdefb"], ["紫", "#8e24aa", "#e1bee7"],
+    ["金", "#f9a825", "#fff59d"], ["闇", "#455a64", "#b0bec5"], ["翠", "#00897b", "#b2dfdb"]
+  ]
+}

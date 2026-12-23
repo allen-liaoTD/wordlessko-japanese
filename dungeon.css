@@ -1,0 +1,34 @@
+/* 主線地城：關卡地圖、黑化 Boss、祝福、主畫面入口 */
+.dg{--zc:var(--ai)}.fig.mob svg{transform:none}
+.dgZ{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.dgZ button{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;min-height:64px;min-width:0;border:2px solid var(--zc);background:transparent;color:inherit;border-radius:14px;line-height:1.3}
+.dgZ button span{font-size:20px}.dgZ button small{font-size:11px;white-space:nowrap}.dgZ button.on{background:var(--zc);color:#fff}
+.dgP{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;border:2px solid var(--zc);background:linear-gradient(160deg,rgba(15,86,168,.10),rgba(76,29,149,.14))}
+.dgF{flex:none;width:104px}.dgF .fig{position:relative;width:104px;height:121px}.dgF .fig svg{width:100%;height:100%}
+.dgI{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}.dgI .t{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.dgA{display:inline-block;margin:0 4px 2px 0;padding:1px 9px;border-radius:999px;background:#dcefff;color:#06263f;font-size:12.5px;font-weight:700;line-height:1.7}
+.dgA.k-hard{background:#6d28d9;color:#fff}.dgA.k-xhard{background:#9d174d;color:#fff}.dgA.k-hell{background:#7f1d1d;color:#fff}
+.dgBl{margin:8px 0}.dgB{margin:10px 0;padding:10px;border-radius:16px;border:2px solid #d4a017;background:rgba(255,214,102,.16)}
+.dgO{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.dgO button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;min-height:128px;min-width:0;text-align:center;font-size:13px;line-height:1.35;border:2px solid #d4a017}.dgO .i{font-size:28px;line-height:1.2}.dgO b{font-size:16px}.dgO small{margin-top:auto;font-size:11px}
+.dgGo{width:100%;min-height:56px;font-size:19px;margin:8px 0}
+.dgN{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}.dgN button{min-height:44px;padding:0 10px;font-size:14px}.dgN b{font-size:14px;white-space:nowrap}
+.dgG{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dgC{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;min-width:0;padding:4px 0;border-radius:12px;font-size:12px;line-height:1.3}
+.dgC b{font-size:17px}.dgC.hard{border-color:#7c3aed}.dgC.xhard{border-color:#be185d;background:rgba(190,24,93,.12)}.dgC.hell{border-color:#b91c1c;background:rgba(185,28,28,.18)}
+.dgC.on{outline:3px solid var(--zc);outline-offset:1px}.dgC.lk{opacity:.55}
+.dgS{color:#c98a00;letter-spacing:0;white-space:nowrap}.dgS i{color:#9aa7b4;opacity:.55;font-style:normal}.dgBig .dgS{font-size:44px;color:#f5b301;text-shadow:0 2px 0 #8a5a00}.dgBig .dgS i{text-shadow:none}
+.dgR{padding:14px 10px}.dgR p{margin:6px 0}.dgRb{justify-content:center;margin:10px 0}.dgRb button{min-height:50px}
+/* 黑化英雄：暗紫濾鏡＋光環；紅眼是疊在上面的另一張 SVG，不受濾鏡影響 */
+.fig.dk{position:relative}.fig.dk::before{content:'';position:absolute;inset:-6px -10px 2px;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,rgba(124,58,237,.75),rgba(76,5,60,.45) 45%,transparent 70%)}
+.fig.dk-xhard::before{background:radial-gradient(ellipse at 50% 55%,rgba(219,39,119,.75),rgba(76,5,60,.5) 45%,transparent 70%)}.fig.dk-hell::before{background:radial-gradient(ellipse at 50% 55%,rgba(255,60,0,.85),rgba(110,0,0,.6) 45%,transparent 72%)}
+.fig.dk>svg{position:relative}.fig.dk>svg:not(.dkE){filter:brightness(.62) saturate(.8) drop-shadow(0 0 3px #a855f7)}.fig.dk-hell>svg:not(.dkE){filter:brightness(.55) saturate(.9) drop-shadow(0 0 4px #ff1744)}
+.fig.dk>svg.dkE{position:absolute;inset:0;margin:auto;filter:drop-shadow(0 0 3px #ff1744);pointer-events:none}.ft .fig.dk>svg.dkE{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.fig.dk.frz{filter:brightness(1.3) drop-shadow(0 0 8px #90cdf4)}
+/* 主畫面入口 */
+.home .dgE{position:relative;display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:0 12px 6px;padding:7px 12px;min-height:54px;border:2px solid #ffd84d;border-radius:16px;background:linear-gradient(100deg,#0b2a4a,#4c1d95);color:#fff;text-align:start;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.dgE .i{font-size:27px;line-height:1}.dgE .x{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}.dgE .x b{font-size:17px}.dgE .x small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgE .go{flex:none;font-weight:800;font-size:15px;color:#ffd84d}.dgE .nw{flex:none;padding:1px 8px;border-radius:999px;background:#d32f2f;font-size:12px;font-weight:800}
+@media(max-width:350px){.dgF,.dgF .fig{width:84px}.dgF .fig{height:98px}.dgI .t{font-size:16px}.dgO button{font-size:12px}}
+/* 放在圓環下方、提示文字上方；右邊留給喇叭按鈕，矮螢幕圓環會自動縮小讓位 */
+body.homev .home{--rs:min(calc(100vw - 40px),calc(100dvh - 280px))}
+body.homev .home .dgE{position:absolute;z-index:4;left:12px;right:60px;bottom:calc(52px + env(safe-area-inset-bottom));width:auto;max-width:480px;margin:0 auto}
+@media(max-width:380px){body.homev .home .tip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:62px}}

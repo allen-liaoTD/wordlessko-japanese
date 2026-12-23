@@ -10,9 +10,9 @@
 |---|---|---|
 | words_n5.json | N5 | 697 |
 | words_n4.json | N4 | 649 |
-| words_n3.json | N3 | 1779 |
-| words_n2.json | N2 | 1834 |
-| words_n1.json | N1 | 3471 |
+| words_n3.json | N3 | 1772 |
+| words_n2.json | N2 | 1822 |
+| words_n1.json | N1 | 3464 |
 
 每筆：`w` 單字、`kana` 讀音、`pc` 詞性代號、`pos` 畫面顯示的「讀音｜詞性」、`zh` 中文、`ex` 例句、`exz` 例句翻譯、`lv`（0＝N5 … 4＝N1）。
 同一個寫法有兩種讀音時，比較難的那筆寫成「漢字（かな）」。跨等級重複的字保留比較簡單的等級（`docs/duplicates.txt`）。

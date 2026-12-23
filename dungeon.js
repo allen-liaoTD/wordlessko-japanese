@@ -107,7 +107,7 @@ function next(g) {
     if (d.pos >= d.deck.length) { if (d.k === 'mob') { d.fin = 1; return; } const last = d.x && d.x.w, B = A().shuffle(d.all.filter(x => d.bad.has(x.w))), R = A().shuffle(d.all.filter(x => !d.bad.has(x.w))); d.deck = [...B, ...R]; if (d.deck.length > 1 && d.deck[0].w === last) d.deck.push(d.deck.shift()); d.pos = 0; d.round = (d.round || 1) + 1; }
     d.x = d.deck[d.pos++];
   }
-  const x = d.x, E = g.ef; const no = sense(x); g.q = { ...A().makeQ(x, pool(d.id).filter(y => !sense(y).some(t => no.includes(t)))), pos: x.pos }; g.picked = null;
+  const x = d.x, E = g.ef; const no = sense(x); g.q = { ...A().makeQ(x, pool(d.id).filter(y => !sense(y).some(t => no.includes(t)))), pos: x.pos }; const W = g.words || (g.words = []); if (!W.includes(x.w)) W.push(x.w); g.picked = null;
   let fog = 0; if (E.hell) { E.hell = 0; fog = 1500; }
   const a = cfg().affixes.fog; if (!again && d.f.aff.includes('fog') && d.tot && d.tot % pick2(a.every, d.f) === 0) fog = pick2(a.ms, d.f);
   if (fog && !A().immune()) { E.cov = Math.max(E.cov || 0, Date.now() + fog); log(g, `🌫️ 黑霧遮住單字 ${fog / 1000} 秒`); }
@@ -179,7 +179,7 @@ function result(g) {
   <p>${R.dia ? `首通獎勵 💎 +${R.dia}${R.tk ? R.tkOk ? '・🎟️ +1' : '・🎟️ 1 張（今日免費上限已滿，之後打開闖關頁會補發）' : ''}` : R.s ? `重複挑戰（首通獎勵已領過）${R.s > R.old ? '・刷新最高星數！' : ''}` : ''}　+${g.rew} XP</p></div>
   ${bl(d.id).q ? blessH(d.id) : ''}
   <div class="row dgRb">${R.s && d.n < N ? `<button type="button" class="pri" data-dggo="${d.n + 1}"${bl(d.id).q ? ' disabled' : ''}>${bl(d.id).q ? '先選祝福' : `下一關（${d.n + 1}）▶`}</button>` : ''}<button type="button"${R.s ? '' : ' class="pri"'} data-dggo="${d.n}"${bl(d.id).q ? ' disabled' : ''}>再打一次</button><button type="button" data-dgmap="1">回地圖</button></div>
-  ${bad.length ? `<h3>📕 這場答錯的字（${bad.length}）</h3><div class="list">${bad.map(x => `<div class="it"><b>${e(A().full(x.w))}</b> <span class="note">${e(A().pos(x.pos))}</span> ${e(x.zh)}</div>`).join('')}</div>` : ''}</div>`;
+  ${bad.length ? `<h3>📕 這場答錯的字（${bad.length}）</h3><div class="list">${bad.map(x => `<div class="it"><b>${e(A().full(x.w))}</b> <span class="note">${e(A().pos(x.pos))}</span> ${e(x.zh)}</div>`).join('')}</div>` : ''}${A().overW()}</div>`;
 }
 const title = g => `🏰 ${zone(g.dg.id).label} 第 ${g.dg.n} 關 <span class="note">${g.dg.f.T.name}${g.dg.f.aff.map(k => ' ' + cfg().affixes[k].icon).join('')}</span>`;
 const bar = g => { const d = g.dg; return d.k === 'mob' ? `第 ${Math.min(d.tot + (g.picked == null ? 1 : 0), 10)} / 10 題・答對 ${d.ok}` : `⚔️ 打倒 Boss 為止・答對 ${d.ok} / ${d.tot}`; };

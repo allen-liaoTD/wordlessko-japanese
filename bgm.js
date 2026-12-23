@@ -30,7 +30,7 @@ function apply() {
 function scene() {
   const inBattle = !!document.querySelector('.arena');
   if (!inBattle) battleGo = false;
-  const next = inBattle ? (battleGo ? 'battle' : '') : document.querySelector('.gc') ? 'bonus' : 'home';   // 抽獎／聖誕活動頁（測試版）換活動音樂
+  const next = inBattle ? (battleGo ? 'battle' : '') : document.querySelector('.jq') ? '' : document.querySelector('.gc') ? 'bonus' : 'home';   // 抽獎／聖誕活動頁（測試版）換活動音樂
   if (next !== want) { want = next; apply(); }
 }
 function onFirstTap() {

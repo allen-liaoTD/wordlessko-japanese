@@ -301,7 +301,7 @@ body.homev .home .tip{position:absolute;left:0;right:0;bottom:0;padding:8px 12px
 #btPick .pkg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:2px solid #e5e7eb;background:#f8fafc;min-height:0}
 #btPick .pkg button.on{border-color:#1976d2;background:#eaf5ff}#btPick .pkg .hf{width:64px;height:74px;line-height:0}#btPick .pkg .hf svg{width:100%;height:100%}#btPick .pkg span{font-size:13px;font-weight:700}#btPick .pkg small{font-size:11px;color:#0b5cad}
 .good .fg{display:block;font-size:11px;color:var(--mute);margin-top:2px}.btHk svg{width:100%;height:100%}
-.lbm{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px;min-width:0}.lbm .lbl{font-size:12px;font-weight:800;color:var(--sub,#64748b)}.lbm .ttl{font-size:11px;padding:0 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lbm{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px;min-width:0}.lbm .lbl{font-size:12px;font-weight:800;color:var(--sub,#64748b)}.lbm [class^=title-t]{font-size:12px;padding:1px 8px;max-width:100%;text-overflow:ellipsis}
 .good{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center;min-height:0;font-weight:700}
 .good.on{outline:3px solid var(--shu);outline-offset:-3px}.good.arm{outline:3px solid var(--bad);outline-offset:-3px}
 .good .pv{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--ai2)}
@@ -402,6 +402,7 @@ html.testmode header::after{content:'🧪';margin-left:6px}
 <button type="button" id="floatHome" data-v="home" aria-label="回首頁" title="拖曳調整位置，點一下回首頁">🏠</button>
 <main id="main"></main>
 <div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.3</span>
+<script src="cross-leaderboard.js"></script>
 <script src="hero-art.js"></script>
 <script src="jlpt.js"></script>
 <script>
@@ -1701,17 +1702,25 @@ const sugClean=a=>(Array.isArray(a)?a:[]).slice(-30).filter(r=>Array.isArray(r)&
 let LBW=null,lbOn=false,lbErr='',lbUid='',lbLast='',lbT=0,lbNo=false,lbChannel=null;
 /* v2.22：排行多存外框 frame_key、稱號 title_key（需執行 supabase-leaderboard-v2.22.sql）；還沒執行時自動退回舊欄位 */
 let lbX=true;
+/* 英日跨服排行榜（cross-leaderboard.js）：三個分頁、金銀銅稱號、即時更新；檔案沒載到時退回下面的舊排行 */
+const XLB=window.HX_XLB?HX_XLB({lang:'ja',client:()=>cloudClient,visible:()=>view==='world'||view==='friends'&&lbMode==='world',level,titleCss:t=>titleCss(t),titleName:(t,xp)=>titleName(t,xp),frame:f=>frCls(f),
+  avatar:(k,n)=>{const pic=avInner(k),bg=avBg(k);return `<span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...n][0]||'？')}</span>`},joined:()=>!st.lbOff&&!!st.lbJoin,
+  me:()=>STAGE||TESTQ||!lbUid||st.lbOff||!st.lbJoin?null:lbLook()}):null;
+const lbTtl=(t,xp)=>XLB?XLB.title(t,xp):`<span class="${titleCss(t)||'title-t1'}">${esc(titleName(t,xp))}</span>`;
+let lbLooked='';
+function lbLook(){const a=st.eq.a||'a0',t=st.eq.t;return {n:String(nick()).slice(0,12),avatar_key:/^(a0|av\d{1,2}|ahh\d{1,2})$/.test(a)&&a!=='a0'&&ownK('a').includes(a)?a:'a0',f:FR[st.eq.f]&&ownK('f').includes(st.eq.f)?st.eq.f:'fr0',t:t&&(TT[t]&&ownK('t').includes(t)||ACHT[t]&&(st.achU||[]).includes(t))?t:'auto'}}
 async function lbLoad(){if(!cloudClient)return;const q=c=>cloudClient.from('hero_leaderboard_public_ja').select(c).order('score',{ascending:false}).limit(200);let {data,error}=lbX?await q('nickname,avatar_key,score,frame_key,title_key'):{error:{message:'column'}};if(error&&/column|frame_key|title_key|42703/i.test(String(error.message||error.code||''))){lbX=false;({data,error}=await q('nickname,avatar_key,score'))}if(error)throw error;LBW=(data||[]).map(r=>({id:'',key:'',n:String(r.nickname||'玩家').slice(0,12),xp:Math.max(0,Number(r.score)||0),f:FR[r.frame_key]?r.frame_key:'fr0',t:(TT[r.title_key]||ACHT[r.title_key])?r.title_key:'auto',avatar_key:String(r.avatar_key||'a0')}));lbErr='';if(view==='world'||view==='friends'&&lbMode==='world')render()}
 function lbWatch(){if(lbOn||!cloudClient)return;lbOn=true;lbLoad().catch(e=>{lbErr='讀不到雲端排行：'+(e.message||'請檢查排行榜 SQL');if(view==='friends')render()})}
-function lbPush(now){clearTimeout(lbT);if(TESTQ)return;if(STAGE||!cloudClient||!cloudSession||!lbUid||!nick()||lbNo)return;if(!now){lbT=setTimeout(()=>lbPush(true),4000);return}
-  if(st.lbOff||!st.lbJoin){cloudClient.from('hero_leaderboard_ja').delete().eq('user_id',lbUid).then(({error})=>{if(error)lbErr='退出排行失敗：'+error.message});return}
-  const a=st.eq.a||'a0',avatar_key=/^(a0|av\d{1,2}|ahh\d{1,2})$/.test(a)&&a!=='a0'&&ownK('a').includes(a)?a:'a0',c={user_id:lbUid,nickname:String(nick()).slice(0,12),avatar_key,score:Math.max(0,Math.floor(Number(st.xp)||0))},ft=st.eq.t&&(TT[st.eq.t]&&ownK('t').includes(st.eq.t)||ACHT[st.eq.t]&&(st.achU||[]).includes(st.eq.t))?st.eq.t:'auto',cx=lbX?{...c,frame_key:FR[st.eq.f]&&ownK('f').includes(st.eq.f)?st.eq.f:'fr0',title_key:ft}:c,k=JSON.stringify(cx);if(k===lbLast)return;lbLast=k;
-  const up=o=>cloudClient.from('hero_leaderboard_ja').upsert(o,{onConflict:'user_id'});up(cx).then(r=>r.error&&cx!==c&&/column|frame_key|title_key|42703|PGRST204/i.test(String(r.error.message||r.error.code||''))?(lbX=false,up(c)):r).then(({error})=>{if(error){lbLast='';lbNo=true;lbErr='排行榜上傳失敗：'+error.message;if(view==='world'||view==='friends'&&lbMode==='world')render()}})}
+function lbPush(now){clearTimeout(lbT);if(TESTQ)return;if(STAGE||!cloudClient||!cloudSession||!lbUid||!nick()||lbNo)return;if(!now){lbT=setTimeout(()=>lbPush(true),lbLooked&&lbLooked!==JSON.stringify(lbLook())?300:4000);return}
+  if(st.lbOff||!st.lbJoin){lbLast='';cloudClient.from('hero_leaderboard_ja').delete().eq('user_id',lbUid).then(({error})=>{if(error)lbErr='退出排行失敗：'+error.message;else if(XLB)XLB.reload()});return}
+  const m=lbLook(),c={user_id:lbUid,nickname:m.n,avatar_key:m.avatar_key,score:Math.max(0,Math.floor(Number(st.xp)||0))},cx=lbX?{...c,frame_key:m.f,title_key:m.t}:c,k=JSON.stringify(cx);if(k===lbLast)return;lbLast=k;lbLooked=JSON.stringify(m);
+  const up=o=>cloudClient.from('hero_leaderboard_ja').upsert(o,{onConflict:'user_id'});up(cx).then(r=>r.error&&cx!==c&&/column|frame_key|title_key|42703|PGRST204/i.test(String(r.error.message||r.error.code||''))?(lbX=false,up(c)):r).then(({error})=>{if(!error){lbErr='';if(XLB)XLB.reload()}if(error){lbLast='';lbNo=true;setTimeout(()=>{lbNo=false;lbPush()},30000);lbErr='排行榜上傳失敗：'+error.message;if(view==='world'||view==='friends'&&lbMode==='world')render()}})}
 function lbAdd(i){const f=(LBW||[])[i];if(!f||f.id===st.uid)return;return sendReq(f);const had=!!st.friends[f.id];const {key,...c}=f;st.friends={...st.friends,[f.id]:{...c,added:(st.friends[f.id]||{}).added||today()}};save();render();toast(had?`已更新 ${f.n} 的成績`:`已加 ${f.n} 為好友！`)}
 async function lbDel(i){const f=(LBW||[])[i];if(!f||!isOwner)return;const ak='lbd'+f.key;if(arm!==ak){arm=ak;render();setTimeout(()=>{if(arm===ak){arm='';render()}},4000);return}arm='';
   try{await db.doc('lb/'+f.key).delete();toast('已從世界排行移除 '+f.n)}catch(e){toast('移除失敗：'+((e&&(e.code||e.message))||''))}}
-function vWorld(){if(!cloudClient)return `<div class="banner">排行榜服務尚未初始化，請重新載入頁面。</div>`;if(!lbOn)setTimeout(lbWatch,0);
+function vWorld(){if(!cloudClient)return `<div class="banner">排行榜服務尚未初始化，請重新載入頁面。</div>`;if(!XLB&&!lbOn)setTimeout(lbWatch,0);
   const opt=STAGE?`<div class="banner">🧪 測試版顯示的是<b>公開版</b>的世界排行，每天 00:00 更新一次；你在測試版的成績不會上榜。</div>`:`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="lbOpt" style="width:20px;height:20px;flex:none"${(st.lbOff||!st.lbJoin)?'':' checked'}><span>參加世界排行${st.lbGift?'':'（第一次勾選送 💎50）'}</span></label>`;
+  if(XLB)return lbBackH()+opt+(lbErr?`<div class="banner">${esc(lbErr)}</div>`:'')+XLB.html()+'<p class="note">休閒排行榜，分數由遊戲端上傳，可能被修改；不具防作弊或競賽驗證效力。請勿使用真名。</p>';
   if(lbNo&&!(st.lbOff||!st.lbJoin))return opt+(lbErr?`<div class="banner">${esc(lbErr)}</div>`:'')+vWorldList();
   if(lbErr)return lbBackH()+opt+`<div class="banner">${esc(lbErr)}</div>`;return lbBackH()+opt+vWorldList()}
 /* 世界排行的 NPC：200 位電腦角色，等級不高、每天慢慢成長，用角色當頭像，名字旁標示「NPC」，不能加好友 */
@@ -1727,7 +1736,7 @@ function vWorldList(){if(LBW===null)return `<p class="note">${esc(lbErr||'讀取
   const L=LBW.slice().sort((a,b)=>b.xp-a.xp).slice(0,250),mi=L.findIndex(f=>f.id===lbUid);
   return `<p class="note">${(st.lbOff||!st.lbJoin)?'你目前沒有參加。':mi>=0?`你是第 <b>${mi+1}</b> 名。`:'登入並勾選參加排行即可上榜。'}頭像、暱稱與分數會公開顯示。</p><div class="banner">休閒排行榜，分數由遊戲端上傳，可能被修改；不具防作弊或競賽驗證效力。請勿使用真名。</div>
   ${L.length?'':'<p class="note">還沒有人上榜，背幾個字你就是第一名！</p>'}
-  <table>${L.map((f,i)=>{const me=f.id===lbUid,k=f.avatar_key||(f.npc?'ah'+f.h:'a0'),pic=avInner(k),bg=avBg(k);return `<tr${me?' class="meRow"':''}><td style="width:2.4em;font-weight:800">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td style="width:52px"><span class="mini ${frCls(f.f)}"><span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...f.n][0]||'？')}</span></span></td><td style="min-width:0"><b>${esc(f.n)}</b>${me?'（我）':''}<span class="lbm"><span class="lbl">Lv.${level(f.xp)}</span><span class="ttl ${titleCss(f.t)}">${esc(titleName(f.t,f.xp))}</span></span></td><td class="n">${f.xp} XP</td></tr>`}).join('')}</table>`}
+  <table>${L.map((f,i)=>{const me=f.id===lbUid,k=f.avatar_key||(f.npc?'ah'+f.h:'a0'),pic=avInner(k),bg=avBg(k);return `<tr${me?' class="meRow"':''}><td style="width:2.4em;font-weight:800">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td style="width:52px"><span class="mini ${frCls(f.f)}"><span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...f.n][0]||'？')}</span></span></td><td style="min-width:0"><b>${esc(f.n)}</b>${me?'（我）':''}<span class="lbm"><span class="lbl">Lv.${level(f.xp)}</span>${lbTtl(f.t,f.xp)}</span></td><td class="n">${f.xp} XP</td></tr>`}).join('')}</table>`}
 function vFriends(){const ws=weekStart(),me={...myCard(),me:1},W=new Map((LBW||[]).map(f=>[f.id,f])),L0=[me,...Object.values(st.friends).map(f=>{const w=W.get(f.id);return w&&(w.at||'')>=(f.at||'')?{...f,...w}:f})];
   const val=f=>lbMode==='week'?(f.ws===ws?f.wk||0:0):f.xp,L=L0.sort((a,b)=>val(b)-val(a));
   const pin=FRQ_IN.filter(x=>x.st==='wait').length;
@@ -1742,7 +1751,7 @@ function vFriends(){const ws=weekStart(),me={...myCard(),me:1},W=new Map((LBW||[
   ${lbMode==='world'?vWorld():`
   <p class="note">${lbMode==='week'?`本週（${ws.slice(5).replace('-','/')} 週一起）拿到的經驗值。每週一重新開始；好友的碼如果是上週的，本週先算 0。`:'全部累積的經驗值。'}</p>
   ${L.length<2?'<p class="note">還沒有好友。到「🌍 世界」點同學的頭像送出好友申請。</p>':''}
-  <table>${L.map((f,i)=>`<tr${f.me?' class="meRow"':''}><td style="width:2em;font-weight:800">${i<3&&val(f)>0?['🥇','🥈','🥉'][i]:i+1}</td><td style="width:48px"><span class="mini ${frCls(f.f)}"><span class="pic"${f.me&&st.av?` style="background-image:url('${st.av}')"`:''}>${f.me&&st.av?'':esc([...f.n][0]||'？')}</span></span></td><td><b>${esc(f.n)}</b>${f.me?'（我）':''} <span class="ttl ${titleCss(f.t)}">${esc(titleName(f.t,f.xp))}</span><br><span class="note">Lv${level(f.xp)}・已學 ${f.ln}・連續 ${f.sk} 天${f.me?'':`・${esc(f.at)} 的成績`}</span></td><td class="n">${val(f)} XP${f.me?'':`<br><button type="button" data-unf="${f.id}" style="min-height:30px;padding:0 8px;font-size:12px;margin-top:4px">${arm==='unf'+f.id?'確定刪除':'刪除'}</button>`}</td></tr>${f.me?'':`<tr class="frAct"><td colspan="4" style="padding-top:0"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-finv="${f.id}" style="min-height:32px;padding:0 10px;font-size:13px">⚔️ 邀請對戰</button>${fgBtnH(f.id)}<span class="note" style="align-self:center">💞 親密度：敬請期待</span></div></td></tr>`}`).join('')}</table>
+  <table>${L.map((f,i)=>`<tr${f.me?' class="meRow"':''}><td style="width:2em;font-weight:800">${i<3&&val(f)>0?['🥇','🥈','🥉'][i]:i+1}</td><td style="width:48px"><span class="mini ${frCls(f.f)}"><span class="pic"${f.me&&st.av?` style="background-image:url('${st.av}')"`:''}>${f.me&&st.av?'':esc([...f.n][0]||'？')}</span></span></td><td><b>${esc(f.n)}</b>${f.me?'（我）':''} ${lbTtl(f.t,f.xp)}<br><span class="note">Lv${level(f.xp)}・已學 ${f.ln}・連續 ${f.sk} 天${f.me?'':`・${esc(f.at)} 的成績`}</span></td><td class="n">${val(f)} XP${f.me?'':`<br><button type="button" data-unf="${f.id}" style="min-height:30px;padding:0 8px;font-size:12px;margin-top:4px">${arm==='unf'+f.id?'確定刪除':'刪除'}</button>`}</td></tr>${f.me?'':`<tr class="frAct"><td colspan="4" style="padding-top:0"><div class="row" style="gap:6px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-finv="${f.id}" style="min-height:32px;padding:0 10px;font-size:13px">⚔️ 邀請對戰</button>${fgBtnH(f.id)}<span class="note" style="align-self:center">💞 親密度：敬請期待</span></div></td></tr>`}`).join('')}</table>
   `}<p class="note">好友看得到你的名字、等級、經驗值、已學字數、連續天數、外框和稱號，看不到頭像圖片、單字和錯題。</p>`}
 /* ---------- v2.30 好友：邀請對戰（房間代碼＋邀請連結）、每日送禮（每天送好友 1 張抽獎券，每天最多 5 位；Supabase friend_gifts_ja） ---------- */
 const FG_MAX=5,FG={sent:[],day:'',err:'',no:false,busy:false,t:0};

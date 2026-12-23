@@ -378,6 +378,11 @@ html.testmode header::after{content:'🧪';margin-left:6px}
 .potGo{position:absolute;z-index:4;right:calc(100% + 4px);top:50%;margin-top:-15px;height:30px;line-height:30px;padding:0 10px;border-radius:15px;background:#d92d20;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;animation:potGo .9s ease-in-out infinite}@keyframes potGo{0%,100%{transform:translateX(-7px)}50%{transform:translateX(0)}}
 #btLow{position:fixed;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 46px 10px rgba(220,38,38,.5);animation:btLow 1.8s ease-in-out infinite}@keyframes btLow{0%,100%{opacity:.35}50%{opacity:.85}}
 @media (prefers-reduced-motion:reduce){#btLow,.potGo{animation:none}#btLow{opacity:.6}}
+/* 對戰中：收起上方個人資訊列，離開鈕放左上角 */
+body.btOn header{display:none}body.btOn main{padding-top:max(8px,env(safe-area-inset-top))}h2.btTop{position:relative;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 4px;font-size:18px;white-space:nowrap;background:none}h2.btTop::before,h2.btTop::after{display:none}h2.btTop>.note{overflow:hidden;text-overflow:ellipsis}
+#btBack{flex:none;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px}.btAsk{position:absolute;z-index:6;left:50px;top:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px;border-radius:12px;background:var(--card,#fff);box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:15px}.btAsk button{min-height:44px;padding:0 14px;font-size:15px}
+#main .qwr{padding:0}
+.btOWr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;border-top:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="xmas.css">
 <link rel="stylesheet" href="gacha.css">
@@ -838,11 +843,13 @@ function lvOrder(list){const [a,b]=rng(),G={},o=[];for(const x of shuffle(list))
   for(;;){const l=lvRoll(W,v=>!!(G[v]&&G[v].length));if(l<0)break;o.push(G[l].pop())}return [...o,...rest]}
 const newList=()=>{const P=st.exPri||[],N=all().filter(x=>inTarget(x)&&(!st.cards[x.w]||!st.cards[x.w].b)&&(inRng(x)||P.includes(x.w)));return [...N.filter(x=>P.includes(x.w)),...shuffle(N.filter(x=>x.own&&!P.includes(x.w))),...lvOrder(N.filter(x=>!x.own&&!P.includes(x.w)))]};
 const wrongList=()=>Object.keys(st.wrong).map(byW).filter(Boolean);
+/* 每天最多排 300 個複習：只限制「今天排幾個」，不改任何單字的到期日，沒排到的明天照樣到期 */
+const DAY_CAP=300,capLeft=()=>Math.max(0,DAY_CAP-(day().rev||0)),capN=n=>n>DAY_CAP?DAY_CAP+'+':n;
 /* 到期數量：只數不建立陣列 */
 let dueC=null;
 function dueCount(){const t=today(),A=all(),k=[t,A.length,allC===A?1:0,Object.keys(st.cards).length];const kk=k.join('|');if(dueC&&dueC[0]===kk&&dueC[1]===allC)return dueC[2];let n=0;for(const x of A){const c=st.cards[x.w];if(c&&c.b>=1&&c.due<=t&&apr(x,c,''))n++}dueC=[kk,allC,n];return n}
 /* 背單字頁的數量：一次走完 all() 就算完（不要每次都排整份字庫） */
-function poolCounts(){let due=0,nw=0;const t=today();for(const x of all()){const c=st.cards[x.w];if(c&&c.b>=1){if(c.due<=t&&apr(x,c,''))due++}else if(inTarget(x)&&(inRng(x)||(st.exPri||[]).includes(x.w)))nw++}return {due,nw}}
+function poolCounts(){let due=0,nw=0;const t=today();for(const x of all()){const c=st.cards[x.w];if(c&&c.b>=1){if(c.due<=t&&apr(x,c,''))due++}else if(inTarget(x)&&(inRng(x)||(st.exPri||[]).includes(x.w)))nw++}return {due:Math.min(due,capLeft()),nw,held:due>capLeft()}}
 const WCAP0=100,WBUY=10,WADD=10;
 const wCap=()=>WCAP0+(st.wx||0)*WADD,wCnt=()=>wrongList().length,wFull=()=>wCnt()>=wCap();
 function wBlockH(what){return `<div class="banner err"><b>🔒 錯題本滿了（${wCnt()} / ${wCap()}）</b>，暫停${what}。<br>先去「錯題本」把錯題克服到 ${wCap()} 個以下（同一個字連續答對 2 次就會自動消失），或花 💎 ${WBUY} 擴充 ${WADD} 格。<div class="row" style="margin-top:8px"><button type="button" class="pri" data-go="wrong">去練錯題</button><button type="button" id="wbuy">${arm==='wbuy'?`確定花 ${WBUY} 💎？`:`💎 ${WBUY} 擴充 ${WADD} 格（目前 💎 ${st.dia||0}）`}</button></div></div>`}
@@ -964,7 +971,7 @@ function markRight(w){const o=st.wrong[w];if(!o)return false;const now=Date.now(
 
 /* ---------- header & quests ---------- */
 let qC=null;const qClear=()=>{qC=null};
-function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d.xp,d.new,d.rev,d.qzc,d.wqz,d.battle,st.quiz.lv,(st.qDia&&st.qDia.got||[]).length].join('|');if(qC&&qC[0]===qk)return qC[1];due=dueList().length,wn=Object.keys(st.wrong).length,learned=all().some(x=>stOf(x.w));
+function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d.xp,d.new,d.rev,d.qzc,d.wqz,d.battle,st.quiz.lv,(st.qDia&&st.qDia.got||[]).length].join('|');if(qC&&qC[0]===qk)return qC[1];due=Math.min(dueList().length,capLeft()),wn=Object.keys(st.wrong).length,learned=all().some(x=>stOf(x.w));
   const qR=[
     {id:'rev',v:'learn',t:'複習 10 個單字',sub:`今天已複習 ${Math.min(d.rev||0,10)} / 10 個${due?`・還有 ${due} 個到期`:''}`,done:(d.rev||0)>=10||(learned&&!due&&(d.rev||0)>=1),paid:(d.rev||0)>=10||(!due&&(d.rev||0)>=1),xp:'每個 +1~2'},
     {id:'new',v:'learn',t:'學 10 個新單字',sub:`今天已學 ${d.new||0} 個・不限量，想多背就繼續`,done:(d.new||0)>=10,paid:(d.new||0)>=10,xp:'每個 +2'},
@@ -981,9 +988,9 @@ function header(){const xp=st.xp,l=level(xp),a=lvXp(l),b=lvXp(l+1);
   const left=Math.ceil((new Date(EXAM+'T00:00')-new Date(today()+'T00:00'))/864e5);
   $('chips').innerHTML=`<span class="dia">💎 ${st.dia||0}</span><span>連續 ${streak()} 天</span><span>今日 +${day().xp} XP</span>${left>0?`<span>日檢倒數 ${left} 天</span>`:''}`;
   const set=(id,n)=>{const e=$(id);e.hidden=!n;e.textContent=n};
-  set('dueN',dueCount());set('mbN',mailUnread());if(isOwner){set('aN',ADM.rows.filter(r=>!r.done).length)}$('admTab').hidden=!isOwner||!STAGE;set('wN',Object.keys(st.wrong).length+Object.keys(st.exW||{}).length);set('qN',quests().filter(x=>!x.done).length);
+  set('dueN',Math.min(dueCount(),capLeft()));set('mbN',mailUnread());if(isOwner){set('aN',ADM.rows.filter(r=>!r.done).length)}$('admTab').hidden=!isOwner||!STAGE;set('wN',Object.keys(st.wrong).length+Object.keys(st.exW||{}).length);set('qN',quests().filter(x=>!x.done).length);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
-function render(){if(STAGE&&!nick()){st.nick='我';if(!st.uid)st.uid=newUid();st.tutDone=1}checkBonus();header();const m=$('main');document.querySelector('nav').hidden=!nick();
+function render(){document.body.classList.toggle('btOn',view==='battle'&&!!BT&&!BT.over&&!!nick());if(STAGE&&!nick()){st.nick='我';if(!st.uid)st.uid=newUid();st.tutDone=1}checkBonus();header();const m=$('main');document.querySelector('nav').hidden=!nick();
   if(!nick()){m.innerHTML=vWelcome();return}
   setTimeout(()=>paintMe($('pvPic')),0);
   document.body.classList.toggle('stg',true);$('homeBtn').hidden=false;document.querySelector('nav').hidden=!nick()||view==='home';document.body.classList.toggle('homev',view==='home');document.body.classList.toggle('float-home-hidden',view==='battle'||!nick());const fh=$('floatHome');if(fh)fh.hidden=view==='home'||view==='battle'||!nick();
@@ -1147,7 +1154,7 @@ function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.d
    <p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p></div>`}
 /* ---------- 點主角：張嘴說一句日常日文（有中文），換表情、做動作，會依你的進度說不同的話 ---------- */
 let heroLast=-1,heroTaps=[],heroT=0;
-function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=dueList().length,sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done).length,
+function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=Math.min(dueList().length,capLeft()),sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done).length,
   days=Math.ceil((new Date(EXAM+'T00:00')-new Date(today()+'T00:00'))/864e5),L=[];
   L.push(h>=5&&h<11?[`おはよう、${nm}！`,`早安，${nm}！`,'happy','jump']:h<17&&h>=11?[`こんにちは、${nm}！`,`午安，${nm}！`,'happy','wave']:h<23&&h>=17?[`こんばんは、${nm}！勉強の準備はいい？`,`晚安，${nm}！準備好讀書了嗎？`,'wink','nod']:[`もう遅いよ、${nm}。ちゃんと寝てね！`,`很晚了，${nm}，別忘了睡覺！`,'surp','wiggle']);
   if(due)L.push([`今日は ${due} 個の単語を復習しよう。`,`你今天有 ${due} 個字要複習喔！`,'surp','jump']);
@@ -1209,7 +1216,7 @@ function vToday(){const d=day(),g=growGain(d.xp),q=quests(),pn=POOL.filter(x=>x.
   `}
 
 /* ---------- learn (flash cards) ---------- */
-function startLearn(onlyNew){if(waitCloud())return;if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題或擴充`);render();return}const due=onlyNew?[]:shuffle(dueList().filter(inTarget)).map(x=>({w:x.w,k:'rev'})),nw=newList().slice(0,10).map(x=>({w:x.w,k:'new'}));
+function startLearn(onlyNew){if(waitCloud())return;if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），先克服錯題或擴充`);render();return}const due=onlyNew?[]:shuffle(dueList().filter(inTarget).sort((a,b)=>st.cards[a.w].due<st.cards[b.w].due?-1:st.cards[a.w].due>st.cards[b.w].due?1:0).slice(0,capLeft())).map(x=>({w:x.w,k:'rev'})),nw=newList().slice(0,Math.min(10,Math.max(onlyNew||!due.length?10:0,DAY_CAP-due.length))).map(x=>({w:x.w,k:'new'}));
   const q=[...due,...nw];if(!q.length){toast('單字都學完了，去「新增單字」加新的字吧');return}
   sess={q,cur:null,show:false,n:0,xp:0,again:new Set(),extra:!!onlyNew};nextCard();render()}
 function nextCard(){sess.show=false;sess.cur=sess.q.shift()||null;if(sess.cur)speak(sess.cur.w)}
@@ -1219,11 +1226,11 @@ function grade(ok){const s=sess,it=s.cur,x=byW(it.w),c=card(it.w),t=today();s.n+
   else{markWrong(it.w);if(s.again.has(it.w))c.due=addD(t,1);else{s.again.add(it.w);s.q.push({w:it.w,k:'rev2'})}s.xp+=XP.forgot;gain(XP.forgot,it.k==='rev'?'rev':null);toast(`已記進錯題本 +${XP.forgot} XP`)}
   nextCard();render()}
 function cardBack(x,noEx){return `<div class="ans"><div class="mn">${esc(x.zh)}</div><div class="pos">${esc(x.pos)}</div>${noEx?'':exH(x)}${window.HX_WR?'':`<div style="margin-top:8px"><button type="button" data-rep="${esc(x.w)}" style="min-height:34px;padding:2px 10px;font-size:13px;font-weight:500">這個字有錯？回報</button></div>`}</div>`}
-function vLearn(){const d=day(),{due,nw:nl}=poolCounts();
+function vLearn(){const d=day(),{due,nw:nl,held}=poolCounts(),nn=Math.min(10,nl,due?DAY_CAP-due:10);
   if(wFull())return `<h2>背單字</h2>`+wBlockH('背單字');
-  if(!sess)return `<h2>背單字</h2>${targetH()}<p>先複習到期的字，再學 10 個新字。<b>不限量</b>：一輪結束後可以一直按「再學 10 個新字」。</p>
-    <div class="stat"><div><b>${due}</b>到期要複習</div><div><b>${d.new||0}</b>今天新學</div><div><b>${nl}</b>還沒學的字</div></div>
-    <div class="row"><button type="button" class="pri" id="lgo" style="flex:1 1 220px;min-height:56px;font-size:18px"${due||nl?'':' disabled'}>${due?`開始（複習 ${due} 個＋新字 ${Math.min(10,nl)} 個）`:`學 ${Math.min(10,nl)} 個新字`}</button></div>
+  if(!sess)return `<h2>背單字</h2>${targetH()}<p>先複習到期的字，再學 10 個新字。複習每天最多排 <b>${DAY_CAP} 個</b>，新字想多背可以一直按「再學 10 個新字」。</p>${held?`<p class="note">${due?`今天先排最早到期的 ${due} 個，其他的明天再複習，進度不會不見。`:`🎉 今天的 ${DAY_CAP} 個複習都完成了！其他的明天再繼續。`}</p>`:''}
+    <div class="stat"><div><b>${due}</b>到期要複習</div><div><b>${d.new||0}</b>今天新學</div><div><b>${capN(nl)}</b>還沒學的字</div></div>
+    <div class="row"><button type="button" class="pri" id="lgo" style="flex:1 1 220px;min-height:56px;font-size:18px"${due||nl?'':' disabled'}>${due?`開始（複習 ${due} 個${nn?`＋新字 ${nn} 個`:''}）`:`學 ${nn} 個新字`}</button></div>
     <p class="note">「忘了」的字會記進錯題本，這輪最後再考一次；記得的字會越隔越久才出現（1、2、4、7、15、30 天）。<b>連續答對 3 次</b>（背單字、關卡、錯題都算）就變成「熟練」，之後比較少出現在複習和關卡（還是會偶爾出來確認你沒忘）。電腦可以按空白鍵翻面、1 忘了、2 記得。</p>`;
   const it=sess.cur;
   if(!it)return `<div class="empty"><div class="big">Good job!</div><p>這一輪答了 ${sess.n} 張，+${sess.xp} XP。今天新學 ${d.new||0} 個。</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="lmore"${nl?'':' disabled'}>再學 10 個新字</button><button type="button" data-go="quiz">去闖生字關卡</button><button type="button" id="lend">結束</button></div></div>`;
@@ -1835,7 +1842,7 @@ function vAch(){const old=ownK('t').filter(k=>k!=='auto'&&TT[k]);return `<h2>�
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#achOff')))return;st.eq={...st.eq,t:'auto'};save();render();toast('已卸下稱號，改回依等級自動')});
 /* 抽獎：先做空殼，扣款與獎池等玩法和碎片經濟定案後再接 */
 function vStudy(){const {due,nw}=poolCounts(),Q=st.quiz||{};return `<h2>📖 學習</h2><div class="goods" style="grid-template-columns:1fr 1fr">
-  <button type="button" class="good" data-v="learn"><span style="font-size:44px">🃏</span><span class="nm">背單字</span><span class="ds">今天要複習 ${due} 個・新字 ${nw} 個可學</span></button>
+  <button type="button" class="good" data-v="learn"><span style="font-size:44px">🃏</span><span class="nm">背單字</span><span class="ds">今天要複習 ${due} 個・新字 ${capN(nw)} 個可學</span></button>
   <button type="button" class="good" data-v="quiz"><span style="font-size:44px">🎯</span><span class="nm">測驗關卡</span><span class="ds">目前第 ${Q.lv||1} 關・10 題答對 7 題過關</span></button>
   <button type="button" class="good" data-v="exam" style="grid-column:1/-1"><span style="font-size:44px">📝</span><span class="nm">試題專區</span><span class="ds">N5～N1 模擬試題各 10 回・每題有詳解</span></button></div>
   <p class="note">背單字用來認識新字和複習；測驗關卡用選擇題檢查有沒有記住。</p>`}
@@ -2638,6 +2645,12 @@ const btTerm=h=>{let u=0;for(const c of h.replace(/<[^>]*>/g,''))u+=c.charCodeAt
 /* 連線路線：真人局寫走哪一條；換電腦時列出最近的連線紀錄，方便除錯 */
 function btRouteH(){if(BT.bot&&!(BT.opp&&BT.opp.ai))return '';const L=(window.HX_GB?HX_GB.log:[]).slice(-6);return `<details class="note" id="btRoute"${btRouteH.on?' open':''}><summary>連線：${esc(BT.bot?'電腦對手':BT.route||'連線中…')}</summary>${L.map(x=>`<div>${esc(x)}</div>`).join('')}</details>`}
 document.addEventListener('toggle',e=>{if(e.target.id==='btRoute')btRouteH.on=e.target.open},true);
+/* 左上角離開鈕：先問一次；不用 confirm()，免得視窗開著時心跳停掉、被當成斷線 */
+function btQuitH(){const on=BT.qa>Date.now();return `<button type="button" id="btBack" aria-label="離開房間" title="離開房間" aria-expanded="${on}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${on?`<span class="btAsk" role="alertdialog" aria-label="確定要離開房間嗎？"><b>確定離開？</b><button type="button" id="btQuit">離開</button><button type="button" class="pri" id="btStay">繼續</button></span>`:''}`}
+/* 結算：這場出現過的單字，有錯可以在這裡回報 */
+function btOverW(){const L=BT.words||[];if(!L.length)return '';return `<details class="mbox" id="btOW"${btOverW.on?' open':''}><summary style="cursor:pointer;font-weight:800">📖 這場的單字（${L.length}）</summary>${L.map(w=>{const y=byW(w);return `<div class="btOWr"><span><b>${y?jaTerm(y.w,true):esc(w)}</b> ${y?esc(y.zh):'<span class="note">已回報並略過</span>'}</span>${y&&!y.own&&window.HX_WR?HX_WR.btn(y.w):''}</div>`}).join('')}</details>`}
+document.addEventListener('toggle',e=>{if(e.target.id==='btOW')btOverW.on=e.target.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#btBack,#btStay');if(!b||!BT)return;const g=BT;g.qa=b.id==='btBack'&&!(g.qa>Date.now())?Date.now()+5000:0;render();if(g.qa)setTimeout(()=>{if(BT===g&&g.qa&&g.qa<=Date.now()){g.qa=0;if(view==='battle')render()}},5050)});
 function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰</h2>`+wBlockH('對戰');if(MM&&(!BT||(BT.mm&&!BT.opp&&!BT.over)))return `<h2>⚔️ 單字對戰</h2><div class="empty"><div class="big">🔎 正在找對手…</div><p>已經找了 <b id="mmSec">${MM.sec||0}</b> 秒…（最多等 18 秒，沒人就先跟電腦打）</p><p class="note">不用登入也能配對到真人同學。</p><div class="row" style="justify-content:center"><button type="button" id="mmAI">不等了，打機器人</button><button type="button" id="mmX">取消</button></div></div>`;
   if(!BT)return `<h2>⚔️ 單字對戰</h2><button type="button" class="pri" id="mmGo" style="width:100%;min-height:58px;font-size:20px;margin:6px 0 12px">🎲 隨機配對</button><div class="row" style="margin-top:-6px;align-items:center;justify-content:space-between"><span class="note">按下去就開始幫你找對手。</span><button type="button" id="btPickB" style="min-height:40px;display:inline-flex;align-items:center;gap:4px"><span class="btHk" aria-hidden="true">${ART('l','atk',HEROES[heroOK(st.eq.h)][3].bot,heroOK(st.eq.h))}</span>換角色 →</button></div><p>或是兩個人輸入<b>同一個房間代碼</b>對戰。每人 ${BMAX} 滴血（藍色騎士 120），答對單字就攻擊，先把對方打到 0 的人贏。</p>${kjH()}
   <details class="mbox"><summary style="cursor:pointer;font-weight:800">查看對戰規則 ▾</summary><b>⚔️ 攻擊</b>：答對打對方 −${BATK}，答錯自己 −${BMISS}。<br><b>🛡️ 減傷</b>：血量 30 以下，受到的傷害自動減少 40%。<br><b class="potI">＋</b> <b>回血藥水</b>：每場 ${BHN} 瓶（橘色勇者 4 瓶），按一下 +${BHEAL} 血（橘色勇者 +20），每次用完要冷卻 ${BCD/1000} 秒。<br><b>🦸 角色被動</b>：每個角色都有自己的被動技能，有些會在喝藥水時發動。詳細請到「商店 → 角色」看角色說明。<br><span class="note">隨機配對沒有同學在線上時，會由電腦角色陪你練習；世界排行也有電腦角色一起排名。</span></details>
@@ -2647,13 +2660,13 @@ function vBattle(){btAuto();if(!BT&&!MM&&wFull())return `<h2>⚔️ 單字對戰
   <h3>🤖 跟機器人對戰</h3><p class="note">一個人也能玩。題目難度一樣，差在機器人的手速；機器人大約答對 8 成。</p>
   <div class="row">${Object.entries(BOT).map(([k,[nm,ms,x]])=>`<button type="button" data-bot="${k}"${k==='hell'?' class="pri"':''}>${nm}（約 ${(ms/1000).toFixed(ms<2000?1:0)} 秒答一題・勝 +${x} XP）</button>`).join('')}</div>`;
   const o=BT.opp,q=BT.q;
-  return `<h2>⚔️ 單字對戰 <span class="note">${BT.bot?(GBL&&GBL.warm?'暖身中・房間 '+esc(GBL.code)+' 等同學':BT.opp&&BT.opp.ai?'隨機配對':'練習模式'):BT.mm?'隨機配對':'房間 '+esc(BT.code)}</span></h2>
+  return `<h2${BT.over?'':' class="btTop"'}>${BT.over?'':btQuitH()}⚔️ 單字對戰 <span class="note">${BT.bot?(GBL&&GBL.warm?'暖身中・房間 '+esc(GBL.code)+' 等同學':BT.opp&&BT.opp.ai?'隨機配對':'練習模式'):BT.mm?'隨機配對':'房間 '+esc(BT.code)}</span></h2>
   ${hkSkillH()}
   <div class="arena btArena">${btBg()}${fighter('ftMe',nick()+'（我）',st.eq.f,BT.hp,BT.mode,'l',false,heroOK(st.eq.h),{mx:hmx(myH()),frz:BT.ef.frz,ls:BT.ls,awaken:BT.awaken,diff:rng()[1]})}<div class="vs">VS</div>${o?fighter('ftOpp',o.n,o.f,o.hp,o.mode,'r',!!BT.bot&&!o.h,o.h||'',{mx:hmx(oppH()),frz:BT.bot?o.ef&&o.ef.frz:o.fz,ls:o.ls,awaken:o.awaken,diff:o.diff}):`<div class="ft r wait"><div class="fn">${BT.mm?'正在配對同學…':'等對手進來…'}</div><div class="note">${BT.mm?'已在配對大廳等待（最多 18 秒）':'把代碼 <b>'+esc(BT.code)+'</b> 傳給同學'}</div></div>`}${BT.over?'':btStH()}</div>
-  ${BT.over?`<div class="empty"><div class="big">${BT.over==='win'?'🏆 勝利！':'💀 戰敗'}</div><p class="note">對手：<b>${esc(BT.opp?BT.opp.n:'')}</b>${btKind()==='真人'?'（真人）':`（${btKind()}）`}</p><p>+${BT.rew} XP</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="btAgain">再來一場</button><button type="button" id="btQuit">離開房間</button></div></div>`
+  ${BT.over?`<div class="empty"><div class="big">${BT.over==='win'?'🏆 勝利！':'💀 戰敗'}</div><p class="note">對手：<b>${esc(BT.opp?BT.opp.n:'')}</b>${btKind()==='真人'?'（真人）':`（${btKind()}）`}</p><p>+${BT.rew} XP</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="btAgain">再來一場</button><button type="button" id="btQuit">離開房間</button></div></div>${btOverW()}`
   :`<div class="btBar"><span class="note">${btLow()?'🛡️ 減傷 40%':BT.mode==='def'?'🛡️ 血量 30 以下：受到的傷害減少 40%':'⚔️ 答對就攻擊・血量 30 以下自動減傷 40%'}</span><span class="btPw">${btLow()?`<span class="potGo" aria-hidden="true" style="animation-delay:-${Date.now()%900}ms">快補血 👉</span>`:''}${btPotH()}</span></div>
-  ${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov btq">🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸</div>`:`<div class="qwr"><div class="qw btq${BT.ef.freezeUntil>Date.now()?' frzw':''}">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${btTerm(jaTerm(q.w,BT.picked!=null))}<span class="note">${esc(jaPos(q.pos))}</span></div>${window.HX_WR&&byW(q.w)&&!byW(q.w).own?HX_WR.btn(q.w):''}</div>`}<div class="opts bto${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}><span class="ot"${t.length>30?' style="font-size:13px"':t.length>14?' style="font-size:15px"':''}>${esc(t)}</span></button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':o?'<p class="note" style="text-align:center">對手進來了，等雙方都準備好就一起開始…</p>':`<p class="note" style="text-align:center">對手進來後就會出題。${BT.mm?'':'18 秒內沒人來，會先跟電腦暖身，房間繼續開著。'}</p>`))}
-  <div class="row" style="margin-top:10px"><button type="button" id="btQuit">離開房間</button></div>`}
+  ${btCdH()}${o&&q&&!BT.peerDisconnected?`${BT.ef.cov>Date.now()?`<div class="qw cov btq">🌸 櫻花遮住了單字（${Math.ceil((BT.ef.cov-Date.now())/1000)} 秒）🌸</div>`:`<div class="qwr"><div class="qw btq${BT.ef.freezeUntil>Date.now()?' frzw':''}">${q.hell?'<span class="hellq">🤖 地獄題</span> ':''}${btTerm(jaTerm(q.w,BT.picked!=null))}<span class="note">${esc(jaPos(q.pos))}</span></div></div>`}<div class="opts bto${BT.ef.freezeUntil>Date.now()?' freeze-qw':''}">${BT.ef.freezeUntil>Date.now()?`<div class="freeze-mask">❄️ 結冰封住　${Math.ceil((BT.ef.freezeUntil-Date.now())/1000)} 秒</div>`:''}${q.opts.map((t,i)=>{const el=q.elim&&q.elim.includes(i)&&BT.picked==null;return `<button type="button" class="opt${el?' elim':''}${BT.picked!=null?(i===q.ans?' right':i===BT.picked?' wrong':''):''}" data-bto="${i}"${BT.picked!=null||el||BT.ef.freezeUntil>Date.now()||comboStunned(BT,myH())?' disabled':''}><span class="ot"${t.length>30?' style="font-size:13px"':t.length>14?' style="font-size:15px"':''}>${esc(t)}</span></button>`}).join('')}</div>`:(BT.peerDisconnected?'<p class="note" style="text-align:center">真人對手暫時離線，正在等待重新連線…</p>':((BT.sa||BT.peerDisconnected)?'':o?'<p class="note" style="text-align:center">對手進來了，等雙方都準備好就一起開始…</p>':`<p class="note" style="text-align:center">對手進來後就會出題。${BT.mm?'':'18 秒內沒人來，會先跟電腦暖身，房間繼續開著。'}</p>`))}
+`}
   ${btRouteH()}<div class="blog">${BT.log.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('#btGo,#btRand,#btQuit,#btAgain,#mmGo,#mmAI,#mmX,#btHistTg,[data-btm],[data-bto],[data-bot]');if(!b)return;
   if(b.id==='btHistTg'){btHistOpen=!btHistOpen;render();return}

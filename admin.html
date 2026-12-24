@@ -263,10 +263,10 @@ async function wrResolve(w,act){if(ST.busy)return;if(act==='removed'&&!confirm(`
 /* ---------- 角色上／下架（hero_overrides：所有人可讀、僅 admin 可寫；走 SECURITY DEFINER 函式） ---------- */
 let HERO=null;
 const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:2,max_atk:16,awaken_combo:4,wrong_self_stun_sec:5}};
-const HERO_BUILTIN={h12:{name:'劍術士',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
+const HERO_BUILTIN={h12:{name:'洛倫',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
 async function heroLoad(){const out={list:[],err:''};
   try{const r=await fetch('data/heroes.json',{cache:'no-cache'});const j=r.ok?await r.json():{};for(const [id,v] of Object.entries(j||{}))out.list.push({id,name:(v&&v.name)||id,json:v})}catch(e){out.err='讀不到 data/heroes.json：'+e.message}
-  if(!out.list.some(x=>x.id==='h12'))out.list.push({id:'h12',name:'劍術士',json:null,builtin:1});
+  if(!out.list.some(x=>x.id==='h12'))out.list.push({id:'h12',name:'洛倫',json:null,builtin:1});
   const {data,error}=await sb.from('hero_overrides').select('id,enabled,stage_only,updated_at,data');
   if(error)out.err='讀取 hero_overrides 失敗：'+error.message+(/does not exist|schema cache/i.test(error.message)?'（請先執行 supabase-hero-overrides-v2.19.sql）':'');
   out.ov={};for(const o of data||[]){out.ov[o.id]=o;if(!out.list.some(x=>x.id===o.id))out.list.push({id:o.id,name:(o.data&&o.data.name)||o.id,json:null})}
@@ -277,7 +277,7 @@ function heroH(){if(!HERO&&!heroLoad.on){heroLoad.on=1;setTimeout(()=>{heroLoad.
     return `<div class="it"><div class="row" style="justify-content:space-between;margin-top:0"><span><b>${esc(h.name)}</b> <span class="note">${esc(h.id)}</span> ${o?(o.enabled&&!o.stage_only?'<span class="pill replied">正式版上架中</span>':'<span class="pill new">已下架</span>'):stage?'<span class="pill">未覆寫・預設正式版</span>':'<span class="pill">未覆寫</span>'}</span>
     <span class="row" style="margin-top:0"><button class="btn pri" type="button" data-hero-pub="${esc(h.id)}" data-hero-on="1"${o&&o.enabled&&!o.stage_only?' disabled':''}>🚀 上架正式版</button><button class="btn bad" type="button" data-hero-pub="${esc(h.id)}" data-hero-on="0"${o&&!(o.enabled&&!o.stage_only)?' disabled':''}>🚧 下架</button>${o?`<button class="btn" type="button" data-hero-rm="${esc(h.id)}">移除覆寫</button>`:''}</span></div>
     ${o?`<p class="note">最後更新 ${esc(String(o.updated_at||'').slice(0,16).replace('T',' '))}</p>`:''}</div>`}).join('');
-  return `<div class="card"><h3>📦 角色上／下架（正式版即時生效）</h3><p class="note">這裡寫的是 Supabase hero_overrides，所有人可讀、僅管理員可寫；玩家重整遊戲就會看到最新狀態，不用等程式碼部署。上架會連同該角色的名稱、說明、價格、外型與技能一起同步；程式內建的劍術士（h12）預設就是正式版上架。${HERO.err?`<br><b class="bad">${esc(HERO.err)}</b>`:''}</p><div class="row"><button class="btn" type="button" id="heroReload">重新讀取</button></div>${rows}</div>`}
+  return `<div class="card"><h3>📦 角色上／下架（正式版即時生效）</h3><p class="note">這裡寫的是 Supabase hero_overrides，所有人可讀、僅管理員可寫；玩家重整遊戲就會看到最新狀態，不用等程式碼部署。上架會連同該角色的名稱、說明、價格、外型與技能一起同步；程式內建的洛倫（h12）預設就是正式版上架。${HERO.err?`<br><b class="bad">${esc(HERO.err)}</b>`:''}</p><div class="row"><button class="btn" type="button" id="heroReload">重新讀取</button></div>${rows}</div>`}
 async function heroSet(id,on){const sb2=sb;const h=HERO&&HERO.list.find(x=>x.id===id);if(!h)return;
   if(on&&!confirm('確定讓「'+h.name+'」在正式版上架？所有玩家重整後就能使用。'))return;
   if(!on&&!confirm('確定下架「'+h.name+'」？下架後正式版商店與對戰都不會出現。'))return;

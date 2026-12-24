@@ -145,8 +145,10 @@ function barH() { const g = G(), s = st();
   return `<div class="gc-bar"><span class="gc-chip" title="抽獎券">${tIco()} ${g.ticket}</span><span class="gc-chip" title="鑽石">💎 ${s.dia || 0}</span><span class="gc-chip" title="傳說通用碎片">${ICO.frag_legend} ${g.frag.legend}</span><span class="gc-chip" title="史詩通用碎片">${ICO.frag_epic} ${g.frag.epic}</span><span class="gc-chip" title="聖誕造型碎片">🎄 ${g.frag.xmas}</span></div>
   <div class="gc-tools"><button type="button" class="gc-tg" data-v="home">← 回主畫面</button></div>`; }
 function cdText() { const e = Date.parse(CFG.pools.xmas.endAt), d = e - Date.now(); if (d <= 0) return '活動已結束'; const D = Math.floor(d / 864e5), H = Math.floor(d / 36e5) % 24, M = Math.floor(d / 6e4) % 60, S = Math.floor(d / 1e3) % 60; return `⏳ 剩 ${D} 天 ${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')}:${String(S).padStart(2, '0')}（至 12/30）`; }
+/* 聖誕主視覺橫幅：圖上沒有字，標題用網頁文字疊上去（英、日兩版共用同一張圖）。活動結束就不顯示；圖載入失敗自動收掉 */
+const showH = () => xmasOn() ? `<div class="gc-show"><img src="${BASE}assets/xmas/showdown-landscape.jpg" width="1920" height="1080" decoding="sync" alt="洛倫與福德在聖誕雪夜對決，夥伴們在後面應援" onerror="this.parentNode.remove()"><p><b>詞窮必敗</b><span lang="ja">クリスマス対決</span></p></div>` : '';
 function poolH(key) { const pool = CFG.pools[key], P = G().pity[key], soft = pool.pity.find(p => p.kind === 'soft'), hard = pool.pity.find(p => p.kind === 'hard'), on = key !== 'xmas' || xmasOn(), t = G().ticket;
-  return `${key === 'xmas' ? `<p class="gc-sub" style="opacity:1"><span class="gc-cd" id="gcCd">${cdText()}</span></p>` : '<p class="gc-sub">常駐獎池・角色、碎片、鑽石、頭像框</p>'}
+  return `${key === 'xmas' ? showH() + `<p class="gc-sub gc-cdl" style="opacity:1"><span class="gc-cd" id="gcCd">${cdText()}</span></p>` : '<p class="gc-sub">常駐獎池・角色、碎片、鑽石、頭像框</p>'}
   ${wheelH(key)}
   <div class="gc-btns"><button type="button" class="gc-btn" data-pull="1"${!on || spinning || t < 1 ? ' disabled' : ''}>單抽<small>${tIco()}×1</small></button><button type="button" class="gc-btn ten" data-pull="10"${!on || spinning || t < 10 ? ' disabled' : ''}>十連抽<small>${tIco()}×10</small></button></div>
   ${t < 1 ? `<p class="gc-sub" style="opacity:1">抽獎券不夠：到「🏪 兌換商店」用 💎 ${CFG.tickets.buy_with_diamond.price} 換 1 張，或去完成每日任務</p>` : ''}
@@ -270,4 +272,6 @@ if (A0 && window.HX_XSKIN) window.HX_ART = function (H, kind, mode, bot, hk, ov)
 
 window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, give, freeMax: FREE_MAX, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
+/* 網址加 #xmas 直接打開聖誕活動頁（宣傳連結用） */
+if (location.hash === '#xmas') addEventListener('load', () => { try { if (API() && xmasOn()) { HX_GACHA.open('xmas'); go('gacha'); } } catch (e) {} });
 })();

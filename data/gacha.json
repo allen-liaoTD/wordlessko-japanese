@@ -55,7 +55,7 @@
       "cost": { "ticket": 1 },
       "multi": 10,
       "items": [
-        { "id": "x_skin", "name": "聖誕永久造型（洛倫／火焰老爺）", "icon": "🎅", "rarity": "xmas", "pct": 1, "give": { "type": "skin", "from": ["xmas_h12", "xmas_h11"], "preferUnowned": true }, "dup": { "diamond": 250 } },
+        { "id": "x_skin", "name": "聖誕永久造型（洛倫／福德）", "icon": "🎅", "rarity": "xmas", "pct": 1, "give": { "type": "skin", "from": ["xmas_h12", "xmas_h11"], "preferUnowned": true }, "dup": { "diamond": 250 } },
         { "id": "x_cosmetic", "name": "聖誕限定外觀", "icon": "🎁", "rarity": "epic", "pct": 8, "give": { "type": "cosmetic", "from": ["av_gingerbread", "av_snowman", "av_reindeer", "fr_lights", "fr_snowsilver", "fr_hollygold", "bg_xmas_snow"] }, "dup": { "diamond": 20 } },
         { "id": "x_frag10", "name": "聖誕造型碎片 ×10", "icon": "🎄", "rarity": "epic", "pct": 6, "give": { "frag_xmas": 10 } },
         { "id": "x_frag5", "name": "聖誕造型碎片 ×5", "icon": "🎄", "rarity": "rare", "pct": 15, "give": { "frag_xmas": 5 } },
@@ -76,7 +76,7 @@
     { "id": "ex_epic", "name": "史詩角色（任選 1 隻）", "icon": "🦸", "cost": { "frag_epic": 30 }, "give": { "type": "hero", "tier": "epic", "choose": true } },
     { "id": "ex_legend", "name": "傳說角色（任選 1 隻）", "icon": "👑", "cost": { "frag_legend": 50 }, "give": { "type": "hero", "tier": "legend", "choose": true } },
     { "id": "ex_xmas_h12", "name": "洛倫 聖誕永久造型", "icon": "🎅", "cost": { "frag_xmas": 60 }, "give": { "type": "skin", "id": "xmas_h12" } },
-    { "id": "ex_xmas_h11", "name": "火焰老爺 聖誕永久造型", "icon": "🎅", "cost": { "frag_xmas": 60 }, "give": { "type": "skin", "id": "xmas_h11" } },
+    { "id": "ex_xmas_h11", "name": "福德 聖誕永久造型", "icon": "🎅", "cost": { "frag_xmas": 60 }, "give": { "type": "skin", "id": "xmas_h11" } },
     { "id": "ex_ticket", "name": "抽獎券 ×1", "icon": "🎟️", "cost": { "diamond": 30 }, "give": { "ticket": 1 } }
   ],
   "cosmetics": {
@@ -88,7 +88,7 @@
     "fr_hollygold": { "name": "冬青花圈金頭像框", "icon": "🌿", "kind": "frame" },
     "bg_xmas_snow": { "name": "聖誕節雪花背景（永久）", "icon": "🏰", "kind": "background" },
     "xmas_h12": { "name": "洛倫 聖誕永久造型", "icon": "🎅", "kind": "skin" },
-    "xmas_h11": { "name": "火焰老爺 聖誕永久造型", "icon": "🎅", "kind": "skin" }
+    "xmas_h11": { "name": "福德 聖誕永久造型", "icon": "🎅", "kind": "skin" }
   },
   "integrationNotes": [
     "取消角色限免（FREEH）：已用鑽石或限免拿到的角色維持永久擁有；之後不再免費試用，改由抽獎／碎片取得",

@@ -42,7 +42,7 @@ const W = [{ w: 'refund', pos: 'n.', zh: '退款', o: ['行李', '退款', '會�
 const st = { uid: 'preview' }, KN = { content: '單字問題', level: '難度問題', other: '其他' }, R = []; let i = 0, T;
 const all = () => { const L = W.slice(); HX_WR.filter(L); return L; }, cur = () => { const L = all(); return L.length ? L[i % L.length] : null; };
 function toast(m) { $('toast').textContent = m; $('toast').classList.add('on'); clearTimeout(T); T = setTimeout(() => $('toast').classList.remove('on'), 2200); }
-let hero = '🙂'; try { hero = HX_ART({ h0: ['橘色勇者', 0, '', { c1: '#e8590c', c2: '#ffb84d', hair: '#3b2314', cape: '#c2410c', em: '#ffd84d' }] }, 'l', 'atk', 0, 'h0'); } catch (e) {}
+let hero = '🙂'; try { hero = HX_ART({ h0: ['梅拉', 0, '', { c1: '#e8590c', c2: '#ffb84d', hair: '#3b2314', cape: '#c2410c', em: '#ffd84d' }] }, 'l', 'atk', 0, 'h0'); } catch (e) {}
 window.HX_WAPI = { lang: 'en', test: false, st: () => st, save() {}, toast, word: w => W.find(x => x.w === w), lv: x => x.lv, wov: () => null, title: x => x.w, refresh: draw, cur: () => (cur() || {}).w, after: draw,
   client: () => ({ rpc: async (n, a) => { R.push(a.p); draw(); return { data: { ok: true } }; } }) };
 function draw() {

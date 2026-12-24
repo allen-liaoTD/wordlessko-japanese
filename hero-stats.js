@@ -51,7 +51,7 @@ async function getRows(path) {
 }
 // 角色資料和遊戲一致：heroes.json → 後台 hero_overrides（改名、下架）；heroes.json 還沒收錄 h12，這裡補上
 async function loadHeroes() {
-  const H = { h12: { name: '劍術士', style: { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' } } };
+  const H = { h12: { name: '洛倫', style: { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' } } };
   const [base, ov] = await Promise.all([
     fetch('data/heroes.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('heroes.json ' + r.status); return r.json(); }),
     getRows('hero_overrides?select=id,enabled,stage_only,data').catch(() => []) ]);

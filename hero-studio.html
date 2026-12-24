@@ -602,7 +602,7 @@ window.HS_MAIN=function () {
       updated_at: new Date().toISOString().slice(0, 10),
       heroes: [
         {
-          id: "h0", name: "橘色勇者", enabled: true, stage_only: false, rarity: "common", price_diamonds: 0,
+          id: "h0", name: "梅拉", enabled: true, stage_only: false, rarity: "common", price_diamonds: 0,
           desc: "均衡的新手勇者，藥水比別人多一瓶。",
           tags: ["預設角色", "對戰"],
           theme: { primary: "#f97316", secondary: "#fde68a", weapon_key: "WSWORD" },
@@ -613,7 +613,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h1", name: "藍色騎士", enabled: true, stage_only: false, rarity: "common", price_diamonds: 100,
+          id: "h1", name: "亞瑟", enabled: true, stage_only: false, rarity: "common", price_diamonds: 100,
           desc: "堅固的盾牌常駐減傷 20%，非常穩健。",
           tags: ["對戰", "防禦型"],
           theme: { primary: "#2563eb", secondary: "#93c5fd", weapon_key: "WSHIELD" },
@@ -624,7 +624,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h2", name: "森林弓手", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 140,
+          id: "h2", name: "安娜", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 140,
           desc: "精準射擊，擁有 20% 機率打出 1.5 倍暴擊。",
           tags: ["對戰", "暴擊流", "攻擊型"],
           theme: { primary: "#16a34a", secondary: "#bbf7d0", weapon_key: "WBOW" },
@@ -635,7 +635,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h3", name: "星光魔法師", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 180,
+          id: "h3", name: "依娜", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 180,
           desc: "施放星光封印對手 5 秒，打亂節奏。",
           tags: ["對戰", "控場型"],
           theme: { primary: "#7c3aed", secondary: "#ddd6fe", weapon_key: "WSTAFF" },
@@ -646,7 +646,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h7", name: "單字機器人", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 160,
+          id: "h7", name: "波波", enabled: true, stage_only: false, rarity: "rare", price_diamonds: 160,
           desc: "喝藥水時會把自己的題目換成簡單題。",
           tags: ["對戰", "輔助型"],
           theme: { primary: "#0ea5e9", secondary: "#bae6fd", weapon_key: "WBOT" },
@@ -657,7 +657,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h10", name: "時間大師", enabled: true, stage_only: true, rarity: "epic", price_diamonds: 200,
+          id: "h10", name: "克洛", enabled: true, stage_only: true, rarity: "epic", price_diamonds: 200,
           desc: "時間錨點鎖血，5 秒後回溯狀態。",
           tags: ["對戰", "控場型", "測試中"],
           theme: { primary: "#eab308", secondary: "#fef08a", weapon_key: "WCLK" },
@@ -668,7 +668,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h11", name: "火焰老爺", enabled: true, stage_only: true, rarity: "epic", price_diamonds: 220,
+          id: "h11", name: "福德", enabled: true, stage_only: true, rarity: "epic", price_diamonds: 220,
           desc: "喝藥水灼燒對手 3 次，每次 -5 血。",
           tags: ["對戰", "攻擊型", "測試中"],
           theme: { primary: "#dc2626", secondary: "#fdba74", weapon_key: "WFIRE" },
@@ -679,7 +679,7 @@ window.HS_MAIN=function () {
           voice: { intro: "", win: "", lose: "" }
         },
         {
-          id: "h12", name: "劍術士", enabled: true, stage_only: false, rarity: "epic", price_diamonds: 220,
+          id: "h12", name: "洛倫", enabled: true, stage_only: false, rarity: "epic", price_diamonds: 220,
           desc: "穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）。",
           tags: ["對戰", "攻擊型", "測試中"],
           theme: { primary: "#be123c", secondary: "#fde68a", hair: "#2b1a2f", cape: "#7f1d1d", em: "#fbbf24", acc: "rose" },
@@ -722,7 +722,7 @@ window.HS_MAIN=function () {
     return out;
   }
 
-  /* 本機／雲端草稿若缺少新版預設角色（例如 h12 劍術士），自動補上，不覆蓋既有修改 */
+  /* 本機／雲端草稿若缺少新版預設角色（例如 h12 洛倫），自動補上，不覆蓋既有修改 */
   function ensureDefaultHeroes() {
     let added = [];
     for (const d of defaultData().heroes) {
@@ -839,7 +839,7 @@ window.HS_MAIN=function () {
   }).catch(() => { cloudBoot(); });
 
   function svgIdOf(h) { const s = String((h.assets && h.assets.svg_id) || h.id || "").trim().toLowerCase(); return /^h\d{1,2}$/.test(s) ? s : ""; }
-  /* 聖誕永久造型（xmas-skins.js）：洛倫 h12、火焰老爺 h11 顯示 5 種動作，給作者預覽 */
+  /* 聖誕永久造型（xmas-skins.js）：洛倫 h12、福德 h11 顯示 5 種動作，給作者預覽 */
   function xskinH(h) {
     const id = svgIdOf(h); if (!/^h1[12]$/.test(id) || !window.HX_XSKIN) return "";
     return `<div class="xsk"><div class="xsk-t">🎅 聖誕永久造型（抽獎／兌換取得，測試版）</div><div class="xsk-row">${window.HX_XSKIN.states.map(([k, n]) => `<figure><div class="xsvg">${window.HX_XSKIN("xmas_" + id, k)}</div><figcaption>${n}</figcaption></figure>`).join("")}</div></div>`;

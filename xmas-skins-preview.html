@@ -31,7 +31,7 @@ h1{font-size:18px;margin:4px 0 6px;text-align:center}
 <script>/* 詞窮必敗・聖誕永久造型（v2.25 起正式版載入）
    沿用 hero-art.js 的 Q 版比例：viewBox 0 0 120 140、頭在 (60,46) 半徑 27、右手在 (88,94)。
    用法：window.HX_XSKIN(skinId, state)
-   - skinId：'xmas_h11'（火焰老爺 聖誕）或 'xmas_h12'（洛倫 聖誕）
+   - skinId：'xmas_h11'（福德 聖誕）或 'xmas_h12'（洛倫 聖誕）
    - state：'idle' 待機、'attack' 攻擊、'hurt' 防禦／受傷、'win' 勝利、'lose' 失敗 */
 (function () {
 'use strict';
@@ -65,7 +65,7 @@ const cuff=(x,y)=>`<ellipse cx="${x-2}" cy="${y-6}" rx="7" ry="4.5" fill="${fur}
 const shield=(x,y)=>`<g transform="translate(${x-90} ${y-92})"><path d="M90 70q20 4 20 4v20q0 18-20 26q-20-8-20-26v-20q0 0 20-4z" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/><path d="M90 76q14 3 14 3v15q0 13-14 19q-14-6-14-19v-15q0 0 14-3z" fill="none" stroke="#fde68a" stroke-width="1.2" opacity=".8"/><path d="M90 84l3 6.5 7 .6-5.3 4.6 1.6 7-6.3-3.7-6.3 3.7 1.6-7-5.3-4.6 7-.6z" fill="#fde047" stroke="#ca8a04" stroke-width=".8"/><circle cx="82" cy="106" r="2" fill="#16a34a"/><circle cx="98" cy="106" r="2" fill="#16a34a"/></g>`;
 const hand=(x,y,id)=>`<circle cx="${x}" cy="${y}" r="7" fill="url(#sk${id})" stroke="rgba(0,0,0,.2)"/>`;
 
-/* ---------- 火焰老爺 聖誕造型 ---------- */
+/* ---------- 福德 聖誕造型 ---------- */
 const TORCH=`<path d="M95 108l-1-64q-3-6 0-12" stroke="#6b3e1f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M89 36h11" stroke="#4a2a12" stroke-width="3" stroke-linecap="round"/><circle cx="94" cy="24" r="17" fill="#ff7b00" opacity=".25"/><path d="M94 6q13 10 9 21q-2 9-9 9t-9-9q-2-8 4-13q0 6 5 6q-5-8 0-14z" fill="#ff7b00"/><path d="M94 20q7 5 3.5 12q-1 3-3.5 3t-3.5-3q-1-6 3.5-12z" fill="#ffd166"/>`;
 function h11(st,id){const P=POSE[st],F=face(st,{my:68,brow:'#fff',browW:4}),W=st==='lose'?'':`<g transform="${P.wpn}">${TORCH}${cuff(88,94)}${hand(88,94,id)}</g>`;
   const drop=st==='lose'?`<g transform="translate(112 131) rotate(-90) scale(.6) translate(-95 -108)">${TORCH.replace(/opacity=".25"/,'opacity=".12"')}</g>`:'';
@@ -127,7 +127,7 @@ window.HX_XSKIN.states=[['idle','待機'],['attack','攻擊'],['hurt','防禦／
 })();
 </script>
 <script>
-const S=HX_XSKIN.states,L=[['xmas_h12','🌹 洛倫（劍術士）聖誕永久造型'],['xmas_h11','🔥 火焰老爺 聖誕永久造型']],cur={xmas_h12:'idle',xmas_h11:'idle'};
+const S=HX_XSKIN.states,L=[['xmas_h12','🌹 洛倫（洛倫）聖誕永久造型'],['xmas_h11','🔥 福德 聖誕永久造型']],cur={xmas_h12:'idle',xmas_h11:'idle'};
 function draw(){document.getElementById('out').innerHTML=L.map(([k,t])=>`<section class="sk"><h2>${t}</h2><div class="row">${S.map(([s,n])=>`<div class="st"><div class="box">${HX_XSKIN(k,s)}</div>${n}</div>`).join('')}</div>
  <div class="big"><div class="box${cur[k]==='idle'?' bob':''}">${HX_XSKIN(k,cur[k])}</div><div class="ctl">${S.map(([s,n])=>`<button type="button" data-k="${k}" data-s="${s}"${cur[k]===s?' class="on"':''}>${n}</button>`).join('')}</div></div></section>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;cur[b.dataset.k]=b.dataset.s;draw()});

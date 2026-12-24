@@ -188,19 +188,19 @@ function build(H, hk, state, o) {
 
 /* 預覽用的角色表（遊戲裡請傳入真正的 HEROES） */
 const HEROES = {
-  h0: ['橘色勇者', 0, '', { c1: '#e8590c', c2: '#ffb84d', hair: '#3b2314', cape: '#c2410c', em: '#ffd84d' }],
-  h1: ['藍色騎士', 0, '', { c1: '#2b5fd9', c2: '#8fb3ff', hair: '#1d2340', cape: '#1e3a8a', em: '#9be7ff', acc: 'helm' }],
-  h2: ['森林弓手', 0, '', { c1: '#2f855a', c2: '#9ae6b4', hair: '#7b4a1e', cape: '#22543d', em: '#f6e05e', acc: 'hood' }],
-  h3: ['星光魔法師', 0, '', { c1: '#6b46c1', c2: '#d6bcfa', hair: '#f1e9ff', cape: '#44337a', em: '#fbd38d', acc: 'wizard' }],
-  h4: ['貓耳忍者', 0, '', { c1: '#2d3748', c2: '#718096', hair: '#1a202c', cape: '#c53030', em: '#fc8181', acc: 'cat' }],
-  h5: ['櫻花少女 愛子', 0, '', { c1: '#1e2a5a', c2: '#f7fafc', hair: '#2a1a12', cape: '#1e2a5a', em: '#e53e3e', acc: 'school', long: 1, skirt: 1, nocape: 1 }],
-  h6: ['冰雪公主', 0, '', { c1: '#3182ce', c2: '#bee3f8', hair: '#e2e8f0', cape: '#90cdf4', em: '#ffffff', acc: 'tiara', long: 1, sk: ['#fff0e6', '#f3d1bd'] }],
-  h7: ['單字機器人', 0, '', { bot: 1 }],
-  h8: ['黃金國王', 0, '', { c1: '#b7791f', c2: '#faf089', hair: '#744210', cape: '#9b2c2c', em: '#fefcbf', acc: 'crown' }],
-  h9: ['海之人魚', 0, '', { c1: '#0f9b8e', c2: '#81e6d9', hair: '#d53f8c', cape: '#0b7285', em: '#ffd6e8', acc: 'shell', long: 1, tail: 1, nocape: 1 }],
-  h10: ['時間大師', 0, '', { c1: '#1e3a8a', c2: '#90cdf4', hair: '#eef1f7', cape: '#1a2a6c', em: '#f6c453', acc: 'clock', long: 1 }],
-  h11: ['火焰老爺', 0, '', { c1: '#9b2c2c', c2: '#f6ad55', hair: '#f2f2f2', cape: '#742a2a', em: '#ffb703', acc: 'flame' }],
-  h12: ['劍術士 洛倫', 0, '', { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' }]
+  h0: ['梅拉', 0, '', { c1: '#e8590c', c2: '#ffb84d', hair: '#3b2314', cape: '#c2410c', em: '#ffd84d' }],
+  h1: ['亞瑟', 0, '', { c1: '#2b5fd9', c2: '#8fb3ff', hair: '#1d2340', cape: '#1e3a8a', em: '#9be7ff', acc: 'helm' }],
+  h2: ['安娜', 0, '', { c1: '#2f855a', c2: '#9ae6b4', hair: '#7b4a1e', cape: '#22543d', em: '#f6e05e', acc: 'hood' }],
+  h3: ['依娜', 0, '', { c1: '#6b46c1', c2: '#d6bcfa', hair: '#f1e9ff', cape: '#44337a', em: '#fbd38d', acc: 'wizard' }],
+  h4: ['喵丸', 0, '', { c1: '#2d3748', c2: '#718096', hair: '#1a202c', cape: '#c53030', em: '#fc8181', acc: 'cat' }],
+  h5: ['愛子', 0, '', { c1: '#1e2a5a', c2: '#f7fafc', hair: '#2a1a12', cape: '#1e2a5a', em: '#e53e3e', acc: 'school', long: 1, skirt: 1, nocape: 1 }],
+  h6: ['芙蕾', 0, '', { c1: '#3182ce', c2: '#bee3f8', hair: '#e2e8f0', cape: '#90cdf4', em: '#ffffff', acc: 'tiara', long: 1, sk: ['#fff0e6', '#f3d1bd'] }],
+  h7: ['波波', 0, '', { bot: 1 }],
+  h8: ['亞歷山大', 0, '', { c1: '#b7791f', c2: '#faf089', hair: '#744210', cape: '#9b2c2c', em: '#fefcbf', acc: 'crown' }],
+  h9: ['瑪莉亞', 0, '', { c1: '#0f9b8e', c2: '#81e6d9', hair: '#d53f8c', cape: '#0b7285', em: '#ffd6e8', acc: 'shell', long: 1, tail: 1, nocape: 1 }],
+  h10: ['克洛', 0, '', { c1: '#1e3a8a', c2: '#90cdf4', hair: '#eef1f7', cape: '#1a2a6c', em: '#f6c453', acc: 'clock', long: 1 }],
+  h11: ['福德', 0, '', { c1: '#9b2c2c', c2: '#f6ad55', hair: '#f2f2f2', cape: '#742a2a', em: '#ffb703', acc: 'flame' }],
+  h12: ['洛倫 洛倫', 0, '', { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' }]
 };
 
 window.HX_POSE = function (H, hk, state, ov) { try { return build(H, hk, state, { ov }); } catch (e) { console.warn('HX_POSE', e); return BASE ? BASE(H || HEROES, 'l', 'atk', 0, hk) : ''; } };

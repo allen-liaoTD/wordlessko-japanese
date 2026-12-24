@@ -83,7 +83,7 @@ function mount(el) {
     const tab = (v, t) => `<button type="button" data-ai="${v}" aria-pressed="${ai === !!v}">${t}</button>`;
     let h = `<div class="hs-seg" role="group" aria-label="統計範圍">${tab(0, '真人')}${tab(1, '含 AI')}</div>`;
     if (err) h += `<div class="hs-msg" role="alert"><p>${err}</p><button type="button" data-retry>重新載入</button></div>`;
-    else if (!heroes) h += '<p class="hs-msg">讀取中…</p>';
+    else if (!heroes) h += window.HX_LOAD ? HX_LOAD.html('讀取勝率資料…', { small: 1 }) : '<p class="hs-msg">讀取中…</p>';
     else {
       const L = compute(rows, Object.keys(heroes), ai), num = s => Number(s.id.slice(1));
       L.sort((a, b) => sort === 'win' ? (b.ok - a.ok || (a.ok ? b.win - a.win : 0) || b.g - a.g || num(a) - num(b)) : (b.g - a.g || num(a) - num(b)));

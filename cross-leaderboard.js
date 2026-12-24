@@ -51,7 +51,7 @@ window.HX_XLB = function (o) {
 
   function list() {
     const L = D[tab], err = ERR[tab] ? `<div class="banner">${esc(ERR[tab])}</div>` : '';
-    if (!L) return err || '<p class="note">讀取雲端排行中…</p>';
+    if (!L) return err || (window.HX_LOAD ? HX_LOAD.html('讀取雲端排行中…', { small: 1 }) : '<p class="note">讀取雲端排行中…</p>');
     const mine = L.find(r => r.me), look = mine && mine.lang === o.lang && o.me();
     if (look) Object.assign(mine, look);   // 自己剛換的稱號不用等伺服器
     return err + `<p class="note">${mine ? `你是第 <b>${mine.place}</b> 名。` : o.joined() ? '登入並取得經驗值後就會上榜。' : '你目前沒有參加。'}頭像、暱稱與分數會公開顯示。${tab === 'all' ? '同一個帳號的英、日文版經驗值會加總。' : ''}</p>`

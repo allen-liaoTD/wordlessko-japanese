@@ -13,18 +13,18 @@ const BASE = window.HX_ART;
 const STATES = [['idle', '待機'], ['attack', '攻擊'], ['hurt', '防禦舉盾'], ['win', '勝利'], ['lose', '失敗']];
 let uid = 0;
 
-/* ---------- 每隻角色的設定：a＝武器本身的傾斜角度、atk＝攻擊姿勢、fx＝攻擊特效、em＝盾牌徽章 ---------- */
+/* ---------- 每隻角色的設定：a＝武器本身的傾斜角度、atk＝攻擊姿勢、fx＝攻擊特效、em＝盾牌徽章、lady＝攻擊時用細眉柔和的表情（值是嘴型 LADY，造型會自動沿用） ---------- */
 const META = {
   h0: { a: -18, atk: 'swing', fx: 'slash', em: 'star' },
   h1: { a: -18, atk: 'swing', fx: 'slash', em: 'cross' },
-  h2: { a: 0, atk: 'bow', fx: 'arrow', em: 'leaf' },
-  h3: { a: -14, atk: 'cast', fx: 'stars', em: 'spark' },
+  h2: { a: 0, atk: 'bow', fx: 'arrow', em: 'leaf', lady: 'cool' },
+  h3: { a: -14, atk: 'cast', fx: 'stars', em: 'spark', lady: 'fang' },
   h4: { a: 0, atk: 'throw', fx: 'shuriken', em: 'paw', small: 1 },
-  h5: { a: 8, atk: 'cast', fx: 'petals', em: 'sakura' },
-  h6: { a: 0, atk: 'cast', fx: 'snow', em: 'snow' },
+  h5: { a: 8, atk: 'cast', fx: 'petals', em: 'sakura', lady: 'cheer' },
+  h6: { a: 0, atk: 'cast', fx: 'snow', em: 'snow', lady: 'proud' },
   h7: { a: 0, atk: 'swing', fx: 'bolt', em: 'bolt' },
   h8: { a: 0, atk: 'cast', fx: 'royal', em: 'crown' },
-  h9: { a: 0, atk: 'thrust', fx: 'water', em: 'shell', bare: 1 },
+  h9: { a: 0, atk: 'thrust', fx: 'water', em: 'shell', bare: 1, lady: 'sing' },
   h10: { a: -10, atk: 'cast', fx: 'clock', em: 'clock' },
   h11: { a: 0, atk: 'cast', fx: 'fire', em: 'flame', my: 70, brow: '#fff', browW: 4 },
   h12: { a: 16, atk: 'thrust', fx: 'pierce', em: 'rose' }
@@ -74,11 +74,26 @@ function shield(x, y, P, id, em) {
   return `<g ${T(x, y)}><path d="M0-24q20 4 20 4V0q0 18-20 26q-20-8-20-26v-20q0 0 20-4z" fill="url(#ar${id})" stroke="#3a2400" stroke-width="4.5"/><path d="M0-24q20 4 20 4V0q0 18-20 26q-20-8-20-26v-20q0 0 20-4z" fill="url(#ar${id})" stroke="${P.em}" stroke-width="2.4"/><path d="M-15-16Q-8-18 0-19V19q-15-7-15-20z" fill="#fff" opacity=".16"/><g transform="scale(.92)" fill="${P.em}" stroke="${line}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${EMB[em] || EMB.star}</g></g>`;
 }
 
+/* 攻擊時的優雅表情：細眉往外微微上揚、上睫毛線帶眼尾、雙亮點；嘴型依個性不同（以嘴巴中心 60,0 為準，再往下移到 my） */
+const LADY = {
+  cool: '<path d="M54.5 3q5 3.4 11-1.6" stroke="#7a2b1f" stroke-width="2.1" fill="none" stroke-linecap="round"/>',
+  fang: '<path d="M54 0q6 2 12 0q-.6 7-6 7t-6-7z" fill="#7a2b1f"/><path d="M62 .8l2.6-.4-1 3z" fill="#fff"/><ellipse cx="60" cy="5.3" rx="2.7" ry="1.3" fill="#ff8a80"/>',
+  cheer: '<path d="M53.5-.4q6.5 2 13 0q-.8 8-6.5 8t-6.5-8z" fill="#7a2b1f"/><path d="M55.3 .5q4.7 1.1 9.4 0l-.4 1.7q-4.3 .9-8.6 0z" fill="#fff"/><ellipse cx="60" cy="5.8" rx="3.2" ry="1.5" fill="#ff8a80"/>',
+  proud: '<path d="M55 2.3q5 3.2 10 0" stroke="#7a2b1f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M58.4 6h3.2" stroke="#d98a7a" stroke-width="1.2" stroke-linecap="round"/>',
+  sing: '<path d="M55.5 0q4.5 1.6 9 0q.4 7.4-4.5 7.4t-4.5-7.4z" fill="#7a2b1f"/><ellipse cx="60" cy="5.3" rx="2.4" ry="1.3" fill="#ff8a80"/>'
+};
+function ladyAtk(my, kind) {
+  const K = '#2a1a12', one = x => `<ellipse cx="${x}" cy="51.4" rx="4.4" ry="5.6" fill="${K}"/><circle cx="${x + 1.5}" cy="49" r="1.8" fill="#fff"/><circle cx="${x - 1.5}" cy="54" r=".9" fill="#fff" opacity=".85"/>`;
+  return { eyes: one(49) + one(71) + `<path d="M54 46.6q-6-2.6-10 1.4l-2.4-1.6M66 46.6q6-2.6 10 1.4l2.4-1.6" stroke="${K}" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    brow: '<path d="M54.5 42.2q-5.5-3.9-12-2.7M65.5 42.2q5.5-3.9 12-2.7" stroke="#4a2f22" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+    mouth: `<g transform="translate(0 ${my})">${LADY[kind] || LADY.cheer}</g>`, top: '' };
+}
 /* 表情（跟聖誕造型同一套畫法） */
 function face(st, o) {
   const my = o.my || 62, br = o.brow || '#2a1a12', bw = o.browW || 2.4, K = '#2a1a12', M = '#7a2b1f';
   const eye = (x, ry, y) => `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="${ry}" fill="${K}"/><circle cx="${x + 1.5}" cy="${y - 2.2}" r="1.7" fill="#fff"/>`;
   const L = (d, c, w) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (st === 'attack' && o.lady) return ladyAtk(my, o.lady);
   if (st === 'attack') return { eyes: eye(49, 5, 51) + eye(71, 5, 51), brow: L('M42 40l12 5M78 40l-12 5', br, bw + .6), mouth: `<path d="M53 ${my}h14q-1 8-7 8t-7-8z" fill="${M}"/><path d="M55 ${my + .5}h10v2h-10z" fill="#fff"/>`, top: '' };
   if (st === 'hurt') return { eyes: L('M44 46l8 4.5-8 4.5M76 46l-8 4.5 8 4.5', K, 2.8), brow: L('M43 41l10 2M77 41l-10 2', br, bw), mouth: L(`M52 ${my + 3}q2-3 4 0t4 0t4 0t4 0`, M, 2.2), top: '<path d="M32 56q-4 6 0 9q4-3 0-9z" fill="#7dd3fc" stroke="#0284c7" stroke-width=".8"/>' };
   if (st === 'win') return { eyes: L('M44 52q5-7 10 0M66 52q5-7 10 0', K, 2.8), brow: L('M43 41q5-3 10 0M67 41q5-3 10 0', br, bw), mouth: `<path d="M52 ${my - 1}h16q-1 11-8 11t-8-11z" fill="${M}"/><ellipse cx="60" cy="${my + 7}" rx="4" ry="2.2" fill="#ff8a80"/>`, top: '' };

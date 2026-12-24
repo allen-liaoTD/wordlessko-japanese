@@ -171,10 +171,10 @@ function endH() {
   <p class="note">答錯的題目都在「錯題本 → 試題錯題」，連續答對 2 次就會移除。分數是答對率，不是日檢的量尺分數。</p>
   <div class="row" style="justify-content:center">${S.mode === 'type' ? '<button type="button" class="pri" data-jt="go">再來一輪</button>' : ''}<button type="button" id="jpX">回上一頁</button>${wrongIds().length ? '<button type="button" data-jw="1">練習試題錯題</button>' : ''}</div></div>`;
 }
-const wait = () => `<h2>📝 試題專區</h2><div class="empty"><div class="big">⏳</div><p>${esc(busy)}</p></div>`;
+const wait = () => `<h2>📝 試題專區</h2>${window.HX_LOAD ? HX_LOAD.html(busy) : `<p class="note">${esc(busy)}</p>`}`;
 /* 試題專區首頁：上半部＝完整模擬卷；opt.quick 是原本的 15 題小考 */
 function home(lvBar) {
-  if (busy) return wait(); if (!IDX) return `${lvBar}<p class="note">${err || '完整模擬卷載入中…'}</p>`;
+  if (busy) return wait(); if (!IDX) return `${lvBar}${err || !window.HX_LOAD ? `<p class="note">${err || '完整模擬卷載入中…'}</p>` : HX_LOAD.html('完整模擬卷載入中…')}`;
   const f = F(), lv = f.lv, s = st(), R = resume(), Lsub = levelSubs(lv), sel = f.sub.filter(x => Lsub.some(y => y.k === x));
   const doneIn = {}; for (const id in s.exA) { const k = setOf(id); if (k) doneIn[k] = (doneIn[k] || 0) + 1; }
   const setH = sets(lv).map(x => { const sc = {}; for (const k in x.sub) { const a = IDX.subtypes[k].section; sc[a] = (sc[a] || 0) + x.sub[k]; }

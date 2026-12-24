@@ -65,6 +65,13 @@ const CSS = `
 @container (min-width:560px){.xb .x-ops{grid-template-columns:1fr 1fr;grid-template-rows:52px 52px}.xb .x-q{height:208px}.xb .x-art{height:170px}}
 @media (max-height:700px){.xb .x-stage .x-art{height:96px}}
 @media (max-height:620px) and (max-width:559px){.xb .x-stage{padding-top:12px}.xb .x-stage .x-art{height:62px}.xb .x-ops{gap:6px;margin-top:4px;grid-template-rows:repeat(4,45px)}.xb .x-ops button{height:45px}.xb .x-q{height:285px;padding-block:8px}}
+/* 對戰中鎖在一頁（body.btOn 的 --o、--g 由 index.html 給）；角色圖吃剩下的高度 */
+body.btOn #main>#xbBox,body.btOn .xb{width:100%}
+body.btOn .xb .x-stage{padding:8px 6px 4px}body.btOn .xb .x-stage .x-art{height:clamp(0px,calc(100dvh - 268px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}
+body.btOn .xb .x-bars{margin-bottom:4px}body.btOn .xb .x-ft{height:48px}body.btOn .xb .x-q{box-sizing:border-box;height:calc(77px + var(--xr,4)*var(--o) + (var(--xr,4) - 1)*var(--g));padding:5px 12px 7px}body.btOn .xb .x-q .x-w{height:36px;line-height:36px}body.btOn .xb .x-q .x-say{top:8px}
+body.btOn .xb .x-ops{gap:var(--g);margin-top:4px;grid-template-rows:repeat(var(--xr,4),var(--o))}body.btOn .xb .x-ops button{height:var(--o)}
+@media (max-height:600px){body.btOn .xb .x-ops span{font-size:15px}}
+@media (min-width:700px){body.btOn .xb{--xr:2}}
 @media (prefers-reduced-motion:reduce){.xb .x-hit{animation:none}.xb .x-fl{animation-name:none}.xb .x-bar i,.xb .x-art{transition:none}.xb .x-hot,#xbLow{animation:none}#xbLow{opacity:.6}}`;
 
 function mount(el, o) {
@@ -204,7 +211,6 @@ function mount(el, o) {
     if (s.slow !== quiet > SLOW) { s.slow = quiet > SLOW; hud(); }
     settle(s); if (s.done || s.go) return;
     const left = s.start ? Math.min(3, Math.ceil((s.start - now()) / 1000)) : 3, cd = $('.x-cd');
-    if (left > 0 && s.start && o.intro && s.itAt !== s.start) { s.itAt = s.start; s.itOk = s.itOk || (() => S === s && !dead && !s.done); try { o.intro(s.foe, s.start, s.itOk, () => ask2(true)); } catch (e) { /* 沒有進場動畫也能玩 */ } }
     if (left > 0) { if (cd && cd.textContent !== String(left)) { cd.textContent = left; snd('count'); } } else { s.go = true; if (cd) cd.remove(); snd('go'); next(s); }
   }
 
@@ -261,7 +267,7 @@ function mount(el, o) {
       <button type="button" class="x-go" data-x="mm">隨機配對</button>
       <div class="x-row"><button type="button" data-x="new">建立房間</button></div>
       <form class="x-row"><input name="code" aria-label="房間代碼" placeholder="輸入房間代碼" autocomplete="off" autocapitalize="characters" maxlength="8" value="${esc(codeIn)}"><button style="flex:none">加入</button></form></div>`;
-    else if (stage === 'wait') root.innerHTML = `<div class="x-col"><h2>${S.pairAt ? '找到對手，連線中' : S.mm ? '正在找對手' : '等同學加入'}</h2>${msg()}${duo()}
+    else if (stage === 'wait') root.innerHTML = `<div class="x-col"><h2>${S.pairAt ? '找到對手，連線中' : S.mm ? '正在找對手' : '等同學加入'}</h2>${msg()}${window.HX_LOAD ? HX_LOAD.html(S.pairAt ? '找到對手，連線中…' : S.mm ? '正在找對手…' : '等同學加入…') : duo()}
       ${S.mm ? '<p>會先找另一個版本的玩家，沒有的話就配同版本。</p>' : `<p class="x-code">${esc(S.code)}</p><p class="x-nt" style="text-align:center">請同學在「英日跨服對戰」輸入這組代碼</p><button type="button" data-x="copy">複製代碼</button>`}
       <p class="x-nt" role="timer">已等待 <span data-sec>${Math.floor((now() - S.t0) / 1000)}</span> 秒</p>
       ${S.lonely ? '<p class="x-msg">現在可能沒有人在線上，可以繼續等，或晚點再試。</p>' : ''}

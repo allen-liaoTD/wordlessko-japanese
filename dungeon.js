@@ -225,5 +225,8 @@ const MOB = {
 };
 const mobSvg = (k, a, b) => `<svg viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="131" rx="36" ry="6" fill="rgba(0,0,0,.25)"/>${(MOB[k] || MOB.slime)(a, b)}</svg>`;
 
-window.HX_DG = { next, answer, hit, atk, miss, settle, merge, view, result, title, bar, entry, start, floors, words, foe, tier, starsOf, choose, offers, mobSvg, mobs: Object.keys(MOB) };
+/* Boss 關進場動畫用的標籤：種類（小怪／精英／魔王）、詞綴、AI 難度 */
+function vs(d) { const f = d.f, z = zone(d.id), c = cfg().affixes; const lab = { mob: '小怪', hard: '精英', xhard: '魔王', hell: '大魔王' }[f.k];
+  return { tag: `${z.icon} ${z.label}・第 ${d.n} 關`, ai: { mob: '簡單', hard: '困難', xhard: '極難', hell: '地獄' }[f.k] || '', tags: [[lab, f.k === 'hard' ? 'elite' : f.k === 'mob' ? '' : 'boss'], ...f.aff.map(k => [`${c[k].icon} ${c[k].name}`, ''])] }; }
+window.HX_DG = { next, vs, answer, hit, atk, miss, settle, merge, view, result, title, bar, entry, start, floors, words, foe, tier, starsOf, choose, offers, mobSvg, mobs: Object.keys(MOB) };
 })();

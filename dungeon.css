@@ -28,7 +28,7 @@
 .home .dgE{position:relative;display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:0 12px 6px;padding:7px 12px;min-height:54px;border:2px solid #ffd84d;border-radius:16px;background:linear-gradient(100deg,#0b2a4a,#4c1d95);color:#fff;text-align:start;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .dgE .i{font-size:27px;line-height:1}.dgE .x{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}.dgE .x b{font-size:17px}.dgE .x small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dgE .go{flex:none;font-weight:800;font-size:15px;color:#ffd84d}.dgE .nw{flex:none;padding:1px 8px;border-radius:999px;background:#d32f2f;font-size:12px;font-weight:800}
 @media(max-width:350px){.dgF,.dgF .fig{width:84px}.dgF .fig{height:98px}.dgI .t{font-size:16px}.dgO button{font-size:12px}}
-/* 放在圓環下方、提示文字上方；右邊留給喇叭按鈕，矮螢幕圓環會自動縮小讓位 */
+/* 放在圓環下方、提示文字上方，矮螢幕圓環會自動縮小讓位 */
 body.homev .home{--rs:min(calc(100vw - 40px),calc(100dvh - 280px))}
-body.homev .home .dgE{position:absolute;z-index:4;left:12px;right:60px;bottom:calc(52px + env(safe-area-inset-bottom));width:auto;max-width:480px;margin:0 auto}
+body.homev .home .dgE{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(52px + env(safe-area-inset-bottom));width:auto;max-width:480px;margin:0 auto}
 @media(max-width:380px){body.homev .home .tip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:62px}}

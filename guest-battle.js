@@ -3,7 +3,7 @@
       專案沒開匿名登入、或人數超過上限時回傳 null，由 2 接手。
    2. HX_GB.find：公開 Broadcast 頻道配對，不需要帳號。已登入的人等待時也會同時聽，所以訪客和同學配得到。
    3. HX_GB.join：開頻道。先試私有頻道（執行過 supabase-guest-battle.sql 才能用），被拒絕再試公開頻道。
-   頻道名稱：wko-g:<en|ja>:<pub|stg>:mm（隨機配對大廳）、…:r:<代碼>（房間代碼）、…:b:<亂數>（配對成功後的對戰頻道） */
+   頻道名稱：wko-g:<en|ja|x>:<pub|stg>:mm（隨機配對大廳）、…:r:<代碼>（房間代碼）、…:b:<亂數>（配對成功後的對戰頻道） */
 (function () {
 'use strict';
 const rnd = n => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map(x => A[x % 32]).join(''); };
@@ -65,7 +65,7 @@ function find(o) {
   let ch = null, pend = null, end = false, stopped = false, tk = null;
   const h = { cid: me, on: null, stop };
   const say = (k, x) => { if (ch) try { Promise.resolve(ch.send({ type: 'broadcast', event: 'mm', payload: { k, from: me, ...x } })).catch(() => {}); } catch (e) {} };
-  const free = () => !end && !stopped && (!pend || Date.now() > pend.until);
+  const free = () => !end && !stopped && (!pend || Date.now() > pend.until), want = id => !o.want || o.want(id);   // o.want：可不可以跟這個代號配對（跨服用來優先找另一個版本）
   function close() { clearInterval(tk); const c = ch; ch = null; drop(o.client, c); }
   function stop() { if (stopped) return; stopped = true; if (!end) close(); }
   function win(role) { if (end || stopped) return; end = true; clearInterval(tk); const p = pend; say('bye');
@@ -77,7 +77,7 @@ function find(o) {
     if (d.k === 'hi') { seen.set(f, now); return; }
     if (d.k === 'bye') { seen.delete(f); return; }
     if (d.to !== me || !/^[A-Z0-9]{12}$/.test(d.room || '')) return;
-    if (d.k === 'offer') { if (!o.ready() || !free()) { say('no', { to: f, room: d.room }); return; } pend = { peer: f, room: d.room, until: now + 3500 }; say('accept', { to: f, room: d.room }); }
+    if (d.k === 'offer') { if (!o.ready() || !free() || !want(f)) { say('no', { to: f, room: d.room }); return; } pend = { peer: f, room: d.room, until: now + 3500 }; say('accept', { to: f, room: d.room }); }
     else if (!pend || pend.peer !== f || pend.room !== d.room) return;
     else if (d.k === 'no') { if (pend.mine) { pend = null; setTimeout(tick, 150 + Math.random() * 250); } }
     else if (d.k === 'accept') { if (pend.mine && now < pend.until && o.ready()) win('host'); }
@@ -86,7 +86,7 @@ function find(o) {
   function tick() {
     if (end || stopped || !o.ready()) return;
     say('hi'); if (!free()) return;
-    const now = Date.now(), L = [...seen].filter(([c, t]) => now - t < 3600 && me < c).map(x => x[0]); if (!L.length) return;
+    const now = Date.now(), L = [...seen].filter(([c, t]) => now - t < 3600 && me < c && want(c)).map(x => x[0]); if (!L.length) return;
     pend = { peer: L[Math.floor(Math.random() * L.length)], room: rnd(12), until: now + 2500, mine: 1 }; say('offer', { to: pend.peer, room: pend.room });
   }
   join(o.client, topic, c => c.on('broadcast', { event: 'mm' }, hear)).then(c => {

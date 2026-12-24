@@ -439,6 +439,7 @@ body.btOn header,body.lvOn header{display:none}body.btOn main,body.lvOn main{pad
 <script src="word-report.js"></script>
 <script src="guest-battle.js"></script>
 <script src="cross-battle.js"></script>
+<script src="battle-intro.js"></script>
 <script>
 {
 
@@ -1143,7 +1144,7 @@ const HEROES_DEF={
  h6:['芙蕾',150,'冰晶法杖射出雪花遠程攻擊。被動：喝藥水時冰凍對手，對手下一題答了也不算',{c1:'#3182ce',c2:'#bee3f8',hair:'#e2e8f0',cape:'#90cdf4',em:'#ffffff',acc:'tiara',long:1,sk:['#fff0e6','#f3d1bd']}],
  h7:['波波',150,'鐵做的身體，記憶體超大。被動：喝藥水時讓對手下一題的單字和選項全部變成地獄難度，自己這一題換成簡單的單字',{bot:1}],
  h8:['亞歷山大',200,'拿黃金權杖。被動「斬殺」：對手血量低於 10% 直接擊倒。技能「復活」：回血藥水換成復活按鈕，按下後 10 秒內倒下，會用 20 點血復活，並且無敵 3 秒（免疫所有傷害）',{c1:'#b7791f',c2:'#faf089',hair:'#744210',cape:'#9b2c2c',em:'#fefcbf',acc:'crown'}],
- h9:['瑪莉亞',180,'在海裡長大，拿三叉戟近身噴水花。被動：血量歸 0 時免死 5 秒，傷害 ×1.5。自己每答對一題，延長 2 秒、回 5 點血；對手每答對一題，縮短 1 秒，扣到 0 立刻結束。結束時血量高於 1 就活下來',{c1:'#0f9b8e',c2:'#81e6d9',hair:'#d53f8c',cape:'#0b7285',em:'#ffd6e8',acc:'shell',long:1,tail:1,nocape:1}],
+ h9:['瑪莉亞',180,'在海裡長大，拿三叉戟近身噴水花。被動：血量歸 0 時免死 5 秒，傷害 ×1.5。自己每答對一題，延長 2 秒、回 5 點血；對手每答對一題，縮短 1 秒，扣到 0 立刻結束；最長 15 秒。結束時血量高於 1 就活下來',{c1:'#0f9b8e',c2:'#81e6d9',hair:'#d53f8c',cape:'#0b7285',em:'#ffd6e8',acc:'shell',long:1,tail:1,nocape:1}],
  h10:['克洛',200,'白色長髮，拿時鐘法杖的魔法師。被動「時間錨點」：喝回血藥水時，把血量鎖在那個位置 5 秒；這 5 秒內照樣會被扣血（但不會倒下），5 秒後血量回到鎖定的位置',{c1:'#1e3a8a',c2:'#90cdf4',hair:'#eef1f7',cape:'#1a2a6c',em:'#f6c453',acc:'clock',long:1}],
  h11:['福德',220,'白鬍子的火焰老魔法師，手上燒著火球。被動「灼燒」：喝回血藥水時點燃對手，對手接下來 3 次答題，每次被燒 −5 血（依娜喝藥水可以解除）',{c1:'#9b2c2c',c2:'#f6ad55',hair:'#f2f2f2',cape:'#742a2a',em:'#ffb703',acc:'flame'}],
  h12:['洛倫',220,'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）',{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}]};
@@ -1162,7 +1163,7 @@ const HMETA=(()=>{const x=hxData('heroes.json')||{},o={};for(const k of Object.k
   o[k]={tags:tg.length?tg.slice(0,3):d[0],diff:df>=1&&df<=5?df:d[1]}}return o})();
 const hTag=k=>{const m=HMETA[k];return m?(m.tags.find(t=>/型$/.test(t))||m.tags[0]):''},hStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 /* v2.22 技能再平衡：這三隻的說明跟著新邏輯固定，不被 heroes.json／Supabase 舊說明蓋掉 */
-const HERO_DESC_FIX={"h6": "冰晶法杖射出雪花遠程攻擊。被動：喝藥水時冰凍對手 5 秒，單字和選項會結冰（單字還看得到），這 5 秒對手不能作答、不能切換攻防；冰凍期間芙蕾的傷害 ×1.5", "h8": "拿黃金權杖。被動「斬殺」：對手血量低於 10% 直接擊倒。被動「復活」：整場限 1 次，倒下時用 30 點血復活並無敵 3 秒。藥水：回血後立刻對對手造成 5 點真實傷害（無視減傷、閃避和護盾）", "h9": "在海裡長大，拿三叉戟近身噴水花。被動：血量歸 0 時免死 5 秒，傷害 ×1.5。自己每答對一題，延長 2 秒、回 5 點血；對手每答對一題，縮短 1 秒，扣到 0 立刻結束。結束時血量高於 1 就活下來"};function heroDescFix(){for(const k in HERO_DESC_FIX)if(HEROES[k])HEROES[k][2]=HERO_DESC_FIX[k]}heroDescFix();
+const HERO_DESC_FIX={"h6": "冰晶法杖射出雪花遠程攻擊。被動：喝藥水時冰凍對手 5 秒，單字和選項會結冰（單字還看得到），這 5 秒對手不能作答、不能切換攻防；冰凍期間芙蕾的傷害 ×1.5", "h8": "拿黃金權杖。被動「斬殺」：對手血量低於 10% 直接擊倒。被動「復活」：整場限 1 次，倒下時用 30 點血復活並無敵 3 秒。藥水：回血後立刻對對手造成 5 點真實傷害（無視減傷、閃避和護盾）", "h9": "在海裡長大，拿三叉戟近身噴水花。被動：血量歸 0 時免死 5 秒，傷害 ×1.5。自己每答對一題，延長 2 秒、回 5 點血；對手每答對一題，縮短 1 秒，扣到 0 立刻結束；最長 15 秒。結束時血量高於 1 就活下來"};function heroDescFix(){for(const k in HERO_DESC_FIX)if(HEROES[k])HEROES[k][2]=HERO_DESC_FIX[k]}heroDescFix();
 const heroOK=k=>HEROES[k]?k:'h0';
 /* v2.19：正式版技能預設。以前 hSkill() 只在測試草稿（TEST&&HKSK）才有值，所以 h12 洛倫在正式版沒有 combo_awaken 技能；現在正式版預設也在這裡，並可由 Supabase hero_overrides.data.skill 即時覆寫 */
 const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:2,max_atk:16,awaken_combo:4,wrong_self_stun_sec:5}};
@@ -2434,7 +2435,11 @@ function comboAwake(S,h){return hType(h)==='combo_awaken'&&!!(S&&S.awaken)}
 function controlImmune(S,h){return comboAwake(S,h)}
 function undyingDur(h){return Math.max(1,Math.min(60,PSV(h,'duration_sec',5)))*1000}
 function undyingMult(h){if(PH(h)==='h9')return 1.5;return Math.max(1,Math.min(10,PSV(h,'undying_dmg_mult',2)))}
-function extendUndying(S,h,sec,why){if(!S||!undyingOn(h)||!(S.ls>Date.now()))return false;S.ls+=Math.max(0,Number(sec)||0)*1000;S.lsMax=Math.max(S.lsMax||0,S.ls-S.lsStart);if(why&&BT)BT.log.unshift(why);return true}
+function extendUndying(S,h,sec,why){if(!S||!undyingOn(h)||!(S.ls>Date.now()))return false;const was=S.ls;S.ls=Math.max(was,Math.min(was+Math.max(0,Number(sec)||0)*1000,(S.lsStart||0)+undyingCap(h)));S.lsMax=Math.max(S.lsMax||0,S.ls-S.lsStart);if(why&&BT)BT.log.unshift(S.ls>was?why:`🧜‍♀️ 免死最長 ${undyingCap(h)/1000} 秒，不能再延長`);return true}
+/* 免死從開始算起最長 15 秒：以前每答對一題 +2 秒沒有上限，答得夠快就永遠不會倒下 */
+const UMAX=15000;function undyingCap(h){return Math.max(UMAX,undyingDur(h))}
+/* 免死結束只走這裡（時間到、被對手扣到 0 都一樣）：血量沒補到 1 以上就歸 0，由呼叫的地方結算勝負 */
+function undEnd(S){S.ls=0;if(S.hp<=1)S.hp=0;return S.hp<=0}
 function comboCfg(h,k,d){return Math.max(1,PSV(h,k,d))}
 function comboDmg(S,h){if(hType(h)!=='combo_awaken')return 0;const base=comboCfg(h,'value',2),cap=comboCfg(h,'max_atk',16),n=Math.max(1,Number(S&&S.combo)||1);return Math.min(cap,base*Math.pow(2,n-1))}
 function comboCheck(S,h){const sk=hSkill(h);if(!S||!sk||sk.type!=='combo_awaken'||S.awaken)return;if((S.combo||0)>=comboCfg(h,'awaken_combo',4)){S.awaken=1;hxSkill(S===BT?'me':'opp',h);BT.log.unshift('🌹 洛倫覺醒！免疫冰凍、封印、櫻花遮眼');}}
@@ -2445,7 +2450,7 @@ function hkSkillH(){if(!TEST||!HKSK)return '';const h=myH(),sk=HKSK[h];if(!sk)re
 /* 人魚反制：免死期間對手每答對 1 次，剩餘時間 −1 秒；扣到 0 立刻結束（血量 1 就倒下）。真人對戰的對手端只先改顯示，結果由人魚那邊決定 */
 const UCUT=1000;
 function undCut(S,h,who,n=1){const now=Date.now();if(!S||!BT||!undyingOn(h)||!(S.ls>now))return;S.ls-=UCUT*n;const me=who==='me',nm=me?'你':BT.opp.n,brk=S.ls<=now;
-  if(brk){S.ls=0;if((me||BT.bot)&&S.hp<=1)S.hp=0}
+  if(brk){if(me||BT.bot)undEnd(S);else S.ls=0}
   BT.log.unshift(brk?`💔 ${nm}的免死被打破了！`:me?`⏱️ 對手答對！你的免死 −${n} 秒`:`⏱️ 答對！${nm} 的免死 −${n} 秒`);
   setTimeout(()=>{const f=document.querySelector(me?'#ftMe .fig':'#ftOpp .fig');if(!f)return;const q=f.getBoundingClientRect(),e=document.createElement('span');e.className='ucut';e.style.left=q.left+q.width/2+'px';e.style.top=q.top+q.height*.3+'px';e.textContent=brk?'免死結束':`⏱️−${n} 秒`;/* 放在 body：免死時畫面每 0.2 秒重畫，放角色裡會馬上被清掉 */document.body.appendChild(e);setTimeout(()=>e.remove(),1100)},0)}
 /* 角色被動：最大血量、藥水量、攻擊加成、防禦、免死 */
@@ -2580,7 +2585,7 @@ function botAct(){if(!BT||!BT.bot||BT.over||!BT.q)return;const o=BT.opp,oh=oppH(
   if(E.freezeUntil){if(E.freezeUntil>now)return;E.freezeUntil=0;E.frz=0}if(E.cov>now)return;let drank=0;
   if(o.nimm>0)o.nimm--;
   if(false){if(o.hp<=30&&!(o.rv>now)&&!(o.sil>now)&&(o.heals||0)<potO()&&now-(o.pcd||0)>BCD){o.rv=now+KRVW;o.heals=(o.heals||0)+1;o.pcd=now;BT.log.unshift(`👑 ${o.n} 準備好復活了`)}}
-  if(o.hp<=40&&!(o.sil>now)&&(o.heals||0)<potO()&&now-(o.pcd||0)>BCD&&Math.random()<.55){const h=Math.min(hheal(oh),mxOp()-o.hp);o.hp+=h;o.heals=(o.heals||0)+1;o.pcd=now;BT.log.unshift(`${o.n} 喝了回血藥水 +${h}`);btFx('heal','opp');potPass(oh,'opp');drank=1}
+  if(o.hp<=40&&!(o.ls>now)/* 免死中不能喝回血藥水，跟玩家一樣 */&&!(o.sil>now)&&(o.heals||0)<potO()&&now-(o.pcd||0)>BCD&&Math.random()<.55){const h=Math.min(hheal(oh),mxOp()-o.hp);o.hp+=h;o.heals=(o.heals||0)+1;o.pcd=now;BT.log.unshift(`${o.n} 喝了回血藥水 +${h}`);btFx('heal','opp');potPass(oh,'opp');drank=1}
   else if(E.frz){E.frz=0;BT.log.unshift(`❄️ ${o.n} 被冰凍，這題白答`)}
   else{const acc=E.hell?.4:E.elim||E.easy?.95:BT.dg?BT.dg.acc:BOTACC;E.hell=0;E.elim=0;E.easy=0;const ok=Math.random()<acc;
     if(ok){const uw=BT.ls>now;o.combo=(o.combo||0)+1;comboCheck(o,oh);let d=Math.round((comboDmg(o,oh)||BATK)*atkMul(o,oh)*(BT.hp<=BLOW?BDEF:1)),exe=false;if(BT.dg)d=HX_DG.hit(BT,d);if(oh==='h9'&&o.ls>now){o.hp=Math.min(mxOp(),o.hp+5);BT.log.unshift(`🧜‍♀️ ${o.n} 免死中答對，回 5 血`);btFx('heal','opp')}
@@ -2607,8 +2612,12 @@ function btPeers(L){if(!BT)return;const peers=(Array.isArray(L)?L:[]).filter(p=>
     if(BT.role==='guest'&&!BT.picked&&BT.q&&BT.opp.qk&&mmHash(String(BT.q.w).toLowerCase())===BT.opp.qk){BT.qid=(BT.qid||0)+1;btNextQ()}
     if(Array.isArray(o.fx))for(const f of o.fx.slice(-4)){const id=Array.isArray(f)?+f[0]:0,k=Array.isArray(f)?f[1]:'';if(id>(BT.fxSeen||0)&&['hell','cov','frz','freeze','burn','sil','tdmg'].includes(k)&&!BT.over){BT.fxSeen=id;hxSkill('opp',oppH());fxMe(k,on,f[2],f[3])}}}
   else if(BT.peerSeen){/* Broadcast 是事件式；沒收到新訊息不代表對手離線，不清除對局狀態。 */}else{BT.opp=null;BT.roomStarted=false}
-  BT.log=BT.log.slice(0,6);if(!BT.over&&BT.hp<=0)btEnd('lose');else if(!BT.over&&BT.opp&&BT.opp.hp<=0&&BT.started)btEnd('win');btSend();if(view==='battle')render()}
-function btEnd(r){if(BT.over)return;if(BT.dg){r=HX_DG.settle(BT,r);const d=day();d.dgn=(d.dgn||0)+1;if(r==='win'){d.dg=(d.dg||0)+1;if(BT.dg.k!=='mob')d.dgb=(d.dgb||0)+1/* dgn 今天闖關場數、dg 過關數、dgb 打贏 Boss 數 */}}BT.over=r;btLowPaint();if(!BT.dg&&!TESTQ&&!STAGE&&window.HX_HERO_STATS)HX_HERO_STATS.report(cloudSession&&!(BT.opp&&BT.opp.g)?cloudClient:null,/* 訪客的場次不列入角色勝率 */{roomId:BT.roomId,ai:!!(BT.bot&&BT.opp&&BT.opp.ai),hero:myH(),opp:oppH(),win:r==='win'});clearTimeout(btAnimT);BT.anim=r==='win'?'win':r==='lose'?'lose':'idle';setTimeout(btAnimPaint,0);stopRoomPoll(BT);if(BT.peerGapTimer)clearTimeout(BT.peerGapTimer);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer);battleSound(r==='win'?'win':'lose');if(r==='win'||r==='lose')hxTalk(r);if(!TESTQ&&!BT.dg)try{st.btHist=[{t:(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})(),n:String(BT.opp?BT.opp.n:'？').slice(0,14),r,k:btKind(),h:BT.opp&&BT.opp.h||(BT.bot?'h7':''),hp:BT.hp,mh:myH(),ws:(BT.words||[]).slice(0,60),wr:btWr(BT.words,BT.wr)},...(st.btHist||[])].slice(0,10);if(r==='win'){const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1}}setTimeout(()=>achCheck(),0)}catch(e){}if(BT.tm)clearTimeout(BT.tm);BT.log.unshift(r==='win'?'🏆 你贏了！':'💀 你輸了…');const x=r==='win'?(BT.bot?BOT[BT.bot][2]:15):5;gain(x,'battle');BT.rew=x;pop(r==='win'?'🏆':'⚔️',r==='win'?`對戰勝利 +${x} XP`:`對戰結束 +${x} XP`,'');btSend()}
+  BT.log=BT.log.slice(0,6);if(!BT.over&&BT.hp<=0)btEnd('lose');else if(!BT.over&&BT.opp&&(BT.opp.hp<=0||o&&o.over==='lose')&&BT.started)btEnd('win');else if(o&&BT.over==='lose'&&o.over==='lose'&&BT.role==='host')btTie();btSend();if(view==='battle')render()}
+/* 兩邊同一瞬間倒下時，雙方都會先算自己輸：統一判房主贏，兩支手機的結果才會一致 */
+function btTie(){if(!BT||BT.bot||BT.over!=='lose')return;BT.over='win';BT.anim='win';setTimeout(btAnimPaint,0);BT.log.unshift('⚖️ 同時倒下，判你獲勝');const H=(st.btHist||[])[0];if(!TESTQ&&H&&H===BT.hist){H.r='win';const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1};setTimeout(()=>achCheck(),0)}gain(10,'battle');BT.rew=(BT.rew||0)+10;save()}
+/* 結束訊息多送幾次：只送一次的話，漏掉那一則，對手會一直停在對戰畫面 */
+function btTell(g){if(g.bot)return;for(const t of [600,1800,4000])setTimeout(()=>{if(BT===g&&g.over){g.force=1;btSend()}},t)}
+function btEnd(r){if(BT.over)return;btTell(BT);if(BT.dg){r=HX_DG.settle(BT,r);const d=day();d.dgn=(d.dgn||0)+1;if(r==='win'){d.dg=(d.dg||0)+1;if(BT.dg.k!=='mob')d.dgb=(d.dgb||0)+1/* dgn 今天闖關場數、dg 過關數、dgb 打贏 Boss 數 */}}BT.over=r;btLowPaint();if(!BT.dg&&!TESTQ&&!STAGE&&window.HX_HERO_STATS)HX_HERO_STATS.report(cloudSession&&!(BT.opp&&BT.opp.g)?cloudClient:null,/* 訪客的場次不列入角色勝率 */{roomId:BT.roomId,ai:!!(BT.bot&&BT.opp&&BT.opp.ai),hero:myH(),opp:oppH(),win:r==='win'});clearTimeout(btAnimT);BT.anim=r==='win'?'win':r==='lose'?'lose':'idle';setTimeout(btAnimPaint,0);stopRoomPoll(BT);if(BT.peerGapTimer)clearTimeout(BT.peerGapTimer);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer);battleSound(r==='win'?'win':'lose');if(r==='win'||r==='lose')hxTalk(r);if(!TESTQ&&!BT.dg)try{st.btHist=[{t:(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`})(),n:String(BT.opp?BT.opp.n:'？').slice(0,14),r,k:btKind(),h:BT.opp&&BT.opp.h||(BT.bot?'h7':''),hp:BT.hp,mh:myH(),ws:(BT.words||[]).slice(0,60),wr:btWr(BT.words,BT.wr)},...(st.btHist||[])].slice(0,10);BT.hist=st.btHist[0];if(r==='win'){const A=st.ach||{};st.ach={...A,bw:(A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length-1)+1}}setTimeout(()=>achCheck(),0)}catch(e){}if(BT.tm)clearTimeout(BT.tm);BT.log.unshift(r==='win'?'🏆 你贏了！':'💀 你輸了…');const x=r==='win'?(BT.bot?BOT[BT.bot][2]:15):5;gain(x,'battle');BT.rew=x;pop(r==='win'?'🏆':'⚔️',r==='win'?`對戰勝利 +${x} XP`:`對戰結束 +${x} XP`,'');btSend()}
 function btNextQ(){if(!BT||BT.over)return;if(BT.dg){HX_DG.next(BT);return}const game=BT,[lo,hi]=rng(),words=all();let src=words.filter(x=>{const d=lvOf(x);return d>=lo&&d<=hi}),hell=false;
   if(game.ef&&game.ef.hell){game.ef.hell=0;let h=[];for(const t of [4,3,2]){h=words.filter(x=>{const d=lvOf(x);return d>=Math.max(t,lo)&&d<=hi});if(h.length>=4)break}if(h.length){src=h;hell=true}}
   if(game.easyN){game.easyN=0;const e=words.filter(x=>lvOf(x)===0);if(e.length>=4){src=e;hell=false}}
@@ -2633,8 +2642,8 @@ function btPick(i){if(!BT||!BT.q||BT.picked!=null||BT.over||!BT.opp||BT.peerDisc
 /* 計時效果：人魚免死倒數、櫻花遮眼、藥水冷卻 */
 setInterval(()=>{if(!BT||BT.over)return;const now=Date.now(),o=BT.opp;let r=false;
   if(BT.sa&&!BT.roomStarted&&BT.opp){btCdArm();r=true}
-  if(BT.ls){if(now>=BT.ls){BT.ls=0;if(BT.hp<=1){BT.hp=0;BT.log.unshift('🧜‍♀️ 免死時間結束');btEnd('lose');btSend()}}r=true}
-  if(BT.bot&&o&&o.ls){if(now>=o.ls){o.ls=0;if(o.hp<=1){o.hp=0;BT.log.unshift(`🧜‍♀️ ${o.n} 免死時間結束`);btEnd('win')}}r=true}
+  if(BT.ls){if(now>=BT.ls){if(undEnd(BT)){BT.log.unshift('🧜‍♀️ 免死時間結束');btEnd('lose')}btSend()}r=true}
+  if(BT.bot&&o&&o.ls){if(now>=o.ls&&undEnd(o)){BT.log.unshift(`🧜‍♀️ ${o.n} 免死時間結束`);btEnd('win')}r=true}
   if(!BT.bot&&o&&o.ls>now)r=true;if(BT.rv>now||BT.inv>now||BT.stunUntil>now)r=true;if(BT.stunUntil&&BT.stunUntil<=now){BT.stunUntil=0;btSend();r=true;}if(BT.rv&&BT.rv<=now)BT.rv=0;if(BT.inv&&BT.inv<=now)BT.inv=0;if(BT.ef&&BT.ef.cov){if(now>=BT.ef.cov)BT.ef.cov=0;r=true}if(BT.ef&&BT.ef.freezeUntil){if(now>=BT.ef.freezeUntil){BT.ef.freezeUntil=0;BT.ef.frz=0;BT.log.unshift('❄️ 冰凍解除');}r=true}
   for(const [S,me] of [[BT,1],[BT.bot?o:null,0]]){if(S&&S.anc){if(now>=S.anc){S.anc=0;if(!BT.over&&S.hp<S.ancH){S.hp=S.ancH;BT.log.unshift(me?`⏳ 時間回溯！血量回到 ${S.ancH}`:`⏳ ${o.n} 時間回溯，血量回到 ${S.ancH}`);BT.log=BT.log.slice(0,6);btFx('heal',me?'me':'opp');if(me)btSend()}}r=true}}
   if(r&&view==='battle')render()},500);
@@ -2719,7 +2728,16 @@ function btCdH(){btCdArm();if(!BT||!BT.sa||BT.roomStarted||BT.over||!BT.opp)retu
 let CD=null;
 function btCdArm(){if(!BT||!BT.sa||BT.roomStarted||BT.over||!BT.opp)return;if(CD&&CD.sa===BT.sa)return;
   /* 防呆：這場第一次倒數時，不管廣播晚到或手機時鐘誤差，剩不到 3 秒就從現在補足 3 秒，3-2-1 一定跑完才解鎖 */
-  if(!BT.cdArmed){BT.cdArmed=1;if(BT.sa-Date.now()<3000)BT.sa=Date.now()+3000}btCdClear();CD={sa:BT.sa,cdLast:null,el:null,tm:setInterval(btCdTick,50)};btCdTick()}
+  if(!BT.cdArmed){BT.cdArmed=1;if(BT.sa-Date.now()<3000)BT.sa=Date.now()+3000}btCdClear();CD={sa:BT.sa,cdLast:null,el:null,tm:setInterval(btCdTick,50)};btCdTick();const g=BT;setTimeout(()=>btIntro(g),0)}
+/* 對戰進場動畫（battle-intro.js）：蓋在原本的倒數上面，不改開打時間。闖關有自己的開場對話，不播。
+   背景：聖誕活動期間用聖誕雪夜；有開節日主題就用那個主題；平常用這場的戰場背景 */
+const vsHN=h=>String((HEROES[h]||HEROES.h0)[0]);
+function vsScene(){const X=window.HX_XMAS,T=window.HX_THEME,t=T&&T.current&&T.get(T.current);if(X&&X.bg&&(X.season()||window.HX_GACHA&&HX_GACHA.xmasOn()))return [X.bg,'🎄 聖誕活動進行中'];
+  if(t)return ['',`${t.icon||'🎉'} ${t.name}`,T.current];return [btBg(),'⚔️ 單字對戰']}
+function vsShow(o){if(!window.HX_INTRO)return;try{const [bg,tag,th]=vsScene();HX_INTRO.open({bg,tag,...o});if(th){const e=document.querySelector('.vsI-bg');if(e&&!e.firstChild)HX_THEME.mount(e,th)}}catch(e){console.warn('intro',e);HX_INTRO.close()}}
+const vsMe=()=>{const h=heroOK(st.eq.h);return {n:nick(),h:vsHN(h),art:ART('l','atk',HEROES[h][3].bot,h)}};
+function btIntro(g){const o=g&&g.opp;if(BT!==g||!o||g.dg||g.over||g.roomStarted||view!=='battle')return;const h=oppH();
+  vsShow({key:g,end:g.sa,alive:()=>BT===g&&!g.over&&!!g.opp&&view==='battle',me:vsMe(),foe:{n:o.n,h:vsHN(h),art:o.sk&&window.HX_SHOW&&HX_SHOW.svg(HEROES,h,o.sk,'idle')||ART('r','atk',HEROES[h][3].bot,h)},onQuit:()=>{if(BT!==g)return;const b=$('btBack');if(b&&!(g.qa>Date.now()))b.click()}})}
 function btCdClear(){if(!CD)return;clearInterval(CD.tm);if(CD.el)CD.el.remove();CD=null}
 /* v2.21 伺服器時間同步：battle_room_clock 回傳開始時間＋伺服器現在時間，用來回時間估算手機時鐘誤差，換成本機的開始時間。
    SQL 還沒執行、或連線失敗時什麼都不做，退回廣播的做法。倒數已經出現數字後不再改時間，避免數字重跳。 */
@@ -2774,7 +2792,7 @@ function xbOpen(){if(XB||wFull())return;if(!window.HX_CROSS){toast('跨服對戰
     me:()=>({n:nick(),h:heroOK(st.eq.h),sk:mySk(),lv:level(st.xp)}),levels:[['my','我的難度'],['easy','簡單'],['hard','困難']],
     question:k=>{const q=xbQ(k,used);if(q){used.push(q.w);if(used.length>20)used.shift()}return q},speak:w=>speak(w),onAnswer:(q,ok)=>{const x=XB&&XB.state,k=x&&x.room&&x.room.room_id||'';if(k!==xbWk){xbWk=k;xbW={}}btRec({wr:xbW},q.w,ok);if(!ok){markWrong(q.w);save()}},
     sound:k=>{if(k==='count')beep(523,.09,.24);else if(k==='go'){beep(1319,.28,.3);if(window.BGM)BGM.go()}else battleSound({ok:'attack',no:'hurt',draw:'heal',void:'heal'}[k]||k)},
-    words:L=>btOverW([...new Set(L)].slice(0,60)),onEnd:xbEnd,onStage:()=>{if(XB)render()},onExit:()=>{xbClose();render()},onPractice:()=>{xbClose();btAiMatch()}});
+    words:L=>btOverW([...new Set(L)].slice(0,60)),onEnd:xbEnd,intro:(f,end,alive,quit)=>vsShow({key:alive,end,alive:()=>alive()&&view==='battle',count:1,me:vsMe(),foe:{n:f.n,h:vsHN(f.h),art:f.sk&&window.HX_SHOW&&HX_SHOW.svg(HEROES,f.h,f.sk,'idle')||ART('r','atk',(HEROES[f.h]||HEROES.h0)[3].bot,HEROES[f.h]?f.h:'h0')},onQuit:quit}),onStage:()=>{if(XB)render()},onExit:()=>{xbClose();render()},onPractice:()=>{xbClose();btAiMatch()}});
   if(window.HX_SHOW)HX_SHOW.load(()=>{if(XB)XB.redraw()});/* 沒有造型檔的版本，進跨服才下載 */
   view='battle';window.scrollTo(0,0);render()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#xbGo'))xbOpen()});

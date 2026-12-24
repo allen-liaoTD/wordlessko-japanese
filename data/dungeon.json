@@ -1,6 +1,7 @@
 {
   "v": 1,
   "note": "主線地城設定（dungeon.js 讀取）。base＝切關卡時的字數，之後在 words_n*.json 最後面加新字不會打亂舊關卡；不要改 base、seed。",
+  "finale": { "floor": 50, "dia": 50, "ticket": 3, "name": "完結 Boss" },
   "perFloor": 10,
   "seed": "hx-dungeon-v1",
   "zones": [

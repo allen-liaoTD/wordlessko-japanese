@@ -32,3 +32,5 @@
 body.homev .home{--rs:min(calc(100vw - 40px),calc(100dvh - 280px))}
 body.homev .home .dgE{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(52px + env(safe-area-inset-bottom));width:auto;max-width:480px;margin:0 auto}
 @media(max-width:380px){body.homev .home .tip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:62px}}
+.dgPr{position:fixed;inset:0;z-index:78;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,8,24,.72)}.dgPc{width:min(460px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:var(--card,#fff);color:inherit}
+.dgPc h3,.dgPc p{margin:0}.dgPc .row{justify-content:flex-end}

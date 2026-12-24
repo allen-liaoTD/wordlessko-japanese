@@ -2,14 +2,14 @@
    index.html 用 HX_XLB({...}) 建立一次，再把 html() 放進「世界」排行頁。需要 supabase-leaderboard-cross.sql。
    - 三個分頁：英文版／日文版／全部（同一個帳號的兩版經驗值加總）
    - 即時更新：自己換稱號馬上顯示；別人換稱號靠 Realtime 通知重讀；經驗值每 30 秒讀一次。離開頁面就停止
-   - 稱號一律用金／銀／銅框（xmas.css 的 title-t1～t3） */
+   - 稱號一律用金／銀／銅框（xmas.css 的 title-t1～t4） */
 (function () {
 'use strict';
 const TABS = [['en', '英文版'], ['ja', '日文版'], ['all', '全部（跨服）']], POLL = 30000;
 /* 兩版名稱不同的稱號：看到另一版的玩家時用。改 data/titles.json 或 TT 時這裡要一起改 */
 const NAMES = {
-  en: { t5: '英文翻身王', pvp_1: '英文翻身者', pvp_2: '英文翻身王', exam_1: '統測先鋒', exam_2: '多益王', exam_3: '雅思霸主', exam_4: '托福霸主' },
-  ja: { t5: '日文翻身王', pvp_1: '日文翻身者', pvp_2: '日文翻身王', exam_1: 'N5 合格者', exam_2: 'N3 突破者', exam_3: 'N2 霸主', exam_4: 'N1 霸主' } };
+  en: { t5: '英文翻身王', pvp_1: '英文翻身者', pvp_2: '英文翻身王', exam_1: '統測先鋒', exam_2: '多益王', exam_3: '雅思霸主', exam_4: '托福霸主', dgc_1: '新手村畢業生', dgs_1: '新手村三星勇者', dgc_2: '港灣通關者', dgs_2: '港灣三星勇者', dgc_3: '櫻花山通關者', dgs_3: '櫻花滿星霸主', dgc_4: '雷雲塔通關者', dgs_4: '雷雲滿星霸主', dgc_5: '深淵通關者', dgs_5: '深淵滿星霸主' },
+  ja: { t5: '日文翻身王', pvp_1: '日文翻身者', pvp_2: '日文翻身王', exam_1: 'N5 合格者', exam_2: 'N3 突破者', exam_3: 'N2 霸主', exam_4: 'N1 霸主', dgc_1: '草原通關者', dgs_1: '草原三星勇者', dgc_2: '森林通關者', dgs_2: '森林三星勇者', dgc_3: '古城通關者', dgs_3: '古城滿星霸主', dgc_4: '熔岩通關者', dgs_4: '熔岩滿星霸主', dgc_5: '魔城通關者', dgs_5: '魔城滿星霸主' } };
 const SHOP = { t1: 1, t2: 1, t3: 1, t4: 2, t5: 2, t6: 3, t7: 3 };   // 商店稱號依售價分級
 
 /* o：lang 自己是哪一版、client() Supabase 連線、visible() 排行頁開著嗎、level(xp)、titleCss(t)、titleName(t,xp)、frame(f)、avatar(k,n)、joined()、

@@ -26,5 +26,18 @@
 
   { "id": "prof_1", "name": "熟練新芽", "tier": 1, "css": "title-t1", "req": { "type": "prof_stage", "stage": 1, "count": 100 } },
   { "id": "prof_2", "name": "詞彙收割者", "tier": 2, "css": "title-t2", "req": { "type": "prof_stage", "stage": 2, "count": 100 } },
-  { "id": "prof_3", "name": "單字刻進DNA", "tier": 3, "css": "title-t3", "req": { "type": "prof_stage", "stage": 3, "count": 100 } }
+  { "id": "prof_3", "name": "單字刻進DNA", "tier": 3, "css": "title-t3", "req": { "type": "prof_stage", "stage": 3, "count": 100 } },
+
+  {"id": "newbie_1", "name": "見習破霧者", "tier": 1, "css": "title-t1", "req": {"type": "nb_grad", "count": 1}},
+  {"id": "dgc_1", "name": "草原通關者", "tier": 1, "css": "title-t1", "req": {"type": "dg_clear", "zone": "n5", "label": "N5", "count": 1}},
+  {"id": "dgc_2", "name": "森林通關者", "tier": 1, "css": "title-t1", "req": {"type": "dg_clear", "zone": "n4", "label": "N4", "count": 1}},
+  {"id": "dgc_3", "name": "古城通關者", "tier": 1, "css": "title-t1", "req": {"type": "dg_clear", "zone": "n3", "label": "N3", "count": 1}},
+  {"id": "dgc_4", "name": "熔岩通關者", "tier": 1, "css": "title-t1", "req": {"type": "dg_clear", "zone": "n2", "label": "N2", "count": 1}},
+  {"id": "dgc_5", "name": "魔城通關者", "tier": 1, "css": "title-t1", "req": {"type": "dg_clear", "zone": "n1", "label": "N1", "count": 1}},
+  {"id": "dgs_1", "name": "草原三星勇者", "tier": 2, "css": "title-t2", "req": {"type": "dg_star", "zone": "n5", "label": "N5", "count": 150}},
+  {"id": "dgs_2", "name": "森林三星勇者", "tier": 2, "css": "title-t2", "req": {"type": "dg_star", "zone": "n4", "label": "N4", "count": 150}},
+  {"id": "dgs_3", "name": "古城滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n3", "label": "N3", "count": 150}},
+  {"id": "dgs_4", "name": "熔岩滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n2", "label": "N2", "count": 150}},
+  {"id": "dgs_5", "name": "魔城滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n1", "label": "N1", "count": 150}},
+  {"id": "dgd_1", "name": "破霧傳說", "tier": 4, "css": "title-t4", "on": true, "hidden": true, "req": {"type": "dg_perfect", "floors": 50, "count": 250}}
 ]

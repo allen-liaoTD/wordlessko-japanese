@@ -204,6 +204,7 @@ function mount(el, o) {
     if (s.slow !== quiet > SLOW) { s.slow = quiet > SLOW; hud(); }
     settle(s); if (s.done || s.go) return;
     const left = s.start ? Math.min(3, Math.ceil((s.start - now()) / 1000)) : 3, cd = $('.x-cd');
+    if (left > 0 && s.start && o.intro && s.itAt !== s.start) { s.itAt = s.start; s.itOk = s.itOk || (() => S === s && !dead && !s.done); try { o.intro(s.foe, s.start, s.itOk, () => ask2(true)); } catch (e) { /* 沒有進場動畫也能玩 */ } }
     if (left > 0) { if (cd && cd.textContent !== String(left)) { cd.textContent = left; snd('count'); } } else { s.go = true; if (cd) cd.remove(); snd('go'); next(s); }
   }
 

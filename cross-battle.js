@@ -40,7 +40,7 @@ const CSS = `
 .xb .x-code{font:800 34px/1.2 ui-monospace,monospace;letter-spacing:4px;text-align:center}
 .xb .x-top{position:relative;display:flex;align-items:center;gap:8px;height:44px;margin-bottom:4px}.xb .x-top h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xb .x-top h2 span{font-size:14px;font-weight:400;color:var(--sub)}
 .xb .x-bk{flex:none;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
-.xb .x-ask{position:absolute;z-index:6;left:50px;top:0;height:44px;display:flex;align-items:center;gap:8px;padding-left:12px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:15px;white-space:nowrap}.xb .x-ask button{min-height:44px;font-size:15px}
+.xb .x-ask{position:absolute;z-index:6;left:0;right:0;top:48px;margin:auto;width:fit-content;max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:15px;white-space:nowrap}.xb .x-ask button{min-height:44px;font-size:15px}
 .xb .x-bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .xb .x-who{display:flex;align-items:center;gap:6px;font-size:15px;height:22px}.xb .x-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xb .x-foe .x-who{flex-direction:row-reverse}
 .xb .x-bar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:2px;display:flex}.xb .x-foe .x-bar{flex-direction:row-reverse}

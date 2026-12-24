@@ -44,7 +44,8 @@ const SLASH = '<path d="M4 3.500l16.500 17" stroke="#fff" stroke-width="5"/><pat
 const CSS = `#bgmToggle{position:absolute;z-index:21;top:calc(74px + env(safe-area-inset-top));right:max(5vw,16px,calc((100vw - 880px) / 2));width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#ffd84d;color:#5a2a00;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #bgmToggle.off{background:#eef1f5;color:#6b7280}#bgmToggle:focus-visible{outline:3px solid #2b5fd9;outline-offset:2px}
 body.homev #bgmToggle{position:fixed;top:calc(96px + env(safe-area-inset-top));right:12px}
-body.btOn #bgmToggle{top:max(8px,env(safe-area-inset-top));width:44px;height:44px;box-shadow:none}`;
+body.fhOn #bgmToggle{display:none}
+body.btOn #bgmToggle,body.lvOn #bgmToggle{top:max(8px,env(safe-area-inset-top));width:44px;height:44px;box-shadow:none}`;
 function draw() {
   if (!btn) return;
   btn.innerHTML = BELL + (muted ? SLASH : RING) + '</svg>'; btn.classList.toggle('off', muted); btn.setAttribute('aria-pressed', String(muted));

@@ -151,7 +151,7 @@ function qH() {
   const head = S.mode === 'set' ? `${it.level} 模擬卷 第 ${it.set} 回${S.part ? '・' + SEC[S.part] : ''}` : S.mode === 'wrong' ? `試題錯題・還剩 <b>${wrongIds().length}</b> 題` : `${it.level} 題型練習`;
   const spoken = hide && it.spoken_options, showQ = it.q && !(hide && HIDEQ[it.subtype]);
   const optT = (o, i) => spoken ? `<span class="note">聽選項 ${i + 1}</span>` : `${esc(o)}${done && it.options_zh ? `<br><small class="note">${esc(it.options_zh[i])}</small>` : ''}`;
-  return `<div class="jq"><div class="row" style="justify-content:space-between;align-items:center"><span class="note">${head}・${S.i + 1} / ${S.L.length}・答對 ${S.right}</span><button type="button" id="jpX">${S.mode === 'set' ? '離開' : '結束'}</button></div>
+  return `<div class="jq">${A.top(`${head}・${S.i + 1} / ${S.L.length}・答對 ${S.right}`, 'id="jpX"')}
   <div class="goal"><i style="width:${Math.round((S.i + (done ? 1 : 0)) / S.L.length * 100)}%"></i></div>
   ${it.passage ? pasH(it) : ''}
   <div class="exq"><div class="row" style="gap:6px;align-items:center">${tags(it)}${(st().exW || {})[it.id] ? '<span class="pill s0">錯題</span>' : ''}</div>

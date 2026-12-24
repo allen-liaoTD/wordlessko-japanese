@@ -410,6 +410,7 @@ body.btOn #btRoute{display:none}body.btOn .blog{flex:1 1 0;min-height:0;height:a
 @media (max-height:480px) and (min-width:560px){body.btOn{--r:2}body.btOn .opts.bto{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="stylesheet" href="dungeon.css">
+<link rel="stylesheet" href="kana.css">
 <link rel="stylesheet" href="xmas.css">
 <link rel="stylesheet" href="gacha.css">
 </head>
@@ -451,6 +452,7 @@ body.btOn #btRoute{display:none}body.btOn .blog{flex:1 1 0;min-height:0;height:a
 <script src="cross-leaderboard.js"></script>
 <script src="hero-art.js"></script>
 <script src="dungeon.js"></script>
+<script src="kana.js"></script>
 <script src="jlpt.js"></script>
 <script src="word-report.js"></script>
 <script src="guest-battle.js"></script>
@@ -1043,7 +1045,7 @@ function render(){document.body.classList.toggle('btOn',view==='battle'&&(!!BT&&
   setTimeout(()=>paintMe($('pvPic')),0);
   document.body.classList.toggle('stg',true);$('homeBtn').hidden=false;document.querySelector('nav').hidden=!nick()||view==='home';document.body.classList.toggle('homev',view==='home');fhSync();
   if(XB&&view!=='battle')xbClose();if(XB&&m.contains(XBE)){fhSync();return}/* 跨服對戰中：保留它的畫面，不重畫 */
-  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='dungeon'?(window.HX_DG?HX_DG.view():''):view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?vToday():view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe();if(XB&&$('xbBox'))$('xbBox').replaceChildren(XBE);fhSync()}
+  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='dungeon'?(window.HX_DG?qzTabs('dg')+HX_DG.view():''):view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?vToday():view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe();if(XB&&$('xbBox'))$('xbBox').replaceChildren(XBE);fhSync()}
 /* 電腦版左右捲動：會超出畫面的橫列（上方分頁列、考卷原圖）加上 ◀ ▶ 按鈕、滑鼠滾輪和拖曳 */
 const HS_SEL='#nav,.pimg,.hs';
 function hsUpd(el){const w=el.parentNode;if(!w||!w.classList.contains('hsw'))return;const m=el.scrollWidth-el.clientWidth;w.classList.toggle('cl',m>4&&el.scrollLeft>4);w.classList.toggle('cr',m>4&&el.scrollLeft<m-4)}
@@ -1235,7 +1237,7 @@ function heroTap(btn){const now=Date.now();heroTaps=heroTaps.filter(t=>now-t<250
   const talkMs=Math.max(1100,en.length*(own?230:75));setTimeout(()=>{if(btn.isConnected)btn.classList.remove('talk')},talkMs);
   heroT=setTimeout(()=>{if(btn.isConnected)btn.className='fig herob';if(bub&&bub.isConnected)bub.hidden=true},talkMs+2200)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#heroB');if(b)heroTap(b)});
-function go(v){if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;view=v;window.scrollTo(0,0);render()}
+function go(v){if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}view=v;window.scrollTo(0,0);render()}
 /* v2.20：可拖曳的回首頁浮動按鈕；答題與主畫面隱藏，放開後吸附左右邊並記住高度 */
 /* 懸浮鈕看情境：對戰、關卡中和主畫面＝靜音鈴鐺（bgm.js）；其他頁面＝房子，點開選「靜音」或「回主畫面」 */
 function fhSync(){const c=document.body.classList,lv=!!document.querySelector('#main .lvTop'),hide=view==='home'||c.contains('btOn')||lv||!nick(),b=$('floatHome');c.toggle('lvOn',lv);c.toggle('fhOn',!hide);if(b){b.hidden=hide;if(hide)fhMenu(false)}}
@@ -1351,9 +1353,15 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=wrongList().length;
   <div class="big">${qz.res.pass?'第 '+qz.res.lv+' 關 通過！':'第 '+qz.res.lv+' 關 未通過'}</div>
   <p>${r} / ${n} 題答對，+${qz.xp} XP${qz.res.pass?'':'（答對 7 題以上才能過關）'}。${r<n?'答錯的字已經記進錯題本。':''}</p>
   <div class="row" style="justify-content:center"><button type="button" class="pri" data-start="level">${qz.res.pass?'挑戰下一關':'再挑戰一次'}</button>${wn?'<button type="button" data-start="wrong">打錯題關卡</button>':''}<button type="button" id="qx">回關卡選單</button></div></div>`}
+/* 測驗關卡上方三個分頁：假名練習（kana.js）｜劇情闖關（dungeon 頁，跟主畫面入口同一頁）｜自由篩選（原本的關卡） */
+let qzTab='free';
+const qzTabs=on=>`<div class="seg qz3" role="group" aria-label="測驗關卡分頁">${[['kana','あ 假名'],['dg','🗺️ 劇情闖關'],['free','🏷️ 自由篩選']].map(([k,t])=>`<button type="button" data-qzt="${k}" class="${k===on?'on':''}" aria-pressed="${k===on}">${t}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qzt]');if(!b)return;const k=b.dataset.qzt;if(k==='dg'){if(view!=='dungeon')go('dungeon')}else{if(view!=='quiz')go('quiz');qzTab=k;render()}});
+window.HX_KAPI={render:()=>render(),speak:w=>speak(w),top:(t,o)=>lvTopH(t,o),suffix:LSKEY==='japub1'?'':'_'+LSKEY};
 function vQuiz(){if(qz&&qz.mode==='level')return qz.done?vQuizEnd():vQuizBody();
+  if(qzTab==='kana'&&window.HX_KANA)return (HX_KANA.busy()?'':'<h2>測驗關卡</h2>'+qzTabs('kana'))+HX_KANA.view();
   const s=st.quiz,wn=wrongList().length,d=day();
-  return `<h2>測驗關卡</h2>${targetH()}<p>${st.kj==='1'?'看單字':'看假名（作答後才顯示漢字）'}，選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>${kjH()}
+  return `<h2>測驗關卡</h2>${qzTabs('free')}${targetH()}<p>${st.kj==='1'?'看單字':'看假名（作答後才顯示漢字）'}，選出正確的中文意思。每關 10 題，不限次數。答錯的字會自動進<b>錯題本</b>。電腦可以用 1–4 鍵作答、Enter 下一題。</p>${kjH()}
   <div class="lvs">
     <div class="lvc"><span class="tag">關卡一・生字</span><h3>第 ${s.lv} 關</h3><p class="note" style="margin:0">從剛學的字和還沒學的字出 10 題，答對 7 題過關。答對沒學過的字，也算學會一個新字。</p>
       <p class="note" style="margin:0">答對 +${XP.qz}／題・過關 +${XP.qzClear}・全對再 +${XP.qzPerfect}</p><p class="note" style="margin:0">已通過 ${s.clears} 關・全對 ${s.perfect} 次・今天過了 ${d.qzc||0} 關</p>

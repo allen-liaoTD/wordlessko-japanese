@@ -50,6 +50,7 @@ N5～N1 各 10 回、每回 15 題，共 750 題，每題有中文翻譯和詳�
 - 畫面預覽：`word-report-preview.html`（示範資料，不連雲端）。
 
 ## 主線闖關（地城）
+- `kana.js`、`kana.css`：「測驗關卡」的「あ 假名」分頁（假名圖表、發音規則、練習題）。紀錄只存在 localStorage「jaKana1」，不進遊戲存檔、不給獎勵。
 - `dungeon.js`：關卡切片、小怪與黑化 Boss、星數、祝福、獎勵、地圖與結算畫面；`dungeon.css`：樣式；`data/dungeon.json`：難度與獎勵設定。
 - 存檔在 `st.dg`（跟著原本的 localStorage／雲端存檔走），不需要 SQL。
 - 字庫新增單字時只會接在各區最後面，舊關卡的單字不變；不要更改 `dungeon.json` 的 `seed` 與各區 `base`。

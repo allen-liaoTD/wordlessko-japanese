@@ -42,12 +42,14 @@ function pool(id) { const M = dict(); if (!poolC[id]) { poolC[id] = []; for (con
 
 /* ---------- 關卡 ---------- */
 const tier = n => n % 30 === 0 ? 'hell' : n % 10 === 0 ? 'xhard' : n % 5 === 0 ? 'hard' : 'mob';
+/* 黑化 Boss 的名字（定案新名）；沒列到的角色用角色表原名 */
+const BOSS_NAME = { h0: '梅拉', h1: '亞瑟', h2: '安娜', h3: '依娜', h4: '喵丸', h5: '愛子', h6: '芙蕾', h7: '波波', h8: '亞歷山大', h9: '瑪莉亞', h10: '克洛', h11: '福德', h12: '洛倫' };
 function foe(id, n) {
   const c = cfg(), k = tier(n), T = c.tiers[k], N = floors(id).length, t = N > 1 ? (n - 1) / (N - 1) : 0, zi = c.zones.findIndex(z => z.id === id);
   const o = { k, T, ms: Math.round(lerp(T.ms, t)), dmg: lerp(T.dmg, t), hp: T.hp, aff: [] };
   if (k === 'mob') { const i = n - Math.floor(n / 5) - 1 + zi * 5, m = c.mobs[i % c.mobs.length], q = c.tints[Math.floor(i / c.mobs.length + zi) % c.tints.length]; return { ...o, mob: m[0], c1: q[1], c2: q[2], name: q[0] + m[1] }; }
   const H = A().heroes(), B = c.bosses.filter(h => H[h]), b = n / 5 - 1 + zi * 3, K = Object.keys(c.affixes);
-  o.h = B[b % B.length] || 'h0'; o.name = T.prefix + H[o.h][0];
+  o.h = B[b % B.length] || 'h0'; o.name = T.prefix + (BOSS_NAME[o.h] || H[o.h][0]);
   for (let i = 0; i < (T.affix || 0); i++) o.aff.push(K[(Math.floor(n / 10) + zi + i) % K.length]);
   return o;
 }

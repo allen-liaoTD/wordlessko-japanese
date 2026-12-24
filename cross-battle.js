@@ -67,11 +67,13 @@ const CSS = `
 @media (max-height:620px) and (max-width:559px){.xb .x-stage{padding-top:12px}.xb .x-stage .x-art{height:62px}.xb .x-ops{gap:6px;margin-top:4px;grid-template-rows:repeat(4,45px)}.xb .x-ops button{height:45px}.xb .x-q{height:285px;padding-block:8px}}
 /* 對戰中鎖在一頁（body.btOn 的 --o、--g 由 index.html 給）；角色圖吃剩下的高度 */
 body.btOn #main>#xbBox,body.btOn .xb{width:100%}
-body.btOn .xb .x-stage{padding:8px 6px 4px}body.btOn .xb .x-stage .x-art{height:clamp(0px,calc(100dvh - 268px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}
+body.btOn .xb .x-stage{padding:8px 6px 4px}body.btOn .xb .x-stage .x-art{height:clamp(0px,calc(var(--vh,1dvh)*100 - 216px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}
 body.btOn .xb .x-bars{margin-bottom:4px}body.btOn .xb .x-ft{height:48px}body.btOn .xb .x-q{box-sizing:border-box;height:calc(77px + var(--xr,4)*var(--o) + (var(--xr,4) - 1)*var(--g));padding:5px 12px 7px}body.btOn .xb .x-q .x-w{height:36px;line-height:36px}body.btOn .xb .x-q .x-say{top:8px}
 body.btOn .xb .x-ops{gap:var(--g);margin-top:4px;grid-template-rows:repeat(var(--xr,4),var(--o))}body.btOn .xb .x-ops button{height:var(--o)}
-@media (max-height:600px){body.btOn .xb .x-ops span{font-size:15px}}
-@media (min-width:700px){body.btOn .xb{--xr:2}}
+body.btOn.btS .xb .x-ops span{font-size:15px}
+@media (min-width:700px){body.btOn .xb{--xr:2}}body.btOn.btR2 .xb{--xr:2}body.btOn.btR2 .xb .x-ops{grid-template-columns:1fr 1fr}body.btOn.btX .xb .x-stage{padding-block:0}body.btOn.btX .xb{--o:34px}body.btOn.btX .xb .x-ft{height:38px}body.btOn.btX .xb .x-ft button{min-height:36px;height:36px}
+.xb .x-h{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.xb .x-qw{position:relative}.xb .x-qw>.x-bk{position:absolute;z-index:3;left:12px;top:10px;margin:0}.xb .x-q>p{padding:0 48px}
+.xb .x-qw>.x-ask{position:absolute;z-index:4;inset:6px 6px auto;top:6px;margin:0;height:52px;max-width:none;width:auto;box-sizing:border-box;justify-content:center;white-space:nowrap}.xb .x-qw>.x-ask[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.xb .x-hit{animation:none}.xb .x-fl{animation-name:none}.xb .x-bar i,.xb .x-art{transition:none}.xb .x-hot,#xbLow{animation:none}#xbLow{opacity:.6}}`;
 
 function mount(el, o) {
@@ -272,10 +274,10 @@ function mount(el, o) {
       <p class="x-nt" role="timer">已等待 <span data-sec>${Math.floor((now() - S.t0) / 1000)}</span> 秒</p>
       ${S.lonely ? '<p class="x-msg">現在可能沒有人在線上，可以繼續等，或晚點再試。</p>' : ''}
       ${S.lonely && o.onPractice ? '<button type="button" data-x="bot">先和機器人練習</button>' : ''}<button type="button" data-x="quit">取消</button></div>`;
-    else if (stage === 'fight') { const f = S.foe; root.innerHTML = `<i class="arena" hidden></i><div class="x-top"><button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><h2>英日跨服對戰 <span>${S.mm ? '隨機配對' : '房間 ' + esc(S.code)}</span></h2><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div></div>
+    else if (stage === 'fight') { const f = S.foe; root.innerHTML = `<i class="arena" hidden></i><h2 class="x-h">英日跨服對戰 <span>${S.mm ? '隨機配對' : '房間 ' + esc(S.code)}</span></h2>
       <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang)}${bar('foe', f.n, f.lang)}</div>
       <div class="x-stage"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
-      <div class="x-ft"><p class="x-fw" role="status"></p><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></div><div class="x-q"></div>`; ques(); }
+      <div class="x-ft"><p class="x-fw" role="status"></p><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></div><div class="x-qw"><button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div><div class="x-q"></div></div>`; ques(); }
     else { const r = S.done, f = S.foe, W = { win: ['你贏了！', 'win', 'lose'], lose: ['你輸了', 'lose', 'win'], draw: ['平手！', 'lose', 'lose'], void: ['不算勝負', 'idle', 'idle'] }[r]; root.innerHTML = `<div class="x-col"><p class="x-res" role="status">${W[0]}</p>${S.why ? `<p class="x-msg">${esc(S.why)}</p>` : ''}
       <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1], m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2], f.sk)}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} 剩 ${foeHp()} 血</span></div></div>
       <p style="text-align:center">答對 ${S.right || 0} 題，答錯 ${S.wrong || 0} 題${S.rew ? `，${esc(S.rew)}` : ''}</p><button type="button" class="x-go" data-x="again">${S.mm ? '再配對一場' : '回到準備畫面'}</button>${S.mm ? '<button type="button" data-x="lobby">回到準備畫面</button>' : ''}${o.words ? o.words(S.words || []) : ''}</div>`; }

@@ -45,7 +45,7 @@ p{margin:8px 16px 0;color:var(--mute);font-size:14px}#st{color:var(--ink);font-w
 <div class="g"><button type="button" class="hot" id="sk">對戰放技能</button><button type="button" class="hot" id="fx">只聽音效</button><button type="button" class="hot" id="rapid">連點 10 下</button><button type="button" id="stop">停止</button></div>
 <p id="st" role="status"></p>
 <p id="info"></p>
-<p>聽不到時：確認媒體音量有開；iPhone 側邊的靜音鍵會把技能音效也關掉。台詞用手機內建的中文語音，每支手機的聲音不一樣。</p>
+<p>聽不到時：確認媒體音量有開；iPhone 側邊的靜音鍵會把技能音效也關掉。台詞只播預錄 MP3（放在 assets/voices/）；還沒有音檔的句子只會顯示文字和音效。</p>
 </main>
 <script src="hero-art.js"></script>
 <script src="hero-voice-player.js"></script>
@@ -55,11 +55,11 @@ const $ = i => document.getElementById(i), V = HX_VOICE;
 const H12 = { h12: { style: { c1: '#be123c', c2: '#fde68a', hair: '#2b1a2f', cape: '#7f1d1d', em: '#fbbf24', acc: 'rose' } } };
 let hk = 'h0', H = H12;
 const art = k => { try { const s = H[k].style; return HX_ART({ [k]: [0, 0, 0, s] }, 'l', 'atk', s.bot, k); } catch (e) { return ''; } };
-const tell = r => { $('st').textContent = r.why ? '沒念出來：' + r.why : (r.sfx ? '台詞＋技能音效' : '台詞'); };
+const tell = r => { $('st').textContent = r.why ? '沒有語音：' + r.why : (r.sfx ? '台詞＋技能音效' : '台詞'); };
 const hop = () => { const a = $('art'); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go'); };
 function info() {
-  const v = V.info(hk).voice, n = V.voiceName();
-  $('info').textContent = `音高 ${v.pitch}・語速 ${v.rate}・技能音效「${V.info(hk).sfx.name}」・` + (n ? '語音：' + n : '這台裝置沒有中文語音，台詞可能不會出聲');
+  const n = V.events.filter(e => V.hasFile(hk, e)).length;
+  $('info').textContent = `技能音效「${V.info(hk).sfx.name}」・` + (n ? `預錄語音：${n} 種情境` : '還沒有預錄語音，目前只有文字和音效');
 }
 function pick(k) {
   hk = k; $('nm').textContent = V.info(k).name; $('art').innerHTML = art(k); $('art').className = ''; info();
@@ -81,7 +81,7 @@ Promise.all([V.ready, fetch('data/heroes.json').then(r => r.json()).catch(() => 
   $('ev').innerHTML = V.events.map(e => `<button type="button" data-e="${e}"></button>`).join('');
   document.querySelectorAll('#ev button').forEach(b => { b.textContent = J.scenes[b.dataset.e]; b.onclick = () => go(b.dataset.e); });
   pick(hk); mute();
-  try { speechSynthesis.addEventListener('voiceschanged', info); } catch (e) {}
+  setTimeout(info, 600);
 }).catch(() => { $('st').textContent = '台詞檔載入失敗，請重新整理'; });
 }
 </script>

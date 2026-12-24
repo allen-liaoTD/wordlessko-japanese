@@ -18,7 +18,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #2b5fd9;outline-offs
 </head>
 <body><main>
 <h1>角色台詞與音效試聽</h1>
-<p class="note">點一句就會用手機內建的中文語音唸出來。每支手機的聲音不同，音高和語速只是建議值。</p>
+<p class="note">點一句就會用預錄的 MP3 唸出來；還沒有音檔的句子不會出聲。滑鼠移到句子上會顯示檔名。</p>
 <label for="h">角色</label><select id="h"></select>
 <p class="note" id="tone"></p>
 <button type="button" class="pri" id="sfx"></button>
@@ -47,17 +47,18 @@ function playSfx(c, layers, dest = c.destination) {
     out.connect(g); g.connect(dest); src.start(t); src.stop(end + .01);
   }
 }
-function say(h, t) {
-  if (!window.speechSynthesis) return;
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
-  Object.assign(u, h.voice, { lang: D.lang }); speechSynthesis.speak(u);
+/* 有預錄 MP3 才會出聲（assets/voices/README.md） */
+let au = null, VF = {}; fetch('assets/voices/voices.json').then(r => r.json()).then(j => { VF = j; }).catch(() => {});
+function say(k) {
+  if (au) au.pause(); const f = VF.en; if (!(f === true || Array.isArray(f) && f.some(x => k === x || k.startsWith(x + '_')))) return;
+  au = new Audio('assets/voices/en/' + k + '.mp3'); au.play().catch(() => {});
 }
 function paint() {
-  const h = D.heroes[$('h').value]; $('tone').textContent = `${h.persona}（音高 ${h.voice.pitch}・語速 ${h.voice.rate}）`;
+  const h = D.heroes[$('h').value]; $('tone').textContent = `${h.persona}`;
   $('sfx').textContent = '🔊 技能音效：' + h.sfx.name; $('L').textContent = '';
   for (const k in h.lines) {
     const t = document.createElement('h2'); t.textContent = D.scenes[k]; $('L').append(t);
-    for (const s of h.lines[k]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'l'; b.textContent = s; b.onclick = () => say(h, s); $('L').append(b); }
+    h.lines[k].forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'l'; b.textContent = s; const f = `${$('h').value}_${k}_${i + 1}`; b.title = f + '.mp3'; b.onclick = () => say(f); $('L').append(b); });
   }
 }
 fetch('data/hero-voices.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(d => {

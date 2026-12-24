@@ -71,7 +71,7 @@ function mount(el, o) {
   const foeLang = o.lang === 'ja' ? 'en' : 'ja', levels = o.levels || [];
   const root = document.createElement('div'); root.className = 'xb'; root.style.setProperty('--me', `var(--${o.lang})`); el.replaceChildren(root);
   const $ = s => root.querySelector(s), color = l => `--c:var(--${l})`, tag = l => `<span class="x-tag" style="${color(l)}">${LANG[l][0]}</span>`;
-  const pic = (h, st) => { const H = o.heroes; if (H ? !Object.hasOwn(H, h) : !/^h\d{1,2}$/.test(h)) h = 'h0'; return (o.art ? o.art(h, st) : window.HX_POSE ? HX_POSE(H || null, h, st) : window.HX_ART ? HX_ART(H || null, 'l', st === 'hurt' ? 'def' : 'atk', H && H[h][3] && H[h][3].bot || 0, h) : '') || ''; };
+  const pic = (h, st, sk) => { const H = o.heroes, v = sk && window.HX_SHOW ? HX_SHOW.svg(H || null, h, sk, st) : ''; if (v) return v; if (H ? !Object.hasOwn(H, h) : !/^h\d{1,2}$/.test(h)) h = 'h0'; return (o.art ? o.art(h, st) : window.HX_POSE ? HX_POSE(H || null, h, st) : window.HX_ART ? HX_ART(H || null, 'l', st === 'hurt' ? 'def' : 'atk', H && H[h][3] && H[h][3].bot || 0, h) : '') || ''; };
   /* S：一局的全部狀態；gen 每次進房或離開加 1，舊的非同步結果就不會再影響畫面 */
   let S = null, gen = 0, stage = 'lobby', note = '', busy = false, level = levels.length ? levels[0][0] : null, codeIn = '', askT = 0, closing = Promise.resolve(), poseT = {}, dead = false;
 
@@ -147,7 +147,7 @@ function mount(el, o) {
   /* ---------- 同步 ---------- */
   function send(s) {
     if (!s.ch || !s.on) return; const m = o.me(), y = s.me, f = s.foe; s.beat = now();
-    const p = { v: 1, role: s.room.role, lang: o.lang, nm: text(m.n || '玩家', 12), h: m.h, lv: m.lv, dmg: y.dmg, miss: y.miss, heal: y.heal, heals: y.heals, combo: y.combo, dead: y.dead, sq: y.sq, ack: f.sq, hi: s.seen ? 1 : 0, in: s.G && s.room.role === 'host' && s.start ? s.start - now() : null, w: s.q ? text(s.q.w, 24) : '', echo: s.seen ? [f.dmg, f.miss, f.heal, f.heals, f.sq] : null };
+    const p = { v: 1, role: s.room.role, lang: o.lang, nm: text(m.n || '玩家', 12), h: m.h, sk: m.sk || '', lv: m.lv, dmg: y.dmg, miss: y.miss, heal: y.heal, heals: y.heals, combo: y.combo, dead: y.dead, sq: y.sq, ack: f.sq, hi: s.seen ? 1 : 0, in: s.G && s.room.role === 'host' && s.start ? s.start - now() : null, w: s.q ? text(s.q.w, 24) : '', echo: s.seen ? [f.dmg, f.miss, f.heal, f.heals, f.sq] : null };
     Promise.resolve(s.ch.send({ type: 'broadcast', event: 'x', payload: p })).catch(() => {});
   }
   function recv(s, p) {
@@ -155,7 +155,7 @@ function mount(el, o) {
     const f = s.foe, y = s.me, first = !s.seen, d0 = f.dmg, h0 = f.heal, q0 = f.sq; s.seen = now();
     for (const k of ['dmg', 'miss', 'heal']) f[k] = Math.max(f[k], int(p[k], 2000)); f.heal = Math.min(f.heal, RULE.heal * RULE.heals);
     f.heals = int(p.heals, RULE.heals); f.combo = int(p.combo, 999); f.sq = Math.max(f.sq, int(p.sq, 1e6)); f.ack = Math.max(f.ack || 0, int(p.ack, 1e6)); f.dead = f.dead || p.dead === true;
-    f.n = text(p.nm || '對手', 12); f.h = String(p.h || 'h0'); f.lv = int(p.lv, 999) || 1; f.lang = LANG[p.lang] && Object.hasOwn(LANG, p.lang) ? p.lang : f.lang || foeLang; f.w = text(p.w, 24);
+    f.n = text(p.nm || '對手', 12); f.h = String(p.h || 'h0'); f.sk = window.HX_SHOW ? HX_SHOW.clean(p.sk, f.h) : ''; f.lv = int(p.lv, 999) || 1; f.lang = LANG[p.lang] && Object.hasOwn(LANG, p.lang) ? p.lang : f.lang || foeLang; f.w = text(p.w, 24);
     /* 重新整理後回到同一局：用對手記得的數字接續 */
     if (first && !y.sq && Array.isArray(p.echo)) { const e = p.echo; y.dmg = int(e[0], 2000); y.miss = int(e[1], 2000); y.heal = int(e[2], RULE.heal * RULE.heals); y.heals = int(e[3], RULE.heals); y.sq = int(e[4], 1e6); }
     if (s.room.status !== 'playing') { s.room.status = 'playing'; clock(s); }
@@ -228,7 +228,7 @@ function mount(el, o) {
 
   /* ---------- 畫面 ---------- */
   const snd = k => { if (o.sound) try { o.sound(k); } catch (e) { /* 音效失敗不影響對戰 */ } };
-  function pose(w, st) { const e = $(`.x-stage .x-${w} .x-art`); if (!e || stage !== 'fight') return; const h = w === 'me' ? o.me().h : S.foe.h; e.innerHTML = pic(h, st); e.dataset.st = st; e.classList.toggle('x-hit', st === 'hurt'); clearTimeout(poseT[w]); if (st !== 'idle') poseT[w] = setTimeout(() => pose(w, 'idle'), 650); }
+  function pose(w, st) { const e = $(`.x-stage .x-${w} .x-art`); if (!e || stage !== 'fight') return; const h = w === 'me' ? o.me() : S.foe; e.innerHTML = pic(h.h, st, h.sk); e.dataset.st = st; e.classList.toggle('x-hit', st === 'hurt'); clearTimeout(poseT[w]); if (st !== 'idle') poseT[w] = setTimeout(() => pose(w, 'idle'), 650); }
   function float(c, t, col) { const e = $('.x-stage'); if (!e) return; const f = document.createElement('span'); f.className = 'x-fl x-' + c; f.style.color = col; f.textContent = t; e.appendChild(f); setTimeout(() => f.remove(), 1000); }
   const bar = (w, n, l) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b></div><div class="x-bar"><i></i></div><div class="x-hp"></div></div>`;
   function glow(on) { let e = document.getElementById('xbLow'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'xbLow'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } }
@@ -249,7 +249,7 @@ function mount(el, o) {
     hud();
   }
   const msg = () => note ? `<p class="x-msg" role="status">${esc(note)}</p>` : '';
-  const duo = (foe) => { const m = o.me(); return `<div class="x-duo"><div class="x-me"><div class="x-art">${pic(m.h, 'idle')}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 答${o.lang === 'ja' ? '日' : '英'}文題</span></div><div class="x-vs">VS</div><div class="x-foe${foe ? '' : ' x-ghost'}"><div class="x-art">${pic(foeLang === 'ja' ? 'h5' : 'h1', 'idle')}</div><b>？</b><span class="x-nt">${tag(foeLang)} 答${foeLang === 'ja' ? '日' : '英'}文題</span></div></div>`; };
+  const duo = (foe) => { const m = o.me(); return `<div class="x-duo"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 答${o.lang === 'ja' ? '日' : '英'}文題</span></div><div class="x-vs">VS</div><div class="x-foe${foe ? '' : ' x-ghost'}"><div class="x-art">${pic(foeLang === 'ja' ? 'h5' : 'h1', 'idle')}</div><b>？</b><span class="x-nt">${tag(foeLang)} 答${foeLang === 'ja' ? '日' : '英'}文題</span></div></div>`; };
   function paint() {
     if (dead) return; const m = o.me(); if (stage !== 'fight') glow(false);
     if (stage === 'lobby') root.innerHTML = `<div class="x-col"><div class="x-top" style="margin:0">${o.onExit ? `<button type="button" class="x-bk" data-x="exit" aria-label="返回">${ARROW}</button>` : ''}<h2>英日跨服對戰</h2></div>${msg()}${duo()}
@@ -265,10 +265,10 @@ function mount(el, o) {
       ${S.lonely && o.onPractice ? '<button type="button" data-x="bot">先和機器人練習</button>' : ''}<button type="button" data-x="quit">取消</button></div>`;
     else if (stage === 'fight') { const f = S.foe; root.innerHTML = `<i class="arena" hidden></i><div class="x-top"><button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><h2>英日跨服對戰 <span>${S.mm ? '隨機配對' : '房間 ' + esc(S.code)}</span></h2><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div></div>
       <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang)}${bar('foe', f.n, f.lang)}</div>
-      <div class="x-stage"><div class="x-me"><div class="x-art">${pic(m.h, 'idle')}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle')}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
+      <div class="x-stage"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
       <div class="x-ft"><p class="x-fw" role="status"></p><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></div><div class="x-q"></div>`; ques(); }
     else { const r = S.done, f = S.foe, W = { win: ['你贏了！', 'win', 'lose'], lose: ['你輸了', 'lose', 'win'], draw: ['平手！', 'lose', 'lose'], void: ['不算勝負', 'idle', 'idle'] }[r]; root.innerHTML = `<div class="x-col"><p class="x-res" role="status">${W[0]}</p>${S.why ? `<p class="x-msg">${esc(S.why)}</p>` : ''}
-      <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1])}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2])}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} 剩 ${foeHp()} 血</span></div></div>
+      <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1], m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2], f.sk)}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} 剩 ${foeHp()} 血</span></div></div>
       <p style="text-align:center">答對 ${S.right || 0} 題，答錯 ${S.wrong || 0} 題${S.rew ? `，${esc(S.rew)}` : ''}</p><button type="button" class="x-go" data-x="again">${S.mm ? '再配對一場' : '回到準備畫面'}</button>${S.mm ? '<button type="button" data-x="lobby">回到準備畫面</button>' : ''}${o.words ? o.words(S.words || []) : ''}</div>`; }
     if (o.onStage) o.onStage(stage);
   }
@@ -295,7 +295,7 @@ function mount(el, o) {
   /* 關掉網頁：馬上告訴對手。資料庫房間可以重新整理後接續，所以不送 */
   const bye = () => { if (S && S.G && S.ch && !S.done) try { S.ch.send({ type: 'broadcast', event: 'xleave', payload: { role: S.room.role } }); } catch (e) { /* 正在關頁 */ } };
   addEventListener('pagehide', bye); paint();
-  return { destroy() { dead = true; quit(); glow(false); clearTimeout(askT); removeEventListener('pagehide', bye); el.replaceChildren(); }, leave: () => quit(), get stage() { return stage; }, get state() { return S && { start: S.start, mm: S.mm, code: S.code, me: { ...S.me, hp: myHp() }, foe: { ...S.foe, hp: foeHp() }, done: S.done || '', q: S.q, room: S.room }; } };
+  return { redraw() { if (!dead && S && S.seen && stage === 'fight') pose('foe', 'idle'); }, destroy() { dead = true; quit(); glow(false); clearTimeout(askT); removeEventListener('pagehide', bye); el.replaceChildren(); }, leave: () => quit(), get stage() { return stage; }, get state() { return S && { start: S.start, mm: S.mm, code: S.code, me: { ...S.me, hp: myHp() }, foe: { ...S.foe, hp: foeHp() }, done: S.done || '', q: S.q, room: S.room }; } };
 }
 window.HX_CROSS = { mount, RULE, hpOf, hitOf };
 })();

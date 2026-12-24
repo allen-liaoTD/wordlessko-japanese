@@ -75,7 +75,7 @@ function merge(a, b) {
   for (const k of ks(a.t, b.t)) o.t[k] = Math.max((a.t || {})[k] || 0, (b.t || {})[k] || 0);
   return o;
 }
-/* 地獄 Boss 首通的抽獎券：算進每日免費 100 張上限；當天已滿就先記著，之後打開地城時補發 */
+/* 地獄 Boss 首通的抽獎券：算進每日免費 50 張上限；當天已滿就先記著，之後打開地城時補發 */
 function payTicket() {
   const t = sv().t, G = window.HX_GACHA; if (!G || !G.give) return 0; let n = 0;
   for (const k in t) if (t[k] === 1) { if (G.give(1) < 1) break; t[k] = 2; n++; }

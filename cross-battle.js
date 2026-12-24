@@ -51,8 +51,9 @@ const CSS = `
 .xb .x-fl{position:absolute;top:4px;font-weight:900;font-size:22px;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:xbUp 1s ease-out both}.xb .x-fl.x-l{left:20%}.xb .x-fl.x-r{right:20%}
 .xb .x-ft{display:flex;align-items:center;gap:8px;height:52px;margin-top:4px}.xb .x-fw{flex:1;font-size:14px;line-height:1.35;color:var(--sub);max-height:38px;overflow:hidden}.xb .x-pw{position:relative;flex:none}.xb .x-pw button{white-space:nowrap;font-size:15px}
 .xb .x-hot{position:absolute;right:calc(100% + 4px);top:9px;height:30px;line-height:30px;padding:0 10px;border-radius:15px;background:#d92d20;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;animation:xbHot .9s ease-in-out infinite}
-.xb .x-q{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:4px;text-align:center;height:328px}
-.xb .x-q .x-w{height:44px;line-height:44px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(13px,min(30px,calc(82cqw / var(--u,1))))}.xb .x-q .x-s{height:21px;font-size:14px;line-height:21px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xb .x-q{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:4px;text-align:center;height:328px}
+.xb .x-q .x-w{height:44px;line-height:44px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:max(13px,min(30px,calc((82cqw - 96px) / var(--u,1))))}.xb .x-q .x-w,.xb .x-q .x-s{padding:0 48px}.xb .x-q .x-say{position:absolute;right:10px;top:16px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ai);background:var(--ai);color:#fff;touch-action:manipulation}.xb .x-q .x-say:active{transform:scale(.93)}.xb .x-q .x-say.playing{box-shadow:0 0 0 4px color-mix(in srgb,var(--ai) 35%,transparent)}
+.xb .x-q .x-s{height:21px;font-size:14px;line-height:21px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xb .x-ops{display:grid;gap:8px;margin-top:7px;grid-template-rows:repeat(4,52px)}.xb .x-ops button{position:relative;width:100%;height:52px;min-height:0;padding:0 36px 0 14px;text-align:left;opacity:1;font-size:17px;line-height:1.15;overflow:hidden}.xb .x-ops span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .xb .x-ops .x-ok{background:#15803d;border-color:#15803d;color:#fff}.xb .x-ops .x-no{background:#b91c1c;border-color:#b91c1c;color:#fff}.xb .x-ops .x-ok::after,.xb .x-ops .x-no::after{content:'✓';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px}.xb .x-ops .x-no::after{content:'✗'}
 #xbLow{position:fixed;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 46px 10px rgba(220,38,38,.5);animation:xbLow 1.8s ease-in-out infinite}
@@ -241,11 +242,12 @@ function mount(el, o) {
     const b = $('[data-x=heal]'); b.textContent = `回血藥水 ×${n}`; b.disabled = !S.go || n <= 0 || S.me.dead || myHp() >= RULE.hp || now() < (S.cd || 0);
     const hot = myHp() > 0 && myHp() < RULE.low && n > 0; $('.x-hot').hidden = !hot; $('.x-fw').style.visibility = hot && !S.slow ? 'hidden' : ''; glow(hot);
   }
-  const wide = w => { let u = 0; for (const c of String(w)) u += c.charCodeAt(0) > 255 ? 1 : .6; return Math.max(1, u).toFixed(2); };   // 單字大約幾個全形字寬，用來縮字體
+  const wide = w => { let u = 0; for (const c of String(w)) u += c.charCodeAt(0) > 255 ? 1 : /[mw]/i.test(c) ? .95 : .62; return Math.max(1, u).toFixed(2); };   // 單字大約幾個全形字寬，用來縮字體
+  const SPK = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function ques() {
     const s = S, e = $('.x-q'); if (!e) return; const q = s.q;
     e.innerHTML = !s.go ? '<p class="x-s">倒數結束就開始作答，不用搶按</p>' : !q ? '<p>這個難度沒有題目，請離開後換一個難度。</p>'
-      : `<div class="x-w" lang="${o.lang}" style="--u:${wide(q.w)}">${esc(q.w)}</div><div class="x-s">${esc(s.pick != null && q.after || q.sub || '')}</div><div class="x-ops">${q.opts.map((t, i) => `<button type="button" data-o="${i}"${s.pick != null ? ' disabled' : ''}${s.pick != null && i === q.ans ? ' class="x-ok"' : s.pick === i ? ' class="x-no"' : ''}${t.length > 14 ? ` style="font-size:${t.length > 30 ? 13 : 15}px"` : ''}><span>${esc(t)}</span></button>`).join('')}</div>`;
+      : `${o.speak ? `<button type="button" class="x-say" data-x="say" aria-label="重播單字發音" title="重播單字發音">${SPK}</button>` : ''}<div class="x-w" lang="${o.lang}" style="--u:${wide(q.w)}">${esc(q.w)}</div><div class="x-s">${esc(s.pick != null && q.after || q.sub || '')}</div><div class="x-ops">${q.opts.map((t, i) => `<button type="button" data-o="${i}"${s.pick != null ? ' disabled' : ''}${s.pick != null && i === q.ans ? ' class="x-ok"' : s.pick === i ? ' class="x-no"' : ''}${t.length > 14 ? ` style="font-size:${t.length > 30 ? 13 : 15}px"` : ''}><span>${esc(t)}</span></button>`).join('')}</div>`;
     hud();
   }
   const msg = () => note ? `<p class="x-msg" role="status">${esc(note)}</p>` : '';
@@ -280,6 +282,7 @@ function mount(el, o) {
       case 'mm': return enter(true);
       case 'new': return enter(false, rand(6));
       case 'heal': return drink();
+      case 'say': if (S && S.q && !S.done && o.speak) try { o.speak(S.q.w); } catch (err) { /* 沒有聲音也能玩 */ } return;
       case 'back': return ask2($('.x-ask').hidden);
       case 'stay': return ask2(false);
       case 'quit': return quit();

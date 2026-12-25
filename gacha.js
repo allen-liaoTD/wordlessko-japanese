@@ -32,6 +32,7 @@ const puzzle = (a, b, edge, gid) => `<svg class="gc-ico" viewBox="0 0 26 26" ari
 const ICO = {
   frag_epic: puzzle('#d8b4fe', '#7e22ce', '#581c87', 'gcPzE'),
   frag_legend: puzzle('#fef08a', '#f59e0b', '#92400e', 'gcPzL'),
+  frag_rare: puzzle('#bfdbfe', '#2563eb', '#1e3a8a', 'gcPzR'),                                 // 稀有造型碎片（skin-slot.js）
   frag_xmas: '🎄'
 };
 const fragIco = k => ICO[k] || '🎄';
@@ -107,7 +108,10 @@ SFX.xmas = SFX.legend;
 
 /* ---------- 抽一次（含保底） ---------- */
 function roll(pool) { const it = pool.items, tot = it.reduce((s, x) => s + x.pct, 0); let r = Math.random() * tot; for (const x of it) { if ((r -= x.pct) < 0) return x; } return it[it.length - 1]; }
-function unownedOf(g) { if (g.type === 'hero') return CFG.heroTier[g.tier].filter(h => !owns(h)); if (g.type === 'skin') return g.from.filter(k => !owns(k)); return []; }
+const has = id => owns(id) || !!(window.HX_BAG && HX_BAG.has(id));                                 // 已擁有，或已經在勇者背包裡
+function unownedOf(g) { if (g.type === 'hero') return CFG.heroTier[g.tier].filter(h => !has(h)); if (g.type === 'skin') return g.from.filter(k => !has(k)); return []; }
+const dupText = d => { const k = Object.keys(d || {})[0]; return !k ? '' : k === 'diamond' ? '💎 ' + d[k] : fragName(k) + ' ×' + d[k]; };
+const addDup = d => { const k = Object.keys(d || {})[0]; if (k) addFrag(k, d[k]); };
 function pullOne(key) { const pool = CFG.pools[key], P = G().pity[key], soft = pool.pity.find(p => p.kind === 'soft'), hard = pool.pity.find(p => p.kind === 'hard');
   P.soft++; P.hard++; let item = null, tag = '';
   if (hard && P.hard >= hard.every) { const h = pool.items.find(x => x.id === hard.item); if (!hard.unownedOnly || unownedOf(h.give).length) { item = h; tag = '大保底'; } }
@@ -118,20 +122,21 @@ function pullOne(key) { const pool = CFG.pools[key], P = G().pity[key], soft = p
 const skinArt = (id, s) => window.HX_XSKIN && /^xmas_h1[12]$/.test(id) ? HX_XSKIN(id, s || 'win') : '';
 const heroArt = h => { try { const H = HN(); return window.HX_ART ? HX_ART(H, 'l', 'atk', H[h] && H[h][3] && H[h][3].bot, h) : ''; } catch (e) { return ''; } };
 function addFrag(k, n) { const s = st(), g = G(); if (k === 'diamond') s.dia = (s.dia || 0) + n; else g.frag[k.slice(5)] += n; }
-function give(item, forceNew) { const g = item.give; let nm = item.name, ic = itemIco(item), dup = '';
+function give(item, forceNew) { const g = item.give; let nm = item.name, ic = itemIco(item), dup = '', bag = 0;
   if (g.diamond) addFrag('diamond', g.diamond);
   for (const k of ['legend', 'epic', 'xmas']) if (g['frag_' + k]) addFrag('frag_' + k, g['frag_' + k]);
   if (g.oneOf) { const o = rnd(g.oneOf), k = Object.keys(o)[0]; addFrag(k, o[k]); nm = fragName(k) + ' ×' + o[k]; ic = fragIco(k); }
   if (g.type === 'hero' || g.type === 'skin' || g.type === 'cosmetic') {
     const B = g.type === 'cosmetic' && g.from[0] === 'avatar' ? baseCos() : null;
     const list = g.type === 'hero' ? CFG.heroTier[g.tier] : B ? B.map(x => x[0]) : g.from;
-    const un = list.filter(k => !owns(k)), id = (forceNew || g.preferUnowned || g.type === 'hero') && un.length ? rnd(un) : rnd(list);
+    const un = list.filter(k => !has(k)), id = (forceNew || g.preferUnowned || g.type === 'hero') && un.length ? rnd(un) : rnd(list);
     const c = CFG.cosmetics[id], b = B && B.find(x => x[0] === id);
     nm = g.type === 'hero' ? heroName(id) : c ? c.name : b ? b[1] : id;
     ic = g.type === 'skin' ? skinArt(id) : g.type === 'hero' ? heroArt(id) || item.icon : c ? c.icon : b ? b[2] : ic;
-    if (owns(id)) { const d = item.dup || {}, k = Object.keys(d)[0]; if (k) addFrag(k, d[k]); dup = `已擁有 → ${k === 'diamond' ? '💎 ' + d[k] : fragName(k) + ' ×' + d[k]}`; }
+    if (window.HX_BAG && (g.type !== 'cosmetic' || !has(id))) { if (has(id)) dup = `重複：使用時換 ${dupText(item.dup)}`; HX_BAG.add({ k: g.type === 'hero' ? 'hero' : g.type === 'skin' ? 'xskin' : 'cos', id, dup: item.dup || {} }); bag = 1; }   // 先放進勇者背包，按「使用」才生效
+    else if (has(id)) { const d = item.dup || {}, k = Object.keys(d)[0]; if (k) addFrag(k, d[k]); dup = `已擁有 → ${k === 'diamond' ? '💎 ' + d[k] : fragName(k) + ' ×' + d[k]}`; }
     else grant(id); }
-  return { nm, ic, dup }; }
+  return { nm, ic, dup, bag }; }
 
 /* ---------- 畫面 ---------- */
 let tab = 'normal', spinning = false, rot = { normal: 0, xmas: 0 }, pick = '';
@@ -142,8 +147,11 @@ function wheelH(key) { const it = CFG.pools[key].items, n = it.length, seg = 360
   const col = segColors(n, X ? ['#b91c1c', '#15803d', '#d97706', '#7f1d1d'] : ['#fde68a', '#c4b5fd', '#a5f3fc', '#fbcfe8']);
   const bg = it.map((x, i) => `${col[i]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
   return `<div class="gc-sw"><div class="gc-stage"><div class="gc-ring"></div><div class="gc-wheel${rot[key] ? '' : ' gc-nospin'}" id="gcWheel" style="background:conic-gradient(${bg});transform:rotate(${rot[key]}deg)">${it.map((x, i) => `<i class="gc-sep" style="transform:rotate(${i * seg}deg)"></i>`).join('')}${it.map((x, i) => { const a = i * seg + seg / 2; return `<div class="gc-seg${a > 90 && a < 270 ? ' flip' : ''}" style="transform:rotate(${a}deg)"><span><b>${itemIco(x)}</b>${esc(short(x.name))}</span></div>`; }).join('')}</div><div class="gc-hub gc-hubT" id="gcHub">${tIco()}</div><div class="gc-ptr"></div><button type="button" class="gc-skipb${skip() ? ' on' : ''}" id="gcSkip" aria-pressed="${skip()}" aria-label="跳過動畫：${skip() ? '開' : '關'}" title="跳過動畫：${skip() ? '開' : '關'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z" fill="currentColor"/><path d="M21 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div></div>`; }
+/* 勇者背包入口：資產列的小按鈕（有東西就有紅點）、抽獎結果下面的按鈕 */
+const bagChip = () => { if (!window.HX_BAG) return ''; const n = HX_BAG.count(); return `<button type="button" class="gc-chip gc-bagc" data-v="bag" aria-label="勇者背包${n ? `，${n} 件還沒使用` : ''}">🎒 背包${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`; };
+const bagBtn = on => on ? '<button type="button" class="gc-tobag" data-v="bag">🎒 去背包使用</button>' : '';
 function barH() { const g = G(), s = st();
-  return `<div class="gc-bar"><span class="gc-chip" title="抽獎券">${tIco()} ${g.ticket}</span><span class="gc-chip" title="鑽石">💎 ${s.dia || 0}</span><span class="gc-chip" title="傳說通用碎片">${ICO.frag_legend} ${g.frag.legend}</span><span class="gc-chip" title="史詩通用碎片">${ICO.frag_epic} ${g.frag.epic}</span><span class="gc-chip" title="聖誕造型碎片">🎄 ${g.frag.xmas}</span></div>
+  return `<div class="gc-bar"><span class="gc-chip" title="抽獎券">${tIco()} ${g.ticket}</span><span class="gc-chip" title="鑽石">💎 ${s.dia || 0}</span><span class="gc-chip" title="傳說通用碎片">${ICO.frag_legend} ${g.frag.legend}</span><span class="gc-chip" title="史詩通用碎片">${ICO.frag_epic} ${g.frag.epic}</span><span class="gc-chip" title="聖誕造型碎片">🎄 ${g.frag.xmas}</span>${bagChip()}</div>
   <div class="gc-tools"><button type="button" class="gc-tg" data-v="home">← 回主畫面</button></div>`; }
 function cdText() { const e = Date.parse(CFG.pools.xmas.endAt), d = e - Date.now(); if (d <= 0) return '活動已結束'; const D = Math.floor(d / 864e5), H = Math.floor(d / 36e5) % 24, M = Math.floor(d / 6e4) % 60, S = Math.floor(d / 1e3) % 60; return `⏳ 剩 ${D} 天 ${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')}:${String(S).padStart(2, '0')}（至 12/30）`; }
 /* 聖誕主視覺橫幅：圖上沒有字，標題用網頁文字疊上去（英、日兩版共用同一張圖）。活動結束就不顯示；圖載入失敗自動收掉 */
@@ -187,7 +195,7 @@ function buyTickets(n) { const s = st(), g = G(), c = CFG.tickets.buy_with_diamo
   commit(); draw(); okBox('購買成功', tIco(), `抽獎券 ×${n}（💎 -${c}）`); }
 function view() { return `<div class="gc" id="gc"><div class="gc-snow" aria-hidden="true"></div><div id="gcBody"></div></div><div class="gc-modal" id="gcModal" hidden role="dialog" aria-modal="true" aria-label="抽獎結果"><div class="gc-box" id="gcBox"></div></div>`; }
 function draw() { const g = $('gc'); if (!g) return; g.classList.toggle('gc-xmas', tab === 'xmas'); g.classList.toggle('spinning', spinning);
-  $('gcBody').innerHTML = `<div class="gc-tabs" role="tablist">${[['normal', '🎡 一般抽獎'], ['xmas', '🎄 聖誕限定'], ['shop', '🏪 兌換商店']].map(([k, t]) => `<button type="button" role="tab" class="gc-tab${tab === k ? ' on' : ''}" data-t="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>${barH()}${tab === 'shop' ? shopH() : poolH(tab)}`; }
+  $('gcBody').innerHTML = `<div class="gc-tabs${window.HX_SLOT ? ' four' : ''}" role="tablist">${[['normal', '🎡 一般抽獎'], ...(window.HX_SLOT ? [['skin', '👗 造型拉霸']] : []), ['xmas', '🎄 聖誕限定'], ['shop', '🏪 兌換商店']].map(([k, t]) => `<button type="button" role="tab" class="gc-tab${tab === k ? ' on' : ''}" data-t="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>${tab === 'skin' && window.HX_SLOT ? HX_SLOT.html() : barH() + (tab === 'shop' ? shopH() : poolH(tab === 'skin' ? 'normal' : tab))}`; }
 setInterval(() => { const c = $('gcCd'); if (c) c.textContent = cdText(); }, 1000);
 function commit() { try { API().save(); API().header(); } catch (e) {} }
 
@@ -210,7 +218,7 @@ function sparks() { let h = ''; for (let i = 0; i < 10; i++) { const a = Math.ra
 function showRes(res, n) { const top = res.reduce((a, b) => RK[b.item.rarity] > RK[a.item.rarity] ? b : a).item.rarity, cls = ['common', 'rare', 'epic', 'legend'][RK[top]];
   (SFX[top] || SFX.common)();
   $('gcBox').className = 'gc-box ' + cls;
-  $('gcBox').innerHTML = `<h3>${n > 1 ? '十連抽結果' : '恭喜獲得！'}</h3><div class="gc-grid${n === 1 ? ' one' : ''}">${res.map((r, i) => `<div class="gc-card r-${r.item.rarity}" style="animation-delay:${skip() ? 0 : i * .07}s"><span class="ic">${r.ic}</span><span class="nm">${esc(r.nm)}</span><span class="rt">${RN[r.item.rarity]}${r.tag ? '・' + r.tag : ''}</span>${r.dup ? `<span class="dp">${esc(r.dup)}</span>` : ''}${RK[r.item.rarity] >= 3 ? sparks() : ''}</div>`).join('')}</div><button type="button" class="gc-ok" id="gcOk">好耶！</button>`;
+  $('gcBox').innerHTML = `<h3>${n > 1 ? '十連抽結果' : '恭喜獲得！'}</h3><div class="gc-grid${n === 1 ? ' one' : ''}">${res.map((r, i) => `<div class="gc-card r-${r.item.rarity}" style="animation-delay:${skip() ? 0 : i * .07}s"><span class="ic">${r.ic}</span><span class="nm">${esc(r.nm)}</span><span class="rt">${RN[r.item.rarity]}${r.tag ? '・' + r.tag : ''}</span>${r.dup ? `<span class="dp">${esc(r.dup)}</span>` : ''}${r.bag ? '<span class="dp">🎒 放進背包</span>' : ''}${RK[r.item.rarity] >= 3 ? sparks() : ''}</div>`).join('')}</div>${bagBtn(res.some(r => r.bag))}<button type="button" class="gc-ok" id="gcOk">好耶！</button>`;
   $('gcModal').hidden = false; $('gcOk').focus(); }
 function okBox(title, ic, nm) { SFX.rare(); $('gcBox').className = 'gc-box epic'; $('gcBox').innerHTML = `<h3>${esc(title)}</h3><div class="gc-grid one"><div class="gc-card r-epic"><span class="ic">${ic}</span><span class="nm">${esc(nm)}</span></div></div><button type="button" class="gc-ok" id="gcOk">好</button>`; $('gcModal').hidden = false; }
 function exchange(id) { const x = CFG.exchange.find(e => e.id === id); if (!x) return; const [k, v] = Object.entries(x.cost)[0], s = st(), g = G();
@@ -271,7 +279,9 @@ if (A0 && window.HX_XSKIN) window.HX_ART = function (H, kind, mode, bot, hk, ov)
   try { const a = API(), s = a && a.st(); if (s && s.gacha && hk && !ov && kind === 'l' && s.eq && s.eq.h === hk && s.gacha.skinOn && s.gacha.skinOn[hk] && s.gacha.skins.includes('xmas_' + hk)) { const v = HX_XSKIN('xmas_' + hk, (a.anim && a.anim()) || 'idle'); if (v) return v; } } catch (e) {}
   return A0.apply(this, arguments); };
 
-window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, give: giftTicket, freeMax: FREE_MAX, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
+const setSkip = v => { try { localStorage.setItem('gcSkip', v ? '1' : '0'); } catch (e) {} };
+/* core：給 skin-slot.js、hero-bag.js 共用的零件 */
+window.HX_GACHA = { xmasOn, core: { owns, grant, baseCos, addDup, dupText, heroName, heroArt, skinArt, bagChip, bagBtn, cos: id => { const c = CFG.cosmetics[id]; if (c) return c; const b = baseCos().find(x => x[0] === id); return b ? { name: b[1], icon: b[2] } : null; }, G, commit, draw, skip, setSkip, esc, sfx: SFX, ok: okBox, spin: v => { spinning = v; }, icon: k => k === 'ticket' ? tIco() : fragIco(k) }, give: giftTicket, freeMax: FREE_MAX, free: n => freeGive(Math.max(0, n | 0), API().today()), freeLeft: () => Math.max(0, FREE_MAX() - freeUsed(API().today())), open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
 /* 網址加 #xmas 直接打開聖誕活動頁（宣傳連結用） */
 if (location.hash === '#xmas') addEventListener('load', () => { try { if (API() && xmasOn()) { HX_GACHA.open('xmas'); go('gacha'); } } catch (e) {} });

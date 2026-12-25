@@ -46,6 +46,7 @@ function G() {
   if (!s.gacha) s.gacha = {};
   const g = s.gacha;
   if (typeof g.ticket !== 'number') g.ticket = 0;
+  if (typeof g.fixAt !== 'number') g.fixAt = g.pulls || 0;   // 12/23～12/25 轉盤沒發獎的錯誤：修好當下已經抽過的次數（補償計算用）
   g.frag = Object.assign({ legend: 0, epic: 0, xmas: 0 }, g.frag);
   g.pity = Object.assign({ normal: { soft: 0, hard: 0 }, xmas: { soft: 0, hard: 0 } }, g.pity);
   if (!Array.isArray(g.skins)) g.skins = [];
@@ -241,7 +242,7 @@ document.addEventListener('keydown', e => { const m = $('gcModal'); if (e.key ==
 const FREE_MAX = () => ((CFG.tickets.daily_free_cap || {}).max) || 50;
 function freeUsed(td) { const g = G(); if (!g.free || g.free.d !== td) g.free = { d: td, n: 0 }; return g.free.n; }
 function freeGive(n, td) { const g = G(), used = freeUsed(td), give = Math.max(0, Math.min(n, FREE_MAX() - used)); g.free.n += give; g.ticket += give; return give; }
-function give(n) { const a = API(); if (!a || !a.st()) return 0; return freeGive(Math.max(0, Math.floor(Number(n) || 0)), a.today()); }   // 好友送禮用：同樣算進每日免費上限
+function giftTicket(n) { const a = API(); if (!a || !a.st()) return 0; return freeGive(Math.max(0, Math.floor(Number(n) || 0)), a.today()); }   // 好友送禮用（HX_GACHA.give）：同樣算進每日免費上限。名字不能叫 give，會蓋掉上面抽獎發獎用的 give()
 function loginTickets(c) { const L = CFG.tickets.login_streak || { odd: 5, even: 10, day7: 20 }; return c === 7 ? L.day7 : c % 2 ? L.odd : L.even; }
 function tick() { const a = API(); if (!a || !a.st()) return; const s = st(); if (!s.nick && !(a.nick && a.nick())) return;
   const d = a.day() || {}, td = a.today(), g = G(), qd = s.qDia && s.qDia.d === td ? (s.qDia.got || []).length : 0;
@@ -270,7 +271,7 @@ if (A0 && window.HX_XSKIN) window.HX_ART = function (H, kind, mode, bot, hk, ov)
   try { const a = API(), s = a && a.st(); if (s && s.gacha && hk && !ov && kind === 'l' && s.eq && s.eq.h === hk && s.gacha.skinOn && s.gacha.skinOn[hk] && s.gacha.skins.includes('xmas_' + hk)) { const v = HX_XSKIN('xmas_' + hk, (a.anim && a.anim()) || 'idle'); if (v) return v; } } catch (e) {}
   return A0.apply(this, arguments); };
 
-window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, give, freeMax: FREE_MAX, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
+window.HX_GACHA = { open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, give: giftTicket, freeMax: FREE_MAX, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
 /* 網址加 #xmas 直接打開聖誕活動頁（宣傳連結用） */
 if (location.hash === '#xmas') addEventListener('load', () => { try { if (API() && xmasOn()) { HX_GACHA.open('xmas'); go('gacha'); } } catch (e) {} });

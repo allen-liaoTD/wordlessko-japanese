@@ -16,13 +16,14 @@
 @media (prefers-reduced-motion:reduce){.bg-xmas::before,.bg-xmas::after,.xbg *{animation:none!important}}
 
 /* ---- 稱號三階外框：銅 t1／銀 t2／金 t3 ---- */
-.title-t1,.title-t2,.title-t3{display:inline-block;position:relative;overflow:hidden;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.5;letter-spacing:.5px;white-space:nowrap}
+.title-t1,.title-t2,.title-t3,.title-t4{display:inline-block;position:relative;overflow:hidden;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.5;letter-spacing:.5px;white-space:nowrap}
 .title-t1{color:#fff7ed;background:linear-gradient(180deg,#b7703f,#7c3f1d);border:2px solid #e0a77a;box-shadow:inset 0 0 0 1px #5a2a10,0 1px 2px rgba(0,0,0,.35);text-shadow:0 1px 1px #3b1a08}
 .title-t2{color:#0f2440;background:linear-gradient(180deg,#ffffff 0%,#dbe6f3 45%,#a9bdd6 100%);border:2px solid #eef4fb;box-shadow:inset 0 0 0 1px #7b93b3,0 0 6px rgba(160,200,255,.55);text-shadow:0 1px 0 rgba(255,255,255,.8)}
 .title-t3{color:#4a2500;background:linear-gradient(180deg,#fff3b0 0%,#fcd34d 45%,#d99a0b 100%);border:2px solid #fff1a8;box-shadow:inset 0 0 0 1px #a16207,0 0 10px rgba(251,191,36,.65);text-shadow:0 1px 0 rgba(255,250,220,.9)}
-.title-t3::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:tSweep 2.8s ease-in-out infinite}
+.title-t4{color:#0b2b4a;background:linear-gradient(110deg,#e0fbff 0%,#a5e8ff 28%,#d9c8ff 58%,#b8fff0 100%);border:2px solid #fff;box-shadow:inset 0 0 0 1px #3b82c4,0 0 12px rgba(125,211,252,.9);text-shadow:0 1px 0 rgba(255,255,255,.9)}
+.title-t3::after,.title-t4::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:tSweep 2.8s ease-in-out infinite}
 @keyframes tSweep{0%,55%{left:-60%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){.title-t3::after{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.title-t3::after,.title-t4::after{animation:none;display:none}}
 
 /* ---- v2.20 修正：主畫面開著雪夜背景時才生效（季節結束就不影響原樣） ---- */
 .home:has(>#homeBg.xbg){background:linear-gradient(#0f1638 0,#2a2463 45%,#dbeafe 55%,#e2e8f0 100%)!important}

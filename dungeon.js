@@ -44,8 +44,11 @@ function pool(id) { const M = dict(); if (!poolC[id]) { poolC[id] = []; for (con
 const tier = n => n % 30 === 0 ? 'hell' : n % 10 === 0 ? 'xhard' : n % 5 === 0 ? 'hard' : 'mob';
 /* 黑化 Boss 的名字（定案新名）；沒列到的角色用角色表原名 */
 const BOSS_NAME = { h0: '梅拉', h1: '亞瑟', h2: '安娜', h3: '依娜', h4: '喵丸', h5: '愛子', h6: '芙蕾', h7: '波波', h8: '亞歷山大', h9: '瑪莉亞', h10: '克洛', h11: '福德', h12: '洛倫' };
+/* 第 50 關＝每章完結 Boss：首通獎勵另外設定（data/dungeon.json 的 finale），強度不變 */
+const fin = n => { const f = cfg().finale; return f && f.floor === n ? f : null; };
+const finTtl = id => ((A().data('titles.json') || []).find(t => t.req && t.req.type === 'dg_clear' && t.req.zone === id) || {}).name || '';
 function foe(id, n) {
-  const c = cfg(), k = tier(n), T = c.tiers[k], N = floors(id).length, t = N > 1 ? (n - 1) / (N - 1) : 0, zi = c.zones.findIndex(z => z.id === id);
+  const c = cfg(), k = tier(n), T = fin(n) ? { ...c.tiers[k], ...fin(n) } : c.tiers[k], N = floors(id).length, t = N > 1 ? (n - 1) / (N - 1) : 0, zi = c.zones.findIndex(z => z.id === id);
   const o = { k, T, ms: Math.round(lerp(T.ms, t)), dmg: lerp(T.dmg, t), hp: T.hp, aff: [] };
   if (k === 'mob') { const i = n - Math.floor(n / 5) - 1 + zi * 5, m = c.mobs[i % c.mobs.length], q = c.tints[Math.floor(i / c.mobs.length + zi) % c.tints.length]; return { ...o, mob: m[0], c1: q[1], c2: q[2], name: q[0] + m[1] }; }
   const H = A().heroes(), B = c.bosses.filter(h => H[h]), b = n / 5 - 1 + zi * 3, K = Object.keys(c.affixes);
@@ -142,8 +145,8 @@ function settle(g, r) {
   if (s && d.k === 'mob') { g.opp.fl = 0; g.opp.hp = 0; }
   if (s) {
     if (!old) { /* 首通 */
-      R.dia = d.f.T.dia; A().st().dia = (A().st().dia || 0) + R.dia;
-      if (d.f.T.ticket) { sv().t[id + '-' + n] = 1; R.tk = 1; R.tkOk = payTicket(); }
+      R.dia = d.f.T.dia; R.got = A().gem(R.dia); if (fin(n)) R.ttl = finTtl(id);
+      if (d.f.T.ticket) { const K = Array.from({ length: d.f.T.ticket }, (_, i) => id + '-' + n + (i ? '-' + (i + 1) : '')), t = sv().t; for (const k of K) if (!t[k]) t[k] = 1; R.tk = K.length; payTicket(); R.tkN = K.filter(k => t[k] === 2).length; }   // 一張券一個鍵，合併存檔時不會重複發
       if (n % 5 === 0) { const b = bl(id); if (offers(id, n).length) { b.q = n; b.u = Date.now(); } }
     }
     setStar(id, n, s); A().save();
@@ -162,27 +165,34 @@ function blessH(id) {
   if (b.q) { const full = b.L.length >= cfg().blessMax; return `<div class="dgB"><b>✨ 選一個祝福（第 ${b.q} 關獎勵）</b><div class="dgO">${offers(id, b.q).map(k => `<button type="button" data-dgbl="${k}"><span class="i">${B[k].icon}</span><b>${B[k].name}</b><span>${B[k].desc}</span><small>${cnt(id, k)} / ${B[k].cap} 層</small></button>`).join('')}</div>${full ? `<p class="note">祝福已滿 ${cfg().blessMax} 個，選新的會換掉最早拿到的「${B[b.L[0]].name}」。<button type="button" data-dgbl="">維持現狀</button></p>` : ''}</div>`; }
   return `<p class="note dgBl">✨ 本區祝福（${b.L.length} / ${cfg().blessMax}）：${ks.length ? ks.map(k => `<span class="dgA">${B[k].icon} ${B[k].desc}${cnt(id, k) > 1 ? ` ×${cnt(id, k)}` : ''}</span>`).join('') : '還沒有，每 5 關打贏 Boss 可以選 1 個'}</p>`;
 }
+/* 前一章第 50 關還沒打通就點下一章：提醒可能有劇情爆雷，不鎖關卡；同一章每次開網頁只提醒一次 */
+let warn = '', warned = new Set();
+const needWarn = id => { const Z = cfg().zones, i = Z.findIndex(z => z.id === id), f = cfg().finale; return f && i > 0 && !warned.has(id) && !star(Z[i - 1].id, f.floor); };
+function warnH() {
+  if (!warn) return ''; const Z = cfg().zones, i = Z.findIndex(z => z.id === warn);
+  return `<div class="dgPr" role="dialog" aria-modal="true" aria-label="小提醒"><div class="dgPc"><h3>小提醒</h3><p>可能包含前一章劇情爆雷。</p><p class="note">你還沒打通「${Z[i - 1].label}」第 ${cfg().finale.floor} 關，還是可以先玩「${Z[i].label}」。</p><div class="row"><button type="button" data-dgw="x">先不看</button><button type="button" class="pri" data-dgw="go">繼續前往</button></div></div></div>`;
+}
 function view() {
   if (!cfg()) return '<h2>🏰 主線闖關</h2><div class="banner err">關卡資料讀取失敗，請重新整理。</div>';
-  const got = payTicket(); if (got) setTimeout(() => A().pop('🎟️', `地獄 Boss 獎勵補發：抽獎券 +${got}`, ''), 0);
-  const c = cfg(), id = zone(sv().z).id, z = zone(id), F = floors(id), N = F.length, cl = cleared(id), nx = next1(id), cur = Math.min(sel || nx, nx), f = foe(id, cur), T = f.T, P = 30, pg = page < 0 ? Math.floor((cur - 1) / P) : page, all3 = (sv().s[id] || '').split('').reduce((a, x) => a + (+x || 0), 0), s = star(id, cur);
-  const cells = []; for (let n = pg * P + 1; n <= Math.min(N, pg * P + P); n++) { const k = tier(n), lock = n > nx; cells.push(`<button type="button" class="dgC ${k}${n === cur ? ' on' : ''}${lock ? ' lk' : ''}" data-dgf="${n}"${lock ? ' disabled' : ''} aria-label="第 ${n} 關・${c.tiers[k].name}${lock ? '・未解鎖' : star(id, n) ? `・${star(id, n)} 顆星` : ''}"><b>${n}</b><span>${lock ? '🔒' : star(id, n) ? st3(star(id, n)) : k === 'mob' ? '挑戰' : { hard: '😈', xhard: '👹', hell: '👑' }[k]}</span></button>`); }
+  const got = payTicket(); if (got) setTimeout(() => A().pop('🎟️', `Boss 獎勵補發：抽獎券 +${got}`, ''), 0);
+  const c = cfg(), id = zone(sv().z).id, z = zone(id), F = floors(id), N = F.length, cl = cleared(id), nx = next1(id), cur = Math.min(sel || nx, nx), f = foe(id, cur), T = f.T, P = 30, pg = page < 0 ? Math.floor((cur - 1) / P) : page, all3 = (sv().s[id] || '').split('').reduce((a, x) => a + (+x || 0), 0), s = star(id, cur), s50 = (sv().s[id] || '').slice(0, 50).split('').reduce((a, x) => a + (+x || 0), 0);
+  const cells = []; for (let n = pg * P + 1; n <= Math.min(N, pg * P + P); n++) { const k = tier(n), lock = n > nx; cells.push(`<button type="button" class="dgC ${k}${n === cur ? ' on' : ''}${lock ? ' lk' : ''}" data-dgf="${n}"${lock ? ' disabled' : ''} aria-label="第 ${n} 關・${fin(n) ? fin(n).name : c.tiers[k].name}${lock ? '・未解鎖' : star(id, n) ? `・${star(id, n)} 顆星` : ''}"><b>${n}</b><span>${lock ? '🔒' : star(id, n) ? st3(star(id, n)) : k === 'mob' ? '挑戰' : fin(n) ? '🏁' : { hard: '😈', xhard: '👹', hell: '👑' }[k]}</span></button>`); }
   return `<div class="dg" style="--zc:${z.color}"><h2>🏰 主線闖關</h2>
   <div class="dgZ" role="group" aria-label="選擇區域">${c.zones.map(x => `<button type="button" data-dgz="${x.id}" class="${x.id === id ? 'on' : ''}" style="--zc:${x.color}" aria-pressed="${x.id === id}"><span>${x.icon}</span><b>${x.label}</b><small>${cleared(x.id)}/${floors(x.id).length}</small></button>`).join('')}</div>
   ${A().wFull() ? A().wBlock('闖關') : ''}
-  <div class="dgP"><div class="dgF"><div class="fig${f.h ? ' dk dk-' + f.k : ' mob'}">${foeArt(f, 'l')}</div></div><div class="dgI"><small>${z.icon} ${z.name}・共 ${N} 關</small><b class="t">第 ${cur} 關　${e(f.name)}</b><span><span class="dgA k-${f.k}">${T.name}</span>${affH(f)}</span><span class="note">${f.k === 'mob' ? '固定 10 題，答完就結算' : '打倒 Boss 為止，會複習前幾關的字'}</span><span class="note">${s ? `最佳 ${st3(s)}（首通獎勵已領）` : `首通：💎 ${T.dia}${T.ticket ? '＋🎟️ 1' : ''}`}</span></div></div>
+  <div class="dgP"><div class="dgF"><div class="fig${f.h ? ' dk dk-' + f.k : ' mob'}">${foeArt(f, 'l')}</div></div><div class="dgI"><small>${z.icon} ${z.name}・共 ${N} 關</small><b class="t">第 ${cur} 關　${e(f.name)}</b><span><span class="dgA k-${f.k}">${T.name}</span>${affH(f)}</span><span class="note">${f.k === 'mob' ? '固定 10 題，答完就結算' : '打倒 Boss 為止，會複習前幾關的字'}</span><span class="note">${s ? `最佳 ${st3(s)}（首通獎勵已領）` : `首通：💎 ${T.dia}${T.ticket ? `＋🎟️ ${T.ticket}` : ''}${fin(cur) && finTtl(id) ? `＋🏅「${e(finTtl(id))}」` : ''}`}</span></div></div>
   ${blessH(id)}
   <button type="button" class="pri dgGo" data-dggo="${cur}"${bl(id).q || A().wFull() ? ' disabled' : ''}>${bl(id).q ? '先選祝福' : s ? `再挑戰第 ${cur} 關` : `挑戰第 ${cur} 關`}</button>
   <div class="dgN"><button type="button" data-dgpg="${pg - 1}"${pg < 1 ? ' disabled' : ''}>◀ 上一頁</button><b>${pg * P + 1}–${Math.min(N, pg * P + P)} 關</b><button type="button" data-dgpg="${pg + 1}"${(pg + 1) * P >= N ? ' disabled' : ''}>下一頁 ▶</button></div>
   <div class="dgG">${cells.join('')}</div>
-  <p class="note">本區通關 ${cl} / ${N}・${all3} 顆星。★★★ 全對，★★ 答對 7 成以上，★ 答對 5 成以上；血量歸零或答對不到 5 成就算失敗。進度存在這台裝置，登入帳號後會跟著雲端存檔。</p>${A().kjH()}</div>`;
+  <p class="note">本區通關 ${cl} / ${N}・${all3} 顆星（前 50 關 ${s50} / 150）。★★★ 全對，★★ 答對 7 成以上，★ 答對 5 成以上；血量歸零或答對不到 5 成就算失敗。進度存在這台裝置，登入帳號後會跟著雲端存檔。</p>${A().kjH()}</div>${warnH()}`;
 }
 function result(g) {
   const d = g.dg, R = d.res, z = zone(d.id), N = floors(d.id).length, p = d.tot ? Math.round(d.ok / d.tot * 100) : 0, M = dict(), bad = [...d.bad.keys()].map(w => A().word(w)).filter(Boolean);
   const why = R.s ? '' : R.dead ? '血量歸零了' : R.kill ? `打倒了 Boss，但正確率 ${p}% 不到 50%` : `正確率 ${p}% 不到 50%`;
   return `<div class="dg" style="--zc:${z.color}"><h2>🏰 ${z.label} 第 ${d.n} 關 <span class="note">${e(d.f.name)}</span></h2>
   <div class="empty dgR"><div class="big">${R.s ? '🏆 通關！' : '💀 闖關失敗'}</div><div class="dgBig">${st3(R.s)}</div><p>答對 <b>${d.ok} / ${d.tot}</b> 題・正確率 <b>${p}%</b>・剩餘血量 ${Math.max(0, g.hp)}</p>${why ? `<p>${why}，同一關的單字不會變，再試一次！</p>` : ''}
-  <p>${R.dia ? `首通獎勵 💎 +${R.dia}${R.tk ? R.tkOk ? '・🎟️ +1' : '・🎟️ 1 張（今日免費上限已滿，之後打開闖關頁會補發）' : ''}` : R.s ? `重複挑戰（首通獎勵已領過）${R.s > R.old ? '・刷新最高星數！' : ''}` : ''}　+${g.rew} XP</p></div>
+  <p>${R.dia ? `首通獎勵 💎 +${R.dia}${R.tk ? R.tkN >= R.tk ? `・🎟️ +${R.tk}` : `・🎟️ ${R.tk} 張（今日免費上限已滿，還沒領到的之後打開闖關頁會補發）` : ''}${R.ttl ? `・🏅 稱號「${e(R.ttl)}」` : ''}${R.got < R.dia ? `<br>今日免費鑽石已達 1,000 上限，其中 ${R.dia - R.got} 顆明天起補發` : ''}` : R.s ? `重複挑戰（首通獎勵已領過）${R.s > R.old ? '・刷新最高星數！' : ''}` : ''}　+${g.rew} XP</p></div>
   ${bl(d.id).q ? blessH(d.id) : ''}
   <div class="row dgRb">${R.s && d.n < N ? `<button type="button" class="pri" data-dggo="${d.n + 1}"${bl(d.id).q ? ' disabled' : ''}>${bl(d.id).q ? '先選祝福' : `下一關（${d.n + 1}）▶`}</button>` : ''}<button type="button"${R.s ? '' : ' class="pri"'} data-dggo="${d.n}"${bl(d.id).q ? ' disabled' : ''}>再打一次</button><button type="button" data-dgmap="1">回地圖</button></div>
   ${bad.length ? `<h3>📕 這場答錯的字（${bad.length}）</h3><div class="list">${bad.map(x => `<div class="it"><b>${e(A().full(x.w))}</b> <span class="note">${e(A().pos(x.pos))}</span> ${e(x.zh)}</div>`).join('')}</div>` : ''}${A().overW()}</div>`;
@@ -194,10 +204,12 @@ function entry() {
   if (!cfg()) return ''; const z = zone(sv().z), c = cleared(z.id), N = floors(z.id).length;
   return `<button type="button" class="dgE" data-dgmap="1"><span class="i">🏰</span><span class="x"><b>主線闖關</b><small>${z.label} ${z.name}・${c >= N ? '全部通關' : `第 ${c + 1} 關`}</small></span>${bl(z.id).q ? '<span class="nw">選祝福</span>' : ''}<span class="go">出發 ▶</span></button>`;
 }
+const zoneTo = id => { sv().z = id; sel = 0; page = -1; A().save(); A().render(); };
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-dgz],[data-dgf],[data-dggo],[data-dgpg],[data-dgbl],[data-dgmap]'); if (!b || b.disabled) return; const D = b.dataset;
-  if (D.dgmap) { sel = 0; page = -1; A().leave(); A().go('dungeon'); return; }
-  if (D.dgz) { sv().z = D.dgz; sel = 0; page = -1; A().save(); A().render(); return; }
+  const b = ev.target.closest && ev.target.closest('[data-dgz],[data-dgf],[data-dggo],[data-dgpg],[data-dgbl],[data-dgmap],[data-dgw]'); if (!b || b.disabled) return; const D = b.dataset;
+  if (D.dgmap) { warn = ''; sel = 0; page = -1; A().leave(); A().go('dungeon'); return; }
+  if (D.dgw) { const id = warn; warn = ''; if (D.dgw === 'go' && id) { warned.add(id); zoneTo(id); } else A().render(); return; }
+  if (D.dgz) { if (D.dgz !== zone(sv().z).id && needWarn(D.dgz)) { warn = D.dgz; A().render(); return; } zoneTo(D.dgz); return; }
   if (D.dgf) { sel = +D.dgf; page = Math.floor((sel - 1) / 30); A().render(); return; }
   if (D.dgpg != null) { page = Math.max(0, +D.dgpg); A().render(); return; }
   if (D.dgbl != null) { const g = A().bt(); choose(g && g.dg ? g.dg.id : zone(sv().z).id, D.dgbl); return; }
@@ -235,5 +247,5 @@ const mobDraw = (k, a, b) => `<svg viewBox="0 0 120 140" aria-hidden="true"><ell
 /* Boss 關進場動畫用的標籤：種類（小怪／精英／魔王）、詞綴、AI 難度 */
 function vs(d) { const f = d.f, z = zone(d.id), c = cfg().affixes; const lab = { mob: '小怪', hard: '精英', xhard: '魔王', hell: '大魔王' }[f.k];
   return { tag: `${z.icon} ${z.label}・第 ${d.n} 關`, ai: { mob: '簡單', hard: '困難', xhard: '極難', hell: '地獄' }[f.k] || '', tags: [[lab, f.k === 'hard' ? 'elite' : f.k === 'mob' ? '' : 'boss'], ...f.aff.map(k => [`${c[k].icon} ${c[k].name}`, ''])] }; }
-window.HX_DG = { next, vs, answer, hit, atk, miss, settle, merge, view, result, title, bar, entry, start, floors, words, foe, tier, starsOf, choose, offers, mobSvg, mobs: Object.keys(MOB) };
+window.HX_DG = { payTicket, next, vs, answer, hit, atk, miss, settle, merge, view, result, title, bar, entry, start, floors, words, foe, tier, starsOf, choose, offers, mobSvg, mobs: Object.keys(MOB) };
 })();

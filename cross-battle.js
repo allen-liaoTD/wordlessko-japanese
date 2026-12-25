@@ -12,7 +12,10 @@
 'use strict';
 const RULE = { hp: 100, atk: 10, combo: 2, comboMax: 6, miss: 5, heal: 15, heals: 3, healCd: 3000, low: 30, lowMul: .6 };
 const POLL = 2500, BEAT = 4000, SLOW = 12000, LOST = 30000, ACK = 4000, LONELY = 30000, SAME = 8000, MEET = 12000;
-const LANG = { en: ['英', '英文版'], ja: ['日', '日文版'] };
+const LANG = { en: ['英服', '英文版'], ja: ['日服', '日文版'] };
+const LVN = { en: ['簡單', '普通', '困難', '極難', '地獄'], ja: ['N5', 'N4', 'N3', 'N2', 'N1'] };   // 難度等級 0～4 的名稱
+const range = r => Array.isArray(r) && r.length === 2 && r.every(x => Number.isInteger(x) && x >= 0 && x <= 4) && r[0] <= r[1] ? [r[0], r[1]] : null;
+const dfTxt = (l, r) => (r = range(r)) ? LVN[l][r[0]] + (r[1] > r[0] ? '～' + LVN[l][r[1]] : '') : '';
 const hpOf = (mine, foe) => mine.dead ? 0 : Math.max(0, Math.min(RULE.hp, RULE.hp - foe.dmg - mine.miss + mine.heal));
 const hitOf = (combo, foeHp) => Math.round((RULE.atk + Math.min(RULE.comboMax, Math.max(0, combo - 1) * RULE.combo)) * (foeHp <= RULE.low ? RULE.lowMul : 1));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -48,7 +51,8 @@ const CSS = `
 .xb .x-hp{font-size:14px;line-height:20px;height:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.xb .x-foe .x-hp{text-align:right}
 .xb .x-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#ffe9c9,#ffd9a0);border-radius:16px;padding:16px 6px 4px;overflow:hidden}
 .xb .x-art{transition:transform .15s}.xb .x-me .x-art[data-st=attack]{transform:translateX(10px)}.xb .x-foe .x-art[data-st=attack]{transform:translateX(-10px)}.xb .x-art[data-st=lose]{filter:grayscale(.8);opacity:.7}
-.xb .x-fl{position:absolute;top:4px;font-weight:900;font-size:22px;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:xbUp 1s ease-out both}.xb .x-fl.x-l{left:20%}.xb .x-fl.x-r{right:20%}
+.xb .x-df{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;font-weight:900;line-height:18px;white-space:nowrap;color:var(--ink);background:#fff1ad;box-shadow:0 1px 3px rgba(0,0,0,.25)}.xb .x-stage>.x-df{position:absolute;z-index:2;top:4px;font-size:11px;line-height:16px;pointer-events:none}.xb .x-dq{display:none}body.btOn.btR2 .xb .x-dq{display:block;flex:none}body.btOn.btR2 .xb .x-stage>.x-df{display:none}.xb .x-dl{left:6px}.xb .x-dr{right:46px}
+.xb .x-fl{position:absolute;z-index:3;top:20px;font-weight:900;font-size:22px;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:xbUp 1s ease-out both}.xb .x-fl.x-l{left:20%}.xb .x-fl.x-r{right:20%}
 .xb .x-ft{display:flex;align-items:center;gap:8px;height:52px;margin-top:4px}.xb .x-fw{flex:1;font-size:14px;line-height:1.35;color:var(--sub);max-height:38px;overflow:hidden}.xb .x-pw{position:relative;flex:none}.xb .x-pw button{white-space:nowrap;font-size:15px}
 .xb .x-hot{position:absolute;right:calc(100% + 4px);top:9px;height:30px;line-height:30px;padding:0 10px;border-radius:15px;background:#d92d20;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;animation:xbHot .9s ease-in-out infinite}
 .xb .x-q{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:4px;text-align:center;height:328px}
@@ -72,6 +76,8 @@ body.btOn .xb .x-bars{margin-bottom:4px}body.btOn .xb .x-ft{height:48px}body.btO
 body.btOn .xb .x-ops{gap:var(--g);margin-top:4px;grid-template-rows:repeat(var(--xr,4),var(--o))}body.btOn .xb .x-ops button{height:var(--o)}
 body.btOn.btS .xb .x-ops span{font-size:15px}
 @media (min-width:700px){body.btOn .xb{--xr:2}}body.btOn.btR2 .xb{--xr:2}body.btOn.btR2 .xb .x-ops{grid-template-columns:1fr 1fr}body.btOn.btX .xb .x-stage{padding-block:0}body.btOn.btX .xb{--o:34px}body.btOn.btX .xb .x-ft{height:38px}body.btOn.btX .xb .x-ft button{min-height:36px;height:36px}
+/* 畫面極矮：血量數字疊在血條上，省下的高度留給角色 */
+body.btOn.btX .xb .x-stage .x-art{height:clamp(0px,calc(var(--vh,1dvh)*100 - 176px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}body.btOn.btX .xb .x-hp{position:relative;height:16px;line-height:16px;margin-top:-16px;padding:0 8px;font-size:11px;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}
 .xb .x-h{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.xb .x-qw{position:relative}.xb .x-qw>.x-bk{position:absolute;z-index:3;left:12px;top:10px;margin:0}.xb .x-q>p{padding:0 48px}
 .xb .x-qw>.x-ask{position:absolute;z-index:4;inset:6px 6px auto;top:6px;margin:0;height:52px;max-width:none;width:auto;box-sizing:border-box;justify-content:center;white-space:nowrap}.xb .x-qw>.x-ask[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.xb .x-hit{animation:none}.xb .x-fl{animation-name:none}.xb .x-bar i,.xb .x-art{transition:none}.xb .x-hot,#xbLow{animation:none}#xbLow{opacity:.6}}`;
@@ -85,6 +91,7 @@ function mount(el, o) {
   /* S：一局的全部狀態；gen 每次進房或離開加 1，舊的非同步結果就不會再影響畫面 */
   let S = null, gen = 0, stage = 'lobby', note = '', busy = false, level = levels.length ? levels[0][0] : null, codeIn = '', askT = 0, closing = Promise.resolve(), poseT = {}, dead = false;
 
+  const myDf = () => range(o.range && o.range(level)), df = (l, r, c = '') => { const t = dfTxt(l, r); return t ? `<span class="x-df ${c}">${t}</span>` : ''; };
   const now = () => Date.now(), myHp = () => hpOf(S.me, S.foe), foeHp = () => hpOf(S.foe, S.me);
   const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[x % 31]).join('');
   const rpc = (n, a) => o.client().rpc(n, a);
@@ -157,7 +164,7 @@ function mount(el, o) {
   /* ---------- 同步 ---------- */
   function send(s) {
     if (!s.ch || !s.on) return; const m = o.me(), y = s.me, f = s.foe; s.beat = now();
-    const p = { v: 1, role: s.room.role, lang: o.lang, nm: text(m.n || '玩家', 12), h: m.h, sk: m.sk || '', lv: m.lv, dmg: y.dmg, miss: y.miss, heal: y.heal, heals: y.heals, combo: y.combo, dead: y.dead, sq: y.sq, ack: f.sq, hi: s.seen ? 1 : 0, in: s.G && s.room.role === 'host' && s.start ? s.start - now() : null, w: s.q ? text(s.q.w, 24) : '', echo: s.seen ? [f.dmg, f.miss, f.heal, f.heals, f.sq] : null };
+    const p = { v: 1, role: s.room.role, lang: o.lang, nm: text(m.n || '玩家', 12), h: m.h, sk: m.sk || '', lv: m.lv, df: myDf(), dmg: y.dmg, miss: y.miss, heal: y.heal, heals: y.heals, combo: y.combo, dead: y.dead, sq: y.sq, ack: f.sq, hi: s.seen ? 1 : 0, in: s.G && s.room.role === 'host' && s.start ? s.start - now() : null, w: s.q ? text(s.q.w, 24) : '', echo: s.seen ? [f.dmg, f.miss, f.heal, f.heals, f.sq] : null };
     Promise.resolve(s.ch.send({ type: 'broadcast', event: 'x', payload: p })).catch(() => {});
   }
   function recv(s, p) {
@@ -165,7 +172,7 @@ function mount(el, o) {
     const f = s.foe, y = s.me, first = !s.seen, d0 = f.dmg, m0 = f.miss || 0, h0 = f.heal, q0 = f.sq; s.seen = now();
     for (const k of ['dmg', 'miss', 'heal']) f[k] = Math.max(f[k], int(p[k], 2000)); f.heal = Math.min(f.heal, RULE.heal * RULE.heals);
     f.heals = int(p.heals, RULE.heals); f.combo = int(p.combo, 999); f.sq = Math.max(f.sq, int(p.sq, 1e6)); f.ack = Math.max(f.ack || 0, int(p.ack, 1e6)); f.dead = f.dead || p.dead === true;
-    f.n = text(p.nm || '對手', 12); f.h = String(p.h || 'h0'); f.sk = window.HX_SHOW ? HX_SHOW.clean(p.sk, f.h) : ''; f.lv = int(p.lv, 999) || 1; f.lang = LANG[p.lang] && Object.hasOwn(LANG, p.lang) ? p.lang : f.lang || foeLang; f.w = text(p.w, 24);
+    f.n = text(p.nm || '對手', 12); f.h = String(p.h || 'h0'); f.sk = window.HX_SHOW ? HX_SHOW.clean(p.sk, f.h) : ''; f.lv = int(p.lv, 999) || 1; f.lang = LANG[p.lang] && Object.hasOwn(LANG, p.lang) ? p.lang : f.lang || foeLang; f.df = range(p.df); f.w = text(p.w, 24);
     /* 重新整理後回到同一局：用對手記得的數字接續 */
     if (first && !y.sq && Array.isArray(p.echo)) { const e = p.echo; y.dmg = int(e[0], 2000); y.miss = int(e[1], 2000); y.heal = int(e[2], RULE.heal * RULE.heals); y.heals = int(e[3], RULE.heals); y.sq = int(e[4], 1e6); }
     if (s.room.status !== 'playing') { s.room.status = 'playing'; clock(s); }
@@ -241,7 +248,7 @@ function mount(el, o) {
   const snd = k => { if (o.sound) try { o.sound(k); } catch (e) { /* 音效失敗不影響對戰 */ } };
   function pose(w, st) { const e = $(`.x-stage .x-${w} .x-art`); if (!e || stage !== 'fight') return; const h = w === 'me' ? o.me() : S.foe; e.innerHTML = pic(h.h, st, h.sk); e.dataset.st = st; e.classList.toggle('x-hit', st === 'hurt'); clearTimeout(poseT[w]); if (st !== 'idle') poseT[w] = setTimeout(() => pose(w, 'idle'), 650); }
   function float(c, t, col) { const e = $('.x-stage'); if (!e) return; const f = document.createElement('span'); f.className = 'x-fl x-' + c; f.style.color = col; f.textContent = t; e.appendChild(f); setTimeout(() => f.remove(), 1000); }
-  const bar = (w, n, l) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b></div><div class="x-bar"><i></i></div><div class="x-hp"></div></div>`;
+  const bar = (w, n, l, r) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b>${df(l, r, 'x-dq')}</div><div class="x-bar"><i></i></div><div class="x-hp"></div></div>`;
   function glow(on) { let e = document.getElementById('xbLow'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'xbLow'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } }
   const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function ask2(on) { const a = $('.x-ask'), b = $('.x-bk'); if (!a) return; a.hidden = !on; b.setAttribute('aria-expanded', on); clearTimeout(askT); if (on) askT = setTimeout(() => ask2(false), 5000); }
@@ -261,26 +268,26 @@ function mount(el, o) {
     hud();
   }
   const msg = () => note ? `<p class="x-msg" role="status">${esc(note)}</p>` : '';
-  const duo = (foe) => { const m = o.me(); return `<div class="x-duo"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 答${o.lang === 'ja' ? '日' : '英'}文題</span></div><div class="x-vs">VS</div><div class="x-foe${foe ? '' : ' x-ghost'}"><div class="x-art">${pic(foeLang === 'ja' ? 'h5' : 'h1', 'idle')}</div><b>？</b><span class="x-nt">${tag(foeLang)} 答${foeLang === 'ja' ? '日' : '英'}文題</span></div></div>`; };
+  const duo = (foe) => { const m = o.me(); return `<div class="x-duo"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} ${df(o.lang, myDf())}</span></div><div class="x-vs">VS</div><div class="x-foe${foe ? '' : ' x-ghost'}"><div class="x-art">${pic(foeLang === 'ja' ? 'h5' : 'h1', 'idle')}</div><b>？</b><span class="x-nt">${tag('en')} 或 ${tag('ja')}</span></div></div>`; };
   function paint() {
     if (dead) return; const m = o.me(); if (stage !== 'fight') glow(false);
     if (stage === 'lobby') root.innerHTML = `<div class="x-col"><div class="x-top" style="margin:0">${o.onExit ? `<button type="button" class="x-bk" data-x="exit" aria-label="返回">${ARROW}</button>` : ''}<h2>英日跨服對戰</h2></div>${msg()}${duo()}
-      <p class="x-nt">各答各的題目，打同一場。答對打對手 ${RULE.atk} 血，連對傷害更高；答錯自己扣 ${RULE.miss} 血。跨服不使用角色技能。${o.gb ? '不用登入就能玩。' : ''}</p>
+      <p class="x-nt">各答各的題目，打同一場。答對打對手 ${RULE.atk} 血，連對傷害更高；答錯自己扣 ${RULE.miss} 血。跨服不使用角色技能。只配真人，英服、日服都能一起打。${o.gb ? '不用登入就能玩。' : ''}</p>
       ${levels.length ? `<div class="x-row x-seg" role="group" aria-label="題目難度">${levels.map(([k, n]) => `<button type="button" data-lv="${esc(k)}" aria-pressed="${k === level}">${esc(n)}</button>`).join('')}</div>` : ''}
       <button type="button" class="x-go" data-x="mm">隨機配對</button>
       <div class="x-row"><button type="button" data-x="new">建立房間</button></div>
       <form class="x-row"><input name="code" aria-label="房間代碼" placeholder="輸入房間代碼" autocomplete="off" autocapitalize="characters" maxlength="8" value="${esc(codeIn)}"><button style="flex:none">加入</button></form></div>`;
     else if (stage === 'wait') root.innerHTML = `<div class="x-col"><h2>${S.pairAt ? '找到對手，連線中' : S.mm ? '正在找對手' : '等同學加入'}</h2>${msg()}${window.HX_LOAD ? HX_LOAD.html(S.pairAt ? '找到對手，連線中…' : S.mm ? '正在找對手…' : '等同學加入…') : duo()}
-      ${S.mm ? '<p>會先找另一個版本的玩家，沒有的話就配同版本。</p>' : `<p class="x-code">${esc(S.code)}</p><p class="x-nt" style="text-align:center">請同學在「英日跨服對戰」輸入這組代碼</p><button type="button" data-x="copy">複製代碼</button>`}
+      ${S.mm ? '<p>只配真人。會先找另一個伺服器的玩家，沒有的話就配同伺服器。</p>' : `<p class="x-code">${esc(S.code)}</p><p class="x-nt" style="text-align:center">請同學在「英日跨服對戰」輸入這組代碼</p><button type="button" data-x="copy">複製代碼</button>`}
       <p class="x-nt" role="timer">已等待 <span data-sec>${Math.floor((now() - S.t0) / 1000)}</span> 秒</p>
       ${S.lonely ? '<p class="x-msg">現在可能沒有人在線上，可以繼續等，或晚點再試。</p>' : ''}
-      ${S.lonely && o.onPractice ? '<button type="button" data-x="bot">先和機器人練習</button>' : ''}<button type="button" data-x="quit">取消</button></div>`;
+      <button type="button" data-x="quit">取消</button></div>`;
     else if (stage === 'fight') { const f = S.foe; root.innerHTML = `<i class="arena" hidden></i><h2 class="x-h">英日跨服對戰 <span>${S.mm ? '隨機配對' : '房間 ' + esc(S.code)}</span></h2>
-      <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang)}${bar('foe', f.n, f.lang)}</div>
-      <div class="x-stage"><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
+      <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang, myDf())}${bar('foe', f.n, f.lang, f.df)}</div>
+      <div class="x-stage">${df(o.lang, myDf(), 'x-dl')}${df(f.lang, f.df, 'x-dr')}<div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
       <div class="x-ft"><p class="x-fw" role="status"></p><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></div><div class="x-qw"><button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div><div class="x-q"></div></div>`; ques(); }
     else { const r = S.done, f = S.foe, W = { win: ['你贏了！', 'win', 'lose'], lose: ['你輸了', 'lose', 'win'], draw: ['平手！', 'lose', 'lose'], void: ['不算勝負', 'idle', 'idle'] }[r]; root.innerHTML = `<div class="x-col"><p class="x-res" role="status">${W[0]}</p>${S.why ? `<p class="x-msg">${esc(S.why)}</p>` : ''}
-      <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1], m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} 剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2], f.sk)}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} 剩 ${foeHp()} 血</span></div></div>
+      <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1], m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} ${df(o.lang, myDf())}<br>剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2], f.sk)}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} ${df(f.lang, f.df)}<br>剩 ${foeHp()} 血</span></div></div>
       <p style="text-align:center">答對 ${S.right || 0} 題，答錯 ${S.wrong || 0} 題${S.rew ? `，${esc(S.rew)}` : ''}</p><button type="button" class="x-go" data-x="again">${S.mm ? '再配對一場' : '回到準備畫面'}</button>${S.mm ? '<button type="button" data-x="lobby">回到準備畫面</button>' : ''}${o.words ? o.words(S.words || []) : ''}</div>`; }
     if (o.onStage) o.onStage(stage);
   }
@@ -298,7 +305,6 @@ function mount(el, o) {
       case 'quit': return quit();
       case 'again': { const mm = S.mm; S = null; stage = 'lobby'; return mm ? enter(true) : paint(); }
       case 'lobby': S = null; stage = 'lobby'; return paint();
-      case 'bot': quit(); return o.onPractice();
       case 'exit': return o.onExit();
       case 'copy': return Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(S.code)).then(() => { b.textContent = navigator.clipboard ? '已複製' : '請長按代碼複製'; }, () => { b.textContent = '請長按代碼複製'; });
     }

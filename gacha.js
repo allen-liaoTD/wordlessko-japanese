@@ -142,7 +142,7 @@ function give(item, forceNew) { const g = item.give; let nm = item.name, ic = it
 let tab = 'normal', spinning = false, rot = { normal: 0, xmas: 0 }, pick = '';
 const skip = () => { try { return localStorage.getItem('gcSkip') === '1'; } catch (e) { return false; } };
 function segColors(n, C) { const out = []; for (let i = 0; i < n; i++) { const ban = [out[i - 1], i === n - 1 ? out[0] : null]; out.push(C.find(c => !ban.includes(c)) || C[i % C.length]); } return out; }
-const short = n => n.replace('（洛倫／福德）', '').replace('常駐頭像／頭像框', '頭像／框').replace('通用碎片', '碎片').replace('史詩／傳說', '通用').replace('聖誕造型碎片', '聖誕碎片').replace('聖誕永久造型', '聖誕造型');
+const short = n => n.replace('（洛倫／福德）', '').replace('常駐頭像／頭像框', '頭像／框').replace('通用碎片', '碎片').replace('史詩／傳說', '通用').replace('聖誕造型碎片', '聖誕碎片').replace('聖誕永久造型', '聖誕造型').replace('聖誕限定外觀', '聖誕外觀');
 function wheelH(key) { const it = CFG.pools[key].items, n = it.length, seg = 360 / n, X = key === 'xmas';
   const col = segColors(n, X ? ['#b91c1c', '#15803d', '#d97706', '#7f1d1d'] : ['#fde68a', '#c4b5fd', '#a5f3fc', '#fbcfe8']);
   const bg = it.map((x, i) => `${col[i]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
@@ -283,6 +283,5 @@ const setSkip = v => { try { localStorage.setItem('gcSkip', v ? '1' : '0'); } ca
 /* core：給 skin-slot.js、hero-bag.js 共用的零件 */
 window.HX_GACHA = { xmasOn, core: { owns, grant, baseCos, addDup, dupText, heroName, heroArt, skinArt, bagChip, bagBtn, cos: id => { const c = CFG.cosmetics[id]; if (c) return c; const b = baseCos().find(x => x[0] === id); return b ? { name: b[1], icon: b[2] } : null; }, G, commit, draw, skip, setSkip, esc, sfx: SFX, ok: okBox, spin: v => { spinning = v; }, icon: k => k === 'ticket' ? tIco() : fragIco(k) }, give: giftTicket, freeMax: FREE_MAX, free: n => freeGive(Math.max(0, n | 0), API().today()), freeLeft: () => Math.max(0, FREE_MAX() - freeUsed(API().today())), open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
-/* 網址加 #xmas 直接打開聖誕活動頁（宣傳連結用） */
-if (location.hash === '#xmas') addEventListener('load', () => { try { if (API() && xmasOn()) { HX_GACHA.open('xmas'); go('gacha'); } } catch (e) {} });
+/* 網址的 #xmas 不再自動打開轉盤：一律先進原本的登入／新手／主畫面，要從「抽獎 → 聖誕限定」進去 */
 })();

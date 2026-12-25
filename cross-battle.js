@@ -47,7 +47,7 @@ const CSS = `
 .xb .x-bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .xb .x-who{display:flex;align-items:center;gap:6px;font-size:15px;height:22px}.xb .x-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xb .x-foe .x-who{flex-direction:row-reverse}
 .xb .x-bar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:2px;display:flex}.xb .x-foe .x-bar{flex-direction:row-reverse}
-.xb .x-bar i{background:var(--c);transition:width .25s}.xb .x-bar.x-low i{background:#dc2626}
+.xb .x-bar{position:relative;background:rgba(48,20,10,.55)}.xb .x-bar i{position:relative;background:var(--c);transition:width .1s}.xb .x-bar u{position:absolute;top:0;bottom:0;left:0;background:#fff;transition:width .3s ease-out .35s}.xb .x-foe .x-bar u{left:auto;right:0}.xb .x-bar.x-low i{background:#dc2626}
 .xb .x-hp{font-size:14px;line-height:20px;height:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.xb .x-foe .x-hp{text-align:right}
 .xb .x-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#ffe9c9,#ffd9a0);border-radius:16px;padding:16px 6px 4px;overflow:hidden}
 .xb .x-art{transition:transform .15s}.xb .x-me .x-art[data-st=attack]{transform:translateX(10px)}.xb .x-foe .x-art[data-st=attack]{transform:translateX(-10px)}.xb .x-art[data-st=lose]{filter:grayscale(.8);opacity:.7}
@@ -247,14 +247,14 @@ function mount(el, o) {
   /* ---------- 畫面 ---------- */
   const snd = k => { if (o.sound) try { o.sound(k); } catch (e) { /* 音效失敗不影響對戰 */ } };
   function pose(w, st) { const e = $(`.x-stage .x-${w} .x-art`); if (!e || stage !== 'fight') return; const h = w === 'me' ? o.me() : S.foe; e.innerHTML = pic(h.h, st, h.sk); e.dataset.st = st; e.classList.toggle('x-hit', st === 'hurt'); clearTimeout(poseT[w]); if (st !== 'idle') poseT[w] = setTimeout(() => pose(w, 'idle'), 650); }
-  function float(c, t, col) { const e = $('.x-stage'); if (!e) return; const f = document.createElement('span'); f.className = 'x-fl x-' + c; f.style.color = col; f.textContent = t; e.appendChild(f); setTimeout(() => f.remove(), 1000); }
-  const bar = (w, n, l, r) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b>${df(l, r, 'x-dq')}</div><div class="x-bar"><i></i></div><div class="x-hp"></div></div>`;
+  function float(c, t, col) { const e = $('.x-stage'); if (!e) return; const f = document.createElement('span'); f.className = 'x-fl x-' + c; f.style.color = col; f.textContent = t; e.appendChild(f); setTimeout(() => f.remove(), 1000); if (t[0] === '−' && window.HX_BX) HX_BX.xhit(e, c === 'l' ? 'me' : 'foe'); }
+  const bar = (w, n, l, r) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b>${df(l, r, 'x-dq')}</div><div class="x-bar"><u></u><i></i></div><div class="x-hp"></div></div>`;
   function glow(on) { let e = document.getElementById('xbLow'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'xbLow'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } }
   const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function ask2(on) { const a = $('.x-ask'), b = $('.x-bk'); if (!a) return; a.hidden = !on; b.setAttribute('aria-expanded', on); clearTimeout(askT); if (on) askT = setTimeout(() => ask2(false), 5000); }
   function hud() {
     if (stage !== 'fight' || !S) return;
-    for (const [w, h] of [['me', myHp()], ['foe', foeHp()]]) { const b = $(`.x-bars .x-${w}`); b.querySelector('i').style.width = h + '%'; b.querySelector('.x-bar').classList.toggle('x-low', h <= RULE.low); const c = (w === 'me' ? S.me : S.foe).combo; b.querySelector('.x-hp').textContent = `${h} / ${RULE.hp}${c > 1 ? `・連對 ${c}` : ''}`; }
+    for (const [w, h] of [['me', myHp()], ['foe', foeHp()]]) { const b = $(`.x-bars .x-${w}`); b.querySelector('i').style.width = b.querySelector('u').style.width = h + '%'; b.querySelector('.x-bar').classList.toggle('x-low', h <= RULE.low); const c = (w === 'me' ? S.me : S.foe).combo; b.querySelector('.x-hp').textContent = `${h} / ${RULE.hp}${c > 1 ? `・連對 ${c}` : ''}`; }
     const f = S.foe, n = RULE.heals - S.me.heals; $('.x-fw').textContent = S.slow ? '對手的連線不穩，正在等待…' : S.me.dead ? '正在確認結果…' : f.w ? `${f.n} 正在答：${f.w}` : '';
     const b = $('[data-x=heal]'); b.textContent = `回血藥水 ×${n}`; b.disabled = !S.go || n <= 0 || S.me.dead || myHp() >= RULE.hp || now() < (S.cd || 0);
     const hot = myHp() > 0 && myHp() < RULE.low && n > 0; $('.x-hot').hidden = !hot; $('.x-fw').style.visibility = hot && !S.slow ? 'hidden' : ''; glow(hot);

@@ -53,10 +53,14 @@ function foe(id, n) {
   for (let i = 0; i < (T.affix || 0); i++) o.aff.push(K[(Math.floor(n / 10) + zi + i) % K.length]);
   return o;
 }
-const foeArt = (f, side) => f.mob ? mobSvg(f.mob, f.c1, f.c2) : bossArt(f.h, side);
-function bossArt(h, side) {
+const foeArt = (f, side, st) => f.mob ? mobSvg(f.mob, f.c1, f.c2, st) : bossArt(f.h, side, st);
+/* 發亮的眼睛要跟著頭一起動，數值和 hero-poses.js 的動作表相同 */
+const EYEMV = { attack: 'translate(-10 0) rotate(5 60 130) rotate(2 60 76)', hurt: 'translate(-3 1) rotate(-3 60 130) rotate(-3 60 76)', win: 'translate(-3 2) translate(60 132) scale(.95) translate(-60 -132) rotate(-3 60 76)', lose: 'translate(0 9) translate(0 3) rotate(5 60 76)' };
+function bossArt(h, side, st) {
   const H = A().heroes(), bot = H[h] && H[h][3] && H[h][3].bot, y = bot ? 44 : 50, x = bot ? [50, 70] : [49, 71];
-  return `${ART0(H, side || 'r', 'atk', bot, h, { sk: ['#b9a5ee', '#7b66bd'] })}<svg class="dkE" viewBox="0 0 120 140" aria-hidden="true">${x.map(v => `<ellipse cx="${v}" cy="${y}" rx="9" ry="8" fill="#ff1744" opacity=".35"/><ellipse cx="${v}" cy="${y}" rx="5" ry="4.6" fill="#ff1744"/><circle cx="${v}" cy="${y}" r="1.9" fill="#fff3c4"/>`).join('')}<path d="M${x[0] - 8} ${y - 10}l14 5M${x[1] + 8} ${y - 10}l-14 5" stroke="#1a0010" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  const mv = EYEMV[st], sk = { sk: ['#b9a5ee', '#7b66bd'] }, old = window.__HXSK; let body = '';
+  if (mv && window.HX_POSE) try { window.__HXSK = 1; body = HX_POSE(H, h, st, sk); } finally { window.__HXSK = old; }   // Boss 不戴聖誕帽，和待機圖一致
+  return `${body || ART0(H, side || 'r', 'atk', bot, h, sk)}<svg class="dkE" viewBox="0 0 120 140" aria-hidden="true"><g${body ? ` transform="${mv}"` : ''}>${x.map(v => `<ellipse cx="${v}" cy="${y}" rx="9" ry="8" fill="#ff1744" opacity=".35"/><ellipse cx="${v}" cy="${y}" rx="5" ry="4.6" fill="#ff1744"/><circle cx="${v}" cy="${y}" r="1.9" fill="#fff3c4"/>`).join('')}<path d="M${x[0] - 8} ${y - 10}l14 5M${x[1] + 8} ${y - 10}l-14 5" stroke="#1a0010" stroke-width="3.4" stroke-linecap="round"/></g></svg>`;
 }
 
 /* ---------- 存檔 ---------- */
@@ -96,7 +100,7 @@ function start(id, n) {
   const dg = { id, n, f, k: f.k, deck: A().shuffle(deck), all: deck, pos: 0, x: null, tot: 0, ok: 0, bad: new Map(), fin: 0, ms: f.ms, acc: f.T.acc, carry: 0,
     hpx: Math.round(hp0 * cfg().bless.hp.v / 100 * cnt(id, 'hp')), pot: cfg().bless.pot.v * cnt(id, 'pot') };
   const lv = zone(id).lv;
-  A().start(dg, { n: f.name, h: f.h || '', f: 'fr0', ai: 1, lv: n, diff: lv, hp: f.hp, mx: f.hp, mode: 'atk', ef: {}, pn: f.T.potions, fl: f.k === 'mob' ? 1 : 0, sh: f.aff.includes('shield') ? pick2(cfg().affixes.shield.layers, f) : 0, art: foeArt(f, 'r'), cls: f.h ? ' dk dk-' + f.k : ' mob' }, cfg().bless.shield.v * cnt(id, 'shield'));
+  A().start(dg, { n: f.name, h: f.h || '', f: 'fr0', ai: 1, lv: n, diff: lv, hp: f.hp, mx: f.hp, mode: 'atk', ef: {}, pn: f.T.potions, fl: f.k === 'mob' ? 1 : 0, sh: f.aff.includes('shield') ? pick2(cfg().affixes.shield.layers, f) : 0, art: foeArt(f, 'r'), artF: st => foeArt(f, 'r', st), cls: f.h ? ' dk dk-' + f.k : ' mob' }, cfg().bless.shield.v * cnt(id, 'shield'));
 }
 const pick2 = (a, f) => a[f.T.strong ? 1 : 0];
 /* 中文意思拆開比對：選項裡不放跟正解同義的字（例如「那麼」和「那麼（口語）」） */
@@ -201,7 +205,9 @@ document.addEventListener('click', ev => {
 });
 
 /* ---------- 小怪（18 種原創 SVG，換色使用） ---------- */
-const EY = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y + 1}" r="${r * .55}" fill="#1b1b2f"/>`;
+/* 怪物的眼睛：受傷瞇眼、攻擊生氣、輸了打叉（mobSt 由 mobSvg 設定） */
+let mobSt = 'idle';
+const EY = (x, y, r = 5) => mobSt === 'hurt' ? `<path d="M${x - r} ${y - r * .8}L${x + r * .7} ${y}L${x - r} ${y + r * .8}" stroke="#1b1b2f" stroke-width="${Math.max(2, r * .45)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : mobSt === 'lose' ? `<path d="M${x - r * .8} ${y - r * .8}L${x + r * .8} ${y + r * .8}M${x + r * .8} ${y - r * .8}L${x - r * .8} ${y + r * .8}" stroke="#1b1b2f" stroke-width="${Math.max(2, r * .45)}" stroke-linecap="round"/>` : mobSt === 'win' ? `<path d="M${x - r} ${y + r * .4}q${r} ${-r * 1.5} ${r * 2} 0" stroke="#1b1b2f" stroke-width="${Math.max(2, r * .45)}" fill="none" stroke-linecap="round"/>` : (mobSt === 'attack' ? `<circle cx="${x}" cy="${y}" r="${r * 1.35}" fill="#ff5252" opacity=".55"/>` : '') + `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y + 1}" r="${r * .55}" fill="#1b1b2f"/>`;
 const TH = (x, y, n, w = 6) => Array.from({ length: n }, (_, i) => `<path d="M${x + i * w} ${y}h${w}l-${w / 2} 7z" fill="#fff"/>`).join('');
 const MOB = {
   slime: (a, b) => `<path d="M18 126q-6-62 42-66q48 4 42 66z" fill="${a}"/><path d="M34 88q4-16 18-18" stroke="${b}" stroke-width="6" fill="none" stroke-linecap="round"/>${EY(46, 96, 7)}${EY(74, 96, 7)}<path d="M50 112q10 8 20 0" stroke="#1b1b2f" stroke-width="3" fill="none"/>`,
@@ -223,7 +229,8 @@ const MOB = {
   snake: (a, b) => `<path d="M22 118q38 14 76 0t-10-26-50-4 6-26 26-24" stroke="${a}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M26 119q34 10 68 0" stroke="${b}" stroke-width="4" fill="none" stroke-dasharray="6 7"/><ellipse cx="66" cy="38" rx="25" ry="18" fill="${a}"/>${EY(56, 33, 5)}${EY(76, 33, 5)}<path d="M66 52v12l-5 6M66 64l5 6" stroke="#ff1744" stroke-width="3" fill="none"/>`,
   chest: (a, b) => `<path d="M16 66q0-30 26-32h36q26 2 26 32z" fill="${a}"/><path d="M18 88h84v38H18z" fill="${a}"/><path d="M20 66h80v22H20z" fill="#3b0a0a"/>${TH(22, 66, 12, 6.3)}<path d="M52 82q8-4 16 0l4 26q-12 10-24 0z" fill="#ff5252"/><path d="M36 34v32M84 34v32M36 90v36M84 90v36" stroke="${b}" stroke-width="6"/>${EY(50, 50, 6)}${EY(70, 50, 6)}`
 };
-const mobSvg = (k, a, b) => `<svg viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="131" rx="36" ry="6" fill="rgba(0,0,0,.25)"/>${(MOB[k] || MOB.slime)(a, b)}</svg>`;
+const mobSvg = (k, a, b, st) => { mobSt = st || 'idle'; try { return mobDraw(k, a, b); } finally { mobSt = 'idle'; } };
+const mobDraw = (k, a, b) => `<svg viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="131" rx="36" ry="6" fill="rgba(0,0,0,.25)"/>${(MOB[k] || MOB.slime)(a, b)}</svg>`;
 
 /* Boss 關進場動畫用的標籤：種類（小怪／精英／魔王）、詞綴、AI 難度 */
 function vs(d) { const f = d.f, z = zone(d.id), c = cfg().affixes; const lab = { mob: '小怪', hard: '精英', xhard: '魔王', hell: '大魔王' }[f.k];

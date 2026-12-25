@@ -476,6 +476,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <script src="cross-leaderboard.js"></script>
 <script src="hero-art.js"></script>
 <script src="dungeon.js"></script>
+<script src="kana-strokes.js"></script>
 <script src="kana.js"></script>
 <script src="jlpt.js"></script>
 <script src="word-report.js"></script>
@@ -1034,7 +1035,7 @@ function markRight(w){const o=st.wrong[w];if(!o)return false;const now=Date.now(
 
 /* ---------- header & quests ---------- */
 let qC=null;const qClear=()=>{qC=null};
-function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d.xp,d.new,d.rev,d.qzc,d.wqz,d.battle,d.dgn,d.dg,d.dgb,st.quiz.lv,(st.qDia&&st.qDia.got||[]).length].join('|');if(qC&&qC[0]===qk)return qC[1];due=Math.min(dueList().length,capLeft()),wn=Object.keys(st.wrong).length,learned=all().some(x=>stOf(x.w));
+function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d.xp,d.new,d.rev,d.qzc,d.wqz,d.battle,d.dgn,d.dg,d.dgb,d.kana,st.quiz.lv,(st.qDia&&st.qDia.got||[]).length].join('|');if(qC&&qC[0]===qk)return qC[1];due=Math.min(dueList().length,capLeft()),wn=Object.keys(st.wrong).length,learned=all().some(x=>stOf(x.w));
   const qR=[
     {id:'rev',v:'learn',t:'複習 10 個單字',sub:`今天已複習 ${Math.min(d.rev||0,10)} / 10 個${due?`・還有 ${due} 個到期`:''}`,done:(d.rev||0)>=10||(learned&&!due&&(d.rev||0)>=1),paid:(d.rev||0)>=10||(!due&&(d.rev||0)>=1),xp:'每個 +1~2'},
     {id:'new',v:'learn',t:'學 10 個新單字',sub:`今天已學 ${d.new||0} 個・不限量，想多背就繼續`,done:(d.new||0)>=10,paid:(d.new||0)>=10,xp:'每個 +2'},
@@ -1049,6 +1050,8 @@ function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d
   A('bt5','battle','完成 5 場對戰',5,Math.max(0,(d.battle||0)-(d.dgn||0)),'機器人、同學都可以，輸贏都算；闖關另外計算','每場 +5 起');
   if(window.HX_DG&&window.HX_DAPI){A('dg5','dungeon','主線闖關過 5 關',5,d.dg,'打過的關卡再過一次也算','首通送 💎');A('dgb','dungeon','主線闖關打贏 1 隻 Boss',1,d.dgb,'每 5 關有 1 隻；打贏過的也可以再挑戰','首通送 💎')}
   const hit=qR.filter(x=>qGot(x.id)||(x.id==='wqz'&&!wn)/* 沒有錯題可以打，不擋寶箱 */),cn=hit.length,all0=cn===qR.length;qR.push({id:'box',v:'today',box:1,adv:1,t:'🎁 今日全勤寶箱',n:qR.length,c:cn,sub:'上面全部完成就自動打開',xp:`💎 ${QBOX}`,done:all0,paid:all0});
+  /* 選做：放在寶箱後面，不算進全勤寶箱，也不算在「還有幾項任務」裡 */
+  qR.push({id:'kana',v:'kana',opt:1,t:'完成 1 回合假名練習',sub:'過 1 個假名關卡，或自由練習 10 題',done:(d.kana||0)>=1,paid:(d.kana||0)>=1,xp:'選做'});
   for(const x of qR)if(qGot(x.id))x.done=true;qC=[qk,qR];return qR}
 const QBOX=10;   /* 全勤寶箱的鑽石，每天 1 次 */
 /* 每日任務：每完成一項記在 st.qDia（gacha.js 依此發 2 張抽獎券，不再送鑽石），每項每天只能領一次（要今天真的做過：複習過、打過關卡，自動打勾的不算） */
@@ -1062,7 +1065,7 @@ function header(){const xp=st.xp,l=level(xp),a=lvXp(l),b=lvXp(l+1);
   const left=Math.ceil((new Date(EXAM+'T00:00')-new Date(today()+'T00:00'))/864e5);
   $('chips').innerHTML=`<span class="dia">💎 ${st.dia||0}</span><span>連續 ${streak()} 天</span><span>今日 +${day().xp} XP</span>${left>0?`<span>日檢倒數 ${left} 天</span>`:''}`;
   const set=(id,n)=>{const e=$(id);e.hidden=!n;e.textContent=n};
-  set('dueN',Math.min(dueCount(),capLeft()));set('mbN',mailUnread());if(isOwner){set('aN',ADM.rows.filter(r=>!r.done).length)}$('admTab').hidden=!isOwner||!STAGE;set('wN',Object.keys(st.wrong).length+Object.keys(st.exW||{}).length);set('qN',quests().filter(x=>!x.done&&!x.box).length);
+  set('dueN',Math.min(dueCount(),capLeft()));set('mbN',mailUnread());if(isOwner){set('aN',ADM.rows.filter(r=>!r.done).length)}$('admTab').hidden=!isOwner||!STAGE;set('wN',Object.keys(st.wrong).length+Object.keys(st.exW||{}).length);set('qN',quests().filter(x=>!x.done&&!x.box&&!x.opt).length);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
 function render(){document.body.classList.toggle('btOn',view==='battle'&&(!!BT&&!BT.over||xbFight())&&!!nick());if(STAGE&&!nick()){st.nick='我';if(!st.uid)st.uid=newUid();st.tutDone=1}checkBonus();header();const m=$('main');document.querySelector('nav').hidden=!nick();
   if(!nick()){m.innerHTML=vWelcome();return}
@@ -1222,7 +1225,7 @@ function applyHeroOverrides(rows){if(!Array.isArray(rows))return;let ch=0,seen=[
   for(const id of Object.keys(HERO_SKILL)){if(/^h\d{1,2}$/.test(id)&&!seen.includes(id)&&HERO_OV[id]&&!HERO_OV[id].enabled)delete HERO_SKILL[id]}
   heroDescFix();if(V29)heroOvMeta(rows);if(ch||V29){if(!HEROES[st.eq.h]){st.eq.h='h0';try{save()}catch(e){}}allC=null;try{header()}catch(e){}try{render()}catch(e){}}}
 async function heroOverridesLoad(){if(!cloudClient)return;try{const {data,error}=await cloudClient.from('hero_overrides').select(V29?'id,enabled,stage_only,data,updated_at':'id,enabled,stage_only,data');if(error||!Array.isArray(data))return;applyHeroOverrides(data)}catch(e){}}
-function homeItems(){const n=id=>{const e=$(id);return e&&!e.hidden?e.textContent:''},q=quests(),qd=q.filter(x=>!x.done&&!x.box).length;
+function homeItems(){const n=id=>{const e=$(id);return e&&!e.hidden?e.textContent:''},q=quests(),qd=q.filter(x=>!x.done&&!x.box&&!x.opt).length;
   const L=[['today','📋','今日任務',qd?String(qd):'',!qd],['battle','⚔️','對戰'],['study','📖','學習',n('dueN')],['wrong','📕','錯題本',n('wN')],['list','📚','單字本'],
     ['shop','🛒','商店'],['ach','🏅','成就'],['gacha','🎰','抽獎'],...(window.HX_BAG?[['bag','🎒','背包',(c=>c?String(c>99?'99+':c):'')(HX_BAG.count())]]:[]),['friends','🤝','好友'],['world','🏆','排行榜'],['me','👤','我的資料'],['report','💬','回報建議',n('mN')]];
   if(isOwner&&STAGE)L.push(['admin','🛠️','作者後台',n('aN')]);
@@ -1233,7 +1236,7 @@ async function wrPend(force){if(!isOwner||!cloudClient||!cloudSession)return;if(
   try{const {data,error}=await cloudClient.from('word_reports').select('w').eq('lang','ja').eq('status','pending').limit(2000);if(!error&&Array.isArray(data))v=new Set(data.map(r=>String(r.w||'').toLowerCase())).size}catch(e){}
   if(v!==WRN){WRN=v;if(view==='home')render()}}
 window.addEventListener('pageshow',e=>{if(e.persisted)wrPend(true)});
-function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.done&&!x.box),hk=heroOK(st.eq.h);
+function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.done&&!x.box&&!x.opt),hk=heroOK(st.eq.h);
   const icw=N>13?Math.max(10.5,13-(N-13)*1.1):13;
   /* 圖標邊框跟頭像外框同色：直接讀頭像外框的顏色 */
   let frb='linear-gradient(#fff,#fff)',frs='0 0 0 transparent';try{const fs=getComputedStyle($('ava'));if(fs.backgroundImage&&fs.backgroundImage!=='none')frb=fs.backgroundImage;if(fs.boxShadow&&fs.boxShadow!=='none')frs=fs.boxShadow}catch(e){}
@@ -1243,7 +1246,7 @@ function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.d
    <p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p></div>`}
 /* ---------- 點主角：張嘴說一句日常日文（有中文），換表情、做動作，會依你的進度說不同的話 ---------- */
 let heroLast=-1,heroTaps=[],heroT=0;
-function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=Math.min(dueList().length,capLeft()),sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done&&!x.box).length,
+function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=Math.min(dueList().length,capLeft()),sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done&&!x.box&&!x.opt).length,
   days=Math.ceil((new Date(EXAM+'T00:00')-new Date(today()+'T00:00'))/864e5),L=[];
   L.push(h>=5&&h<11?[`おはよう、${nm}！`,`早安，${nm}！`,'happy','jump']:h<17&&h>=11?[`こんにちは、${nm}！`,`午安，${nm}！`,'happy','wave']:h<23&&h>=17?[`こんばんは、${nm}！勉強の準備はいい？`,`晚安，${nm}！準備好讀書了嗎？`,'wink','nod']:[`もう遅いよ、${nm}。ちゃんと寝てね！`,`很晚了，${nm}，別忘了睡覺！`,'surp','wiggle']);
   if(due)L.push([`今日は ${due} 個の単語を復習しよう。`,`你今天有 ${due} 個字要複習喔！`,'surp','jump']);
@@ -1266,7 +1269,7 @@ function heroTap(btn){const now=Date.now();heroTaps=heroTaps.filter(t=>now-t<250
   const talkMs=Math.max(1100,en.length*(own?230:75));setTimeout(()=>{if(btn.isConnected)btn.classList.remove('talk')},talkMs);
   heroT=setTimeout(()=>{if(btn.isConnected)btn.className='fig herob';if(bub&&bub.isConnected)bub.hidden=true},talkMs+2200)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#heroB');if(b)heroTap(b)});
-function go(v){if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
+function go(v){if(v==='kana'){go('quiz');qzTab='kana';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
 /* v2.20：可拖曳的回首頁浮動按鈕；答題與主畫面隱藏，放開後吸附左右邊並記住高度 */
 /* 懸浮鈕看情境：對戰、關卡中和主畫面＝靜音鈴鐺（bgm.js）；其他頁面＝房子，點開選「靜音」或「回主畫面」 */
 function fhSync(){const c=document.body.classList,lv=!!document.querySelector('#main .lvTop'),hide=view==='home'||c.contains('btOn')||lv||!nick(),b=$('floatHome');c.toggle('lvOn',lv);c.toggle('fhOn',!hide);if(b){b.hidden=hide;if(hide)fhMenu(false)}}
@@ -1312,7 +1315,7 @@ document.addEventListener('change',e=>{if(e.target.id==='fastMode'){st.fast=e.ta
 function vToday(){const d=day(),g=growGain(d.xp),q=quests(),pn=POOL.filter(x=>x.src===today()).length;
   return `
   ${pn?`<div class="banner">🌙 系統今天凌晨新增了 <b>${pn}</b> 個生字，已經混進新單字和生字關卡裡（單字本可以篩「每日新增」）。</div>`:''}<h2>今日任務</h2>${loginH()}${rngH()}<p class="note">今日 ${Math.min(d.xp,GOAL)} / ${GOAL} XP</p><div class="goal"><i style="width:${Math.min(100,d.xp/GOAL*100)}%"></i></div>
-  ${[['基礎','約 10 分鐘',q.filter(x=>!x.adv)],['進階','再約 50 分鐘',q.filter(x=>x.adv)]].map(([h,tm,L])=>`<div class="qH"><b>${h}</b><span class="note">${tm}・完成 ${L.filter(x=>x.done).length} / ${L.length}</span></div><div class="quest">${L.map(x=>`<button type="button" class="q${x.done?' done':''}" data-go="${x.v}"><span class="ck">${x.done?'✓':''}</span><span class="tt">${x.t}<br><span class="note">${esc(x.sub)}</span>${x.n&&!x.done?`<span class="nbP"><i style="width:${Math.round(x.c/x.n*100)}%"></i></span><span class="note">${x.c} / ${x.n}</span>`:''}</span><span class="xp">${x.xp}<br><span class="note">${qGot(x.id)?`🎟️${TK_QUEST} 已領`:`完成送 🎟️${TK_QUEST}`}</span></span></button>`).join('')}</div>`).join('')}
+  ${[['基礎','約 10 分鐘',q.filter(x=>!x.adv&&!x.opt)],['進階','再約 50 分鐘',q.filter(x=>x.adv)],['選做','想學五十音再做・不影響全勤寶箱',q.filter(x=>x.opt)]].map(([h,tm,L])=>`<div class="qH"><b>${h}</b><span class="note">${tm}・完成 ${L.filter(x=>x.done).length} / ${L.length}</span></div><div class="quest">${L.map(x=>`<button type="button" class="q${x.done?' done':''}" data-go="${x.v}"><span class="ck">${x.done?'✓':''}</span><span class="tt">${x.t}<br><span class="note">${esc(x.sub)}</span>${x.n&&!x.done?`<span class="nbP"><i style="width:${Math.round(x.c/x.n*100)}%"></i></span><span class="note">${x.c} / ${x.n}</span>`:''}</span><span class="xp">${x.xp}<br><span class="note">${qGot(x.id)?`🎟️${TK_QUEST} 已領`:`完成送 🎟️${TK_QUEST}`}</span></span></button>`).join('')}</div>`).join('')}
   <div class="stat"><div><b>${d.new||0}</b>今天新學</div><div><b>${d.rev||0}</b>今天複習</div><div><b>${all().filter(x=>stOf(x.w)).length}</b>已學／字庫 ${all().length}</div><div><b>${Object.keys(st.wrong).length}</b>錯題</div></div>
   <p class="note">建議順序：背單字（先複習再學新字）→ 測驗關卡 → 主線闖關 → 對戰 → 錯題關卡。時間不夠，先做基礎就好；今天做過的都會累積。背單字和關卡都不限次數。</p>
   `}
@@ -1395,7 +1398,7 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=wrongList().length;
 let qzTab='free';
 const qzTabs=on=>`<div class="seg qz3" role="group" aria-label="測驗關卡分頁">${[['kana','あ 假名'],['dg','🗺️ 劇情闖關'],['free','🏷️ 自由篩選']].map(([k,t])=>`<button type="button" data-qzt="${k}" class="${k===on?'on':''}" aria-pressed="${k===on}">${t}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qzt]');if(!b)return;const k=b.dataset.qzt;if(k==='dg'){if(view!=='dungeon')go('dungeon')}else{if(view!=='quiz')go('quiz');qzTab=k;render()}});
-window.HX_KAPI={render:()=>render(),speak:w=>speak(w),top:(t,o)=>lvTopH(t,o),suffix:LSKEY==='japub1'?'':'_'+LSKEY};
+window.HX_KAPI={render:()=>render(),speak:w=>speak(w),top:(t,o)=>lvTopH(t,o),st:()=>st,day,save:()=>{save();header()},pop,ready:()=>!!nick()&&!cloudLoading&&(!cloudSession||cloudReady),suffix:LSKEY==='japub1'?'':'_'+LSKEY};
 function vQuiz(){if(qz&&qz.mode==='level')return qz.done?vQuizEnd():vQuizBody();
   if(qzTab==='kana'&&window.HX_KANA)return (HX_KANA.busy()?'':'<h2>測驗關卡</h2>'+qzTabs('kana'))+HX_KANA.view();
   const s=st.quiz,wn=wrongList().length,d=day();

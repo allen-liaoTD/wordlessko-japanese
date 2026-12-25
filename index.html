@@ -837,7 +837,7 @@ wealth|n.|財富|Health is more important than wealth.|健康比財富更重要�
 weigh|v.|秤重|How much does your suitcase weigh?|你的行李箱有多重？
 worth|adj.|值得的|This museum is worth visiting.|這間博物館很值得去。`})();
 const DIFF_BASE={"absent":0,"accept":0,"active":0,"add":0,"address":0,"adult":0,"advice":0,"afraid":0,"agree":0,"allow":0,"arrive":0,"basic":0,"bill":0,"borrow":0,"burn":0,"business":0,"busy":0,"calm":0,"cash":0,"chance":0,"change":0,"cheap":0,"check":0,"choice":0,"common":0,"company":0,"compare":0,"continue":0,"cost":0,"count":0,"decide":0,"difference":0,"difficult":0,"direction":0,"discuss":0,"download":0,"enjoy":0,"enough":0,"example":0,"exercise":0,"expect":0,"expensive":0,"explain":0,"fail":0,"famous":0,"fill":0,"final":0,"follow":0,"foreign":0,"form":0,"free":0,"goal":0,"guess":0,"healthy":0,"helpful":0,"holiday":0,"honest":0,"huge":0,"imagine":0,"interest":0,"invite":0,"item":0,"language":0,"lend":0,"lose":0,"market":0,"meeting":0,"member":0,"message":0,"mistake":0,"modern":0,"moment":0,"notice":0,"offer":0,"order":0,"own":0,"pack":0,"pay":0,"plan":0,"popular":0,"possible":0,"practice":0,"prepare":0,"present":0,"price":0,"promise":0,"protect":0,"public":0,"reach":0,"reason":0,"receive":0,"relax":0,"repair":0,"reply":0,"report":0,"return":0,"save":0,"serious":0,"service":0,"share":0,"spend":0,"store":0,"surprise":0,"total":0,"tourist":0,"traffic":0,"trouble":0,"useful":0,"waste":0,"achieve":2,"admire":2,"advertisement":2,"ancient":2,"announce":2,"anxious":2,"apologize":2,"appointment":2,"appreciate":2,"apply":2,"approach":2,"argue":2,"arrange":2,"attend":2,"attitude":2,"attract":2,"audience":2,"available":2,"average":2,"aware":2,"balance":2,"benefit":2,"brand":2,"budget":2,"cancel":2,"career":2,"challenge":2,"citizen":2,"comfortable":2,"communicate":2,"competition":2,"complain":2,"concern":2,"confident":2,"confirm":2,"connect":2,"consider":2,"contact":2,"contain":2,"convenient":2,"conversation":2,"courage":2,"crowded":2,"customer":2,"damage":2,"decrease":2,"degree":2,"delay":2,"demand":2,"depend":2,"economy":2,"effort":2,"electricity":2,"employ":2,"encourage":2,"environment":2,"equal":2,"especially":2,"examine":2,"exchange":2,"familiar":2,"finance":2,"flight":2,"focus":2,"frequent":2,"gain":2,"graduate":2,"handle":2,"ignore":2,"immediately":2,"improve":2,"income":2,"independent":2,"influence":2,"injure":2,"instead":2,"interview":2,"invest":2,"knowledge":2,"limit":2,"loan":2,"local":2,"manage":2,"measure":2,"method":2,"opportunity":2,"organize":2,"patient":2,"permit":2,"pollution":2,"positive":2,"prevent":2,"private":2,"profit":2,"provide":2,"purpose":2,"quantity":2,"realize":2,"recently":2,"recommend":2,"reduce":2,"remind":2,"rent":2,"request":2,"require":2,"reserve":2,"responsible":2,"review":2,"risk":2,"sale":2,"satisfy":2,"schedule":2,"staff":2,"stock":2,"suggest":2,"supply":2,"survey":2,"tax":2,"technology":2,"temperature":2,"transfer":2,"upset":2,"valuable":2,"warn":2,"wealth":2,"credit card":2,"anniversary":3,"annual":3,"bargain":3,"deposit":3,"receipt":3,"refund":3,"shipping":3};
-const LV=['N5','N4','N3','N2','N1'],lvOf=x=>{const l=Number(x&&x.lv);return Number.isInteger(l)&&l>=0&&l<=4?l:1},dlH=(x,btn)=>btn?`<button type="button" class="dl dl${lvOf(x)}" data-dl="${esc(x.w)}" title="點一下換難度" style="min-height:30px;padding:2px 10px">${LV[lvOf(x)]}</button>`:`<span class="dl dl${lvOf(x)}">${LV[lvOf(x)]}</span>`;
+const LV=['N5','N4','N3','N2','N1'],lvOf=x=>{const l=Number(x&&x.lv);return Number.isInteger(l)&&l>=0&&l<=4?l:1},dlH=(x,btn)=>btn?`<button type="button" class="dl dl${lvOf(x)}" ${isOwner&&!x.own?`data-edw="${esc(eid(x))}" title="點一下打開修改"`:`data-dl="${esc(x.w)}" title="點一下換難度"`} style="min-height:30px;padding:2px 10px">${LV[lvOf(x)]}</button>`:`<span class="dl dl${lvOf(x)}">${LV[lvOf(x)]}</span>`;
 const BASE=WORDS_RAW.split('\n').map(l=>l.split('|')).filter(x=>x[0]).map(x=>({w:x[0].trim(),pos:(x[1]||'').trim(),zh:(x[2]||'').trim(),lv:DIFF_BASE[x[0].trim()]??(x[6]!==''&&x[6]!=null&&isFinite(+x[6])?Math.max(0,Math.min(4,+x[6])):1),ex:(x[3]||'').trim(),exz:(x[4]||'').trim(),tags:(x[5]||'日常高頻').split(',').map(t=>t.trim()).filter(Boolean)}));
 const EXAM='2027-07-04',LSKEY=TESTQ?(STAGE?'ja1test':'jatest'):(STAGE?'ja1':'japub1'),GROW_SHEET='1hvRjlR2GXkIcMwxI1jZetG-opW9Py-GuIsxLVNoqTz4',GROW_URL='https://claude.ai/artifact/K6gDYeQSXszNb1NRXUDgWb',N1_URL='https://claude.ai/artifact/9krU8My2DX48fB2Dz2NRB5',GSRV='Google Sheets';
 /* Google 表單：作者建好表單後填入（預先填入連結裡的 entry 編號）。沒填時，回報改成「複製內容」。 */
@@ -859,6 +859,8 @@ let st=DEF_ST(),view='home',sess=null,qz=null,wc=null,listQ='',listF='all',arm='
 let POOL=[],isOwner=false;
 /* 全部單字：結果會暫存，字庫、自己加的字或難度調整有變才重算（以前每次都重新比對重複字，字越多越卡） */
 let allC=null,allK=null;
+/* 管理員改了難度：「JLPT N5」這類標籤跟著換，用目標標籤篩選才會一致（主線闖關看原始字庫，關卡不變） */
+const lvTag=(T,lv)=>Number.isInteger(lv)&&Array.isArray(T)&&T.some(t=>/^JLPT N\d$/.test(t))?['JLPT '+LV[lv],...T.filter(t=>!/^JLPT N\d$/.test(t))]:T;
 const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.stringify(st.zhOv):'')+(st.sugQ?st.sugQ.length:''),cu=st.custom||[];
   if(allC&&allK&&allK[0]===POOL&&allK[1]===POOL.length&&allK[2]===cu&&allK[3]===cu.length&&allK[4]===lv&&allK[5]===st)return allC.slice();
   const seen=new Map(),out=[],Z=st.zhOv||{},Lo=st.lvOv||{},SQ=new Set((st.sugQ||[]).map(x=>x.w));
@@ -866,7 +868,7 @@ const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.strin
     /* 同一個字出現第二次（作者的正式修改）：蓋過中文、難度，位置不變 */
     if(seen.has(k)){const i=seen.get(k),o=out[i];out[i]={...o,zh:x0.zh||o.zh,lv:x0.lv!=null?x0.lv:o.lv,pos:x0.pos||o.pos,ex:o.ex||x0.ex,exz:o.exz||x0.exz};continue}seen.set(k,out.length);out.push(x0)}
   for(let i=0;i<out.length;i++){const x=out[i],w=x.w;if(Z[w]!=null||Lo[w]!=null||SQ.has(w)){out[i]={...x,zh:Z[w]!=null?Z[w]:x.zh,lv:Lo[w]!=null?Lo[w]:x.lv,ed:SQ.has(w)?(Z[w]==null&&Lo[w]==null?2:1):0}}}
-  if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,k0:y.w,w:dw||y.w,lv:Number.isInteger(o.lv)?o.lv:y.lv,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags}}
+  if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,k0:y.w,w:dw||y.w,lv:Number.isInteger(o.lv)?o.lv:y.lv,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:lvTag(Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags,o.lv)}}
   }
   if(window.HX_WR&&window.HX_WAPI)HX_WR.filter(out,WOV);
   allC=out;allK=[POOL,POOL.length,cu,cu.length,lv,st];return out.slice()};
@@ -1457,7 +1459,7 @@ const eid=x=>x.k0||x.w,byE=id=>all().find(x=>eid(x)===id);
 const canEd=x=>isOwner||!!(x&&x.own),edBtn=x=>canEd(x)?`<button type="button" data-edw="${esc(eid(x))}">${editW===eid(x)?'取消':'✏️ 修改'}</button>`:window.HX_WR?HX_WR.btn(x.w):'';
 const myEdit=w=>(st.sugQ||[]).find(x=>x.w===w);
 function editH(x){return `<form class="edf" data-edf="${esc(eid(x))}" style="margin-top:8px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 7em">${isOwner?`<input id="ed_w" maxlength="60" value="${esc(x.w)}" aria-label="日文單字" placeholder="日文單字（可改拼字或大小寫，例如 Internet）" autocomplete="off" autocapitalize="off" spellcheck="false" style="grid-column:1/-1;font-weight:700">`:''}<input id="ed_z" maxlength="40" value="${esc(x.zh)}" aria-label="中文解釋" placeholder="中文解釋，兩個意思用「；」隔開"><select id="ed_l" aria-label="難度">${LV.map((n,i)=>`<option value="${i}"${lvOf(x)===i?' selected':''}>${n}</option>`).join('')}</select>
-  <div class="row" style="grid-column:1/-1"><button type="submit" class="pri">儲存</button><button type="button" id="edX">取消</button><span class="note">${STAGE&&isOwner?'你是作者：儲存後直接變成正式版。':isOwner?'你是作者：日文、中文、難度會直接寫入 Supabase 正式覆寫（word_overrides），失敗會顯示真正原因。':'這是你自己加的字，只有你的單字本會改。'}</span></div></form>`}
+  <div class="row" style="grid-column:1/-1"><button type="submit" class="pri">儲存</button><button type="button" id="edX">取消</button><span class="note">${STAGE&&isOwner?'你是作者：儲存後直接變成正式版。':isOwner?'你是作者：儲存後，日文、中文、難度都會同步給所有玩家（對方重新整理後看到）。':'這是你自己加的字，只有你的單字本會改。'}</span></div></form>`}
 let listN=120;
 function vList(){const q=listQ.trim().toLowerCase(),A=(listF==='daily'?all().slice().sort((a,b)=>String(b.src||'').localeCompare(String(a.src||''))):all()).filter(x=>inTarget(x)&& (listD==='all'||String(lvOf(x))===listD)&&(listF==='all'||(String(stOf(x.w))===listF&&(listF!=='2'||listP==='all'||String(pfS(st.cards[x.w]))===listP))||(listF==='own'&&x.own)||(listF==='mine'&&x.ed)||(listF==='daily'&&x.src)||(listF==='wrong'&&st.wrong[x.w])||(listF==='exam'&&exCount(x.w)>0))&&(!q||(x.w+' '+x.zh).toLowerCase().includes(q)));
   const f=(k,l)=>`<button type="button" data-lf="${k}"${listF===k?' class="on"':''}>${l}</button>`;
@@ -1483,6 +1485,13 @@ async function woSaveRpc(p){if(!cloudClient)throw new Error('雲端未連線，�
     const {data,error}=await cloudClient.from('word_overrides_ja').upsert(p,{onConflict:'w'}).select('*').maybeSingle();
     if(error)throw error;if(!data||!data.w)throw new Error('資料庫沒有寫入任何資料（可能沒有管理員權限或登入已過期）');return data}
   throw (r.error||new Error('寫入失敗'));}
+/* 寫入管理員的修改：先存文字，再存難度（同 admin.html）。難度跟「其他玩家現在看到的」不同才寫，沒動過的字維持跟著字庫走 */
+const lvPub=key=>{const o=(WOV||{})[key];if(o&&Number.isInteger(o.lv))return o.lv;const b=BASE.find(x=>x.w.toLowerCase()===key);return b?lvOf(b):null};
+async function woSave(row,lv,w){let saved=await woSaveRpc(row);applyWov(saved);
+  if(Number.isInteger(lv)&&lv>=0&&lv<=4&&lv!==lvPub(row.w)){const {data,error}=await cloudClient.from('word_overrides_ja').update({lv,updated_at:new Date().toISOString()}).eq('w',row.w).select('*').maybeSingle();
+    if(error||!data||data.lv!==lv)throw {part:'文字已同步，但難度沒有存到，請再按一次儲存。'+(error?woErrMsg(error):'如果還是不行，請重新登入管理員帳號')};saved=data;applyWov(saved)}
+  if(lvPub(row.w)!=null){if(st.lvOv&&st.lvOv[w]!=null){const o={...st.lvOv};delete o[w];st.lvOv=o}}else st.lvOv={...(st.lvOv||{}),[w]:lv};/* 自己加的字不在正式字庫，難度記在自己的進度 */
+  save();allC=null;return saved}
 function saveEdit(id,zh,lv,disp){const x=byE(id);if(!x)return;const w=eid(x);if(!canEd(x)){editW='';render();toast('單字有問題請按紅色三角形回報');return}zh=String(zh||'').trim().slice(0,40);if(!zh){toast('中文不能空白');return}
   if(isOwner&&!STAGE){ /* 作者：直接寫入 Supabase word_overrides，所有玩家重新載入即同步 */
     if(!cloudClient||!cloudSession){toast('請先用管理員帳號登入，再修改正式單字');return}
@@ -1490,7 +1499,7 @@ function saveEdit(id,zh,lv,disp){const x=byE(id);if(!x)return;const w=eid(x);if(
     if(!dw.trim()){toast('單字不能空白');return}
     if(dw!==x.w&&all().some(y=>y!==x&&eid(y)!==w&&y.w.toLowerCase()===dw.toLowerCase())){toast(`單字本已經有「${dw}」了，請用別的寫法`);return}
     const row={w:key,pos:o.pos||null,zh,ex:o.ex||null,exz:o.exz||null,tags:Array.isArray(o.tags)?o.tags:null,disabled:!!o.disabled,w_display:dw===w?null:dw};
-    (async()=>{try{const saved=await woSaveRpc(row);applyWov(saved);st.lvOv={...(st.lvOv||{}),[w]:lv};save();editW='';allC=null;render();toast(`✓ 已同步「${saved.w_display||saved.w}」（所有玩家重整後套用）`)}catch(e){toast('同步失敗：'+woErrMsg(e))}})();
+    (async()=>{try{const saved=await woSave(row,lv,w);if(editW===id)editW='';render();toast(`✓ 已同步「${saved.w_display||saved.w}」${LV[lvOf(byE(id))]}（所有玩家重整後套用）`)}catch(e){render();toast(e&&e.part||'同步失敗：'+woErrMsg(e))}})();
     return}
   if(STAGE&&isOwner){officialEdit(w,x.pos,zh,lv,x.ex||'',x.exz||'');editW='';render();toast(`已改好 ${w}（正式版，下一次同步後同學也會看到）`);return}
   st.zhOv={...(st.zhOv||{}),[w]:zh};st.lvOv={...(st.lvOv||{}),[w]:lv};
@@ -2869,8 +2878,8 @@ async function btWordSave(w,zh,pos,lv){if(!isOwner){toast('只有管理員可以
   if(!cloudClient||!cloudSession){toast('✗ 修改失敗：請先用管理員帳號登入');return}
   const x0=byW(w),key=String(x0?eid(x0):w).toLowerCase(),o=(WOV&&WOV[key])||{};
   const row={w:key,pos:pos||o.pos||null,zh,ex:o.ex||null,exz:o.exz||null,tags:Array.isArray(o.tags)?o.tags:null,disabled:!!o.disabled,w_display:o.w_display||null};
-  try{const saved=await woSaveRpc(row);applyWov(saved);st.lvOv={...(st.lvOv||{}),[w]:lv};save();btWEdit='';allC=null;render();toast(`✓ 修改成功：${saved.w_display||saved.w} ＝ ${saved.zh}（所有玩家重整後套用）`)}
-  catch(e){toast('✗ 修改失敗：'+woErrMsg(e))}}
+  try{const saved=await woSave(row,lv,x0?eid(x0):w);btWEdit='';render();toast(`✓ 修改成功：${saved.w_display||saved.w} ＝ ${saved.zh}（所有玩家重整後套用）`)}
+  catch(e){toast('✗ '+(e&&e.part||'修改失敗：'+woErrMsg(e)))}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bht],[data-bwe]');if(!b)return;
   if(b.dataset.bht){btHistTab=b.dataset.bht;btWEdit='';render();return}
   if(b.dataset.bwe!=null){btWEdit=btWEdit===b.dataset.bwe?'':b.dataset.bwe;render();if(btWEdit)setTimeout(()=>{const i=document.getElementById('bw_z');i&&i.focus()},0)}});

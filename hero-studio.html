@@ -478,7 +478,7 @@
       <button class="btn btn-primary" id="btnTestTop" title="以新分頁開啟獨立測試模式（只有管理員可測試）">🧪 獨立測試此角色</button>
       <button class="btn" id="btnCloudLoad" title="從 Supabase 讀回最新存檔">☁️ 從雲端載入</button>
       <button class="btn" id="btnExport">匯出 heroes.json</button>
-      <button class="btn" id="btnExportGame" title="只含遊戲需要的 name／price／desc／tags／difficulty／style">匯出遊戲用 heroes.json</button>
+      <button class="btn" id="btnExportGame" title="只含遊戲需要的 name／price／desc／story／tags／difficulty／style">匯出遊戲用 heroes.json</button>
       <button class="btn btn-sm" id="btnReset" title="還原為預設範例資料">重設範例</button>
     </div>
   </header>
@@ -533,6 +533,7 @@
     <div id="pubMsg" style="font-size:13px;min-height:18px;"></div>
     <div class="modal-actions">
       <button class="btn" id="pubReload">重新讀取</button>
+      <button class="btn" id="pubPullAll" title="用 data/heroes.json＋雲端已上架內容更新編輯器">⬇️ 從遊戲重新載入</button>
       <button class="btn btn-primary" id="pubClose">關閉</button>
     </div>
   </div>
@@ -697,7 +698,7 @@ window.HS_MAIN=function () {
   function normalizeHero(h) {
     const def = {
       id: "h_new", name: "未命名角色", enabled: true, stage_only: false, rarity: "common", price_diamonds: 100,
-      desc: "", tags: [], difficulty: 0,
+      desc: "", story: "", tags: [], difficulty: 0,
       theme: { primary: "#f59e0b", secondary: "#fde68a", weapon_key: "", hair: "", cape: "", em: "", acc: "", long: false, skirt: false, nocape: false, tail: false, bot: false, sk0: "", sk1: "" },
       assets: { cover: "", avatar: "", svg_id: "", actions: { idle: "", attack: "", hurt: "", win: "", lose: "" } },
       stats: { hp: 100, base_atk: 15, potions: 3, dmg_reduce_pct: 0, crit_chance_pct: 0, crit_mult: 1.5, bonus_time_sec: 0, easy_swap_count: 0 },
@@ -808,7 +809,7 @@ window.HS_MAIN=function () {
     const hex = v => (typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v)) ? v : "";
     const sk = Array.isArray(st.sk) ? st.sk : [];
     return normalizeHero({
-      id, name: String((g && g.name) || id), price_diamonds: Number((g && g.price) || 0), desc: String((g && g.desc) || ""),
+      id, name: String((g && g.name) || id), price_diamonds: Number((g && g.price) || 0), desc: String((g && g.desc) || ""), story: String((g && g.story) || ""),
       tags: Array.isArray(g && g.tags) ? g.tags.map(String) : [], difficulty: Number(g && g.difficulty) || 0,
       rarity: "common",
       theme: { primary: hex(st.c1), secondary: hex(st.c2), weapon_key: "", hair: hex(st.hair), cape: hex(st.cape), em: hex(st.em),
@@ -931,7 +932,7 @@ window.HS_MAIN=function () {
   }
   function cloudBoot() { if (hadCloudCheck || !window.HS_SB) return; hadCloudCheck = true; cloudLoad(true); }
 
-  /* 匯出遊戲用 heroes.json（遊戲只讀 name／price／desc／tags／difficulty／style） */
+  /* 匯出遊戲用 heroes.json（遊戲只讀 name／price／desc／story／tags／difficulty／style） */
   function exportGame() {
     const bad = data.heroes.filter(h => !/^h\d{1,2}$/.test(h.id)).map(h => h.id);
     if (bad.length) { alert("以下角色 ID 不是 h＋數字（例如 h12），遊戲讀不到，請先修正：\n" + bad.join("、")); return; }
@@ -943,7 +944,8 @@ window.HS_MAIN=function () {
       if (t.acc) st.acc = t.acc;
       if (t.long) st.long = 1; if (t.skirt) st.skirt = 1; if (t.nocape) st.nocape = 1; if (t.tail) st.tail = 1; if (t.bot) st.bot = 1;
       if (hx(t.sk0) && hx(t.sk1)) st.sk = [t.sk0, t.sk1];
-      out[h.id] = { name: h.name, price: Number(h.price_diamonds) || 0, desc: h.desc || "", tags: (h.tags || []).filter(t => t && !/^(對戰|測試中|預設角色)$/.test(t)), difficulty: Math.min(5, Math.max(1, Math.round(Number(h.difficulty)) || 3)), style: st };
+      const gp = gamePayload(h); delete gp.skill; { const sty = String(h.story || (HSTY[h.id] && HSTY[h.id].story) || "").trim().slice(0, 600); if (sty) gp.story = sty; }   /* 匯出的是完整 heroes.json：每隻都帶故事 */   /* v2.33：和「同步到正式版」同一套規則（標籤最多 3 個、8 字內；難度 1～5） */
+      out[h.id] = gp;
     });
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "heroes.json";
@@ -968,6 +970,9 @@ window.HS_MAIN=function () {
     /* v2.29：定位標籤、上手難度也一起同步（遊戲只收 8 字以內、最多 3 個，「對戰／測試中／預設角色」是編輯器內部標記不送） */
     const tags = (h.tags || []).map(String).map(t => t.trim()).filter(t => t && t.length <= 8 && !/^(對戰|測試中|預設角色)$/.test(t)).slice(0, 3);
     const out = { name: h.name, price: Number(h.price_diamonds) || 0, desc: h.desc || "", tags, difficulty: Math.min(5, Math.max(1, Math.round(Number(h.difficulty)) || 3)), style: sx };
+    /* 角色故事：有填才送（留空＝遊戲用內建故事），最多 600 字 */
+    const story = String(h.story || "").trim().slice(0, 600), story0 = String((HSTY[h.id] && HSTY[h.id].story) || "").trim();
+    if (story && story !== story0) out.story = story;   /* 和 heroes.json 內建故事一樣就不送，雲端只存作者改過的 */
     const sk = h.skill;
     if (sk && typeof sk === "object" && sk.type && sk.type !== "none") out.skill = sk;
     return out;
@@ -989,14 +994,36 @@ window.HS_MAIN=function () {
         ${live ? (diff.length ? `<span class="pill pill-stage" title="編輯器和雲端不一樣的欄位">⚠️ 未同步：${esc(diff.join("、"))}</span>` : '<span class="pill pill-on">✓ 已同步</span>') : ""}
         ${h.stage_only ? '<span class="pill pill-stage">編輯器標記：測試版</span>' : ""}</span>
         <span style="display:flex;gap:6px">
-          ${live ? `<button class="btn btn-primary" data-pub="${esc(h.id)}" data-on="1" data-sync="1"${diff.length ? "" : " disabled"}>🔄 同步修改</button>` : `<button class="btn btn-primary" data-pub="${esc(h.id)}" data-on="1">🚀 上架正式版</button>`}
+          ${live ? `<button class="btn btn-primary" data-pub="${esc(h.id)}" data-on="1" data-sync="1">🔄 ${diff.length ? "同步修改" : "更新上架"}</button>${diff.length ? `<button class="btn" data-pull="${esc(h.id)}" title="把雲端正在用的內容抓回編輯器（覆蓋這隻的名稱、價格、說明、故事、標籤、難度、外觀、技能）">⬇️ 用雲端覆蓋</button>` : ""}` : `<button class="btn btn-primary" data-pub="${esc(h.id)}" data-on="1">🚀 ${o ? "重新上架" : "上架正式版"}</button>`}
           <button class="btn" data-pub="${esc(h.id)}" data-on="0"${live ? "" : " disabled"}>🚧 下架</button>
         </span></div>`;
     }).join("") || '<div style="color:var(--muted)">編輯器裡沒有 h 開頭的角色</div>';
     box.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => pubSet(b.dataset.pub, b.dataset.on === "1", b.dataset.sync === "1")));
+    box.querySelectorAll("[data-pull]").forEach(b => b.addEventListener("click", () => { const o = ov[b.dataset.pull]; if (!o || !confirm("用雲端內容覆蓋編輯器裡的「" + b.dataset.pull + "」？")) return; pullGame(b.dataset.pull, o.data || {}); saveData(true); renderSidebar(); renderEditor(); pubLoad(); toast("已用雲端內容更新 " + b.dataset.pull); }));
   }
   /* 比較編輯器內容和雲端 hero_overrides.data，回傳不一樣的欄位名稱 */
-  const PUB_F = { name: "名稱", price: "價格", desc: "說明", tags: "標籤", difficulty: "難度", style: "外觀", skill: "技能" };
+  const PUB_F = { name: "名稱", price: "價格", desc: "說明", story: "故事", tags: "標籤", difficulty: "難度", style: "外觀", skill: "技能" };
+  /* v2.33：遊戲資料（data/heroes.json 或雲端 hero_overrides.data）→ 編輯器；只覆蓋遊戲真的會讀的欄位，stats／台詞／素材路徑保留 */
+  function pullGame(id, g) {
+    let h = data.heroes.find(x => x.id === id);
+    const f = gameHero(id, g);
+    if (!h) { data.heroes.push(f); sortHeroes(); return; }
+    if (g.name != null) h.name = f.name; if (g.price != null) h.price_diamonds = f.price_diamonds; if (g.desc != null) h.desc = f.desc; if (g.story != null) h.story = f.story;
+    if (Array.isArray(g.tags)) { const inner = (h.tags || []).filter(t => /^(對戰|測試中|預設角色)$/.test(t)); h.tags = [...g.tags.map(String), ...inner.filter(t => !g.tags.includes(t))]; }
+    if (g.difficulty != null) h.difficulty = f.difficulty;
+    if (g.style && typeof g.style === "object") h.theme = Object.assign({}, h.theme, f.theme);
+    if (g.skill && typeof g.skill === "object") h.skill = Object.assign({}, normalizeHero({}).skill, g.skill); else if (g.skill === null) h.skill = normalizeHero({}).skill;
+  }
+  async function reloadFromGame() {
+    if (!confirm("從遊戲重新載入？\n會用 data/heroes.json，再疊上雲端已上架（hero_overrides）的內容，覆蓋編輯器裡的名稱、價格、說明、故事、標籤、難度、外觀、技能。數值、台詞、素材路徑會保留。")) return;
+    let n = 0, c = 0;
+    try { const j = await fetch("data/heroes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}); for (const [id, g] of Object.entries(j || {})) if (/^h\d{1,2}$/.test(id)) { pullGame(id, g); n++; } } catch (e) {}
+    const sb = window.HS_SB;
+    if (sb) { const { data: rows, error } = await sb.from("hero_overrides").select("id,enabled,stage_only,data"); if (!error) for (const r of rows || []) if (r.enabled && !r.stage_only && r.data && /^h\d{1,2}$/.test(r.id)) { pullGame(r.id, r.data); h_live(r.id); c++; } }
+    saveData(true); renderSidebar(); renderEditor(); if (document.getElementById("pubModal").classList.contains("open")) pubLoad();
+    toast(`✓ 已從遊戲重新載入：heroes.json ${n} 隻、雲端已上架 ${c} 隻`);
+  }
+  function h_live(id) { const h = data.heroes.find(x => x.id === id); if (h) { h.enabled = true; h.stage_only = false; } }
   function pubDiff(want, got) {
     const keys = [...new Set([...Object.keys(want), ...Object.keys(got || {})])].filter(k => PUB_F[k]);
     /* 資料庫 jsonb 會重排物件的 key，所以先把 key 排序再比 */
@@ -1023,7 +1050,7 @@ window.HS_MAIN=function () {
         if (miss.length) throw new Error("資料庫回讀後這些欄位不一致：" + miss.join("、"));
       }
       saveData(true);
-      const done = `✓ 已${sync ? "同步" : row.enabled ? "上架" : "下架"}「${h.name}」${on ? `（說明、標籤 ${(args.p_data.tags || []).join("／") || "無"}、難度 ${args.p_data.difficulty} 星${args.p_data.skill ? "、技能 " + args.p_data.skill.type : ""}）` : ""} → 所有玩家重整後生效`;
+      const done = `✓ 已${sync ? "更新上架" : row.enabled ? "上架" : "下架"}「${h.name}」${on ? `（說明、標籤 ${(args.p_data.tags || []).join("／") || "無"}、難度 ${args.p_data.difficulty} 星${args.p_data.skill ? "、技能 " + args.p_data.skill.type : ""}）` : ""} → 所有玩家重整後生效`;
       pubMsg(done, 0); toast(done.slice(0, 60));
       renderSidebar(); pubLoad();
     } catch (e) { pubMsg("✗ 操作失敗：" + pubErr(e), 1); toast("✗ 同步失敗，請看「同步到正式版」視窗的訊息"); }
@@ -1031,6 +1058,7 @@ window.HS_MAIN=function () {
   document.getElementById("btnPublish").addEventListener("click", () => { document.getElementById("pubModal").classList.add("open"); pubLoad(); });
   document.getElementById("pubClose").addEventListener("click", () => document.getElementById("pubModal").classList.remove("open"));
   document.getElementById("pubReload").addEventListener("click", pubLoad);
+  document.getElementById("pubPullAll").addEventListener("click", reloadFromGame);
 
   document.getElementById("btnCloudSave").addEventListener("click", () => cloudSave(false));
   document.getElementById("btnCloudLoad").addEventListener("click", () => cloudLoad(false));
@@ -1082,7 +1110,7 @@ window.HS_MAIN=function () {
               <div class="hero-id">${esc(h.id)}</div>
             </div>
             <div class="hero-sub">
-              <span>${h.price_diamonds} 鑽</span>
+              <span>${h.price_diamonds} 鑽</span><span style="color:#fbbf24;letter-spacing:1px" title="上手難度 ${h.difficulty} 星">${"★".repeat(h.difficulty || 3)}${"☆".repeat(5 - (h.difficulty || 3))}</span>
               ${h.enabled ? `<span class="pill pill-on">上架</span>` : `<span class="pill pill-off">下架</span>`}
               ${h.stage_only ? `<span class="pill pill-stage">測試版</span>` : ""}
             </div>
@@ -1169,6 +1197,10 @@ window.HS_MAIN=function () {
           <div class="field" style="margin-top:12px;">
             <label>角色介紹</label>
             <textarea data-bind="desc" placeholder="簡短說明角色特色與技能玩法...">${esc(h.desc)}</textarea>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label>角色故事（story，顯示在遊戲角色詳情；留空＝用遊戲內建故事，最多 600 字）</label>
+            <textarea data-bind="story" maxlength="600" placeholder="角色的背景與個性…">${esc(h.story || "")}</textarea>
           </div>
           <div class="toggle-row">
             <label class="toggle">
@@ -1278,7 +1310,7 @@ window.HS_MAIN=function () {
               <div class="field" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
                 <span style="font-size:12px;color:var(--muted);font-weight:600">外型開關：</span><label class="toggle" style="width:fit-content"><input type="checkbox" data-bind="theme.long" data-type="bool" ${h.theme.long ? "checked" : ""} /> 長髮</label><label class="toggle" style="width:fit-content"><input type="checkbox" data-bind="theme.skirt" data-type="bool" ${h.theme.skirt ? "checked" : ""} /> 裙子</label><label class="toggle" style="width:fit-content"><input type="checkbox" data-bind="theme.nocape" data-type="bool" ${h.theme.nocape ? "checked" : ""} /> 不畫披風</label><label class="toggle" style="width:fit-content"><input type="checkbox" data-bind="theme.tail" data-type="bool" ${h.theme.tail ? "checked" : ""} /> 尾巴</label><label class="toggle" style="width:fit-content"><input type="checkbox" data-bind="theme.bot" data-type="bool" ${h.theme.bot ? "checked" : ""} /> 機器人造型</label>
               </div>
-              <p style="font-size:11px;color:var(--muted);margin:6px 0 0">遊戲目前只讀取 name／price／desc／tags（商店定位標籤，取第一個「…型」）／difficulty（上手難度星等）／style（以上配色與外型開關）；下方 stats、skill、lines 是編輯器擴充欄位，遊戲尚未使用。改完按「匯出遊戲用 heroes.json」放到 data/heroes.json 並推送，玩家端才會看到。</p>
+              <p style="font-size:11px;color:var(--muted);margin:6px 0 0">遊戲目前只讀取 name／price／desc／story（角色故事）／tags（商店定位標籤，取第一個「…型」）／difficulty（上手難度星等）／style（以上配色與外型開關）；下方 stats、skill、lines 是編輯器擴充欄位，遊戲尚未使用。改完按「匯出遊戲用 heroes.json」放到 data/heroes.json 並推送，玩家端才會看到。</p>
               <div class="grid-2">
                 <div class="field">
                   <label>舊版 SVG 代號（assets.svg_id）</label>
@@ -1606,7 +1638,7 @@ window.HS_MAIN=function () {
     // Duplicate hero
     document.getElementById("btnDup").addEventListener("click", () => {
       const copy = JSON.parse(JSON.stringify(h));
-      copy.id = generateUniqueId(h.id + "_copy");
+      copy.id = generateNextHeroId();   /* v2.33：遊戲只認 h＋數字，複製也給下一個 h 編號（以前會變成 h3_copy，遊戲讀不到、不能上架） */
       copy.name = h.name + "（複製）";
       copy.stage_only = true;
       data.heroes.push(copy);
@@ -1770,13 +1802,17 @@ window.HS_MAIN=function () {
       }
       const norm = normalizeHero(parsed);
       const overwrite = document.getElementById("pasteOverwrite").checked;
-      const curIdx = data.heroes.findIndex(x => x.id === selectedId);
-      if (overwrite && curIdx >= 0) {
+      const curIdx = data.heroes.findIndex(x => x.id === selectedId), sameIdx = data.heroes.findIndex(x => x.id === norm.id);
+      if (sameIdx >= 0 && !overwrite) {   /* v2.33：貼上已存在的 ID ＝ 更新那隻角色（不再另建 h3_1 這種遊戲讀不到的重複角色） */
+        data.heroes[sameIdx] = norm;
+        selectedId = norm.id;
+        toast("已更新既有角色：" + norm.id + "（記得到「同步到正式版」按 🔄 更新上架）");
+      } else if (overwrite && curIdx >= 0) {
         data.heroes[curIdx] = norm;
         selectedId = norm.id;
         toast("已覆蓋角色：" + norm.id);
       } else {
-        norm.id = generateUniqueId(norm.id);
+        if (!/^h\d{1,2}$/.test(norm.id)) norm.id = generateNextHeroId();
         data.heroes.push(norm);
         selectedId = norm.id;
         toast("已新增角色：" + norm.id);

@@ -58,7 +58,7 @@ function one() {
   if (it.id === 'full') { const dup = has(id); if (!dup) P.hard = 0; B().add({ k: 'skin', id }); return Object.assign(o, { id, bag: 1, nm: K().name(id), dup: dup ? `重複：使用時換 ${CFG.dup} 片碎片` : '' }); }
   if (it.n) { const s = shards(it.n), k = Object.keys(s.got)[0]; return Object.assign(o, { id: k, n: k ? s.got[k] : s.dia, nm: s.text, ic: k ? '' : '💎' }); }
   if (it.id === 'trial') { B().add({ k: 'trial' }); return Object.assign(o, { bag: 1, nm: '1 日體驗卡', ic: '🎫' }); }
-  if (it.id === 'pack') { const t = pickOf(['xp', 'pot']); B().add({ k: t }); return Object.assign(o, { bag: 1, nm: B().name({ k: t }), ic: B().icon({ k: t }) }); }
+  if (it.id === 'pack') { const t = pickOf(['xp', 'pot']); B().add({ k: t }); return Object.assign(o, { nm: B().name({ k: t }), ic: B().icon({ k: t }), dup: '⚡ 打電腦時自動生效' }); }
   if (it.id === 'ticket') { g.ticket++; return Object.assign(o, { nm: '抽獎券 ×1', ic: C().icon('ticket') }); }
   if (it.id === 'dia') { const n = 20 + Math.floor(Math.random() * 31); addDia(n); return Object.assign(o, { nm: `鑽石 ×${n}`, ic: '💎' }); }
   const c = pickOf(C().baseCos()); if (!c || C().owns(c[0]) || B().has(c[0])) { const s = shards(1); return Object.assign(o, { nm: c ? c[1] : '頭像／外框', ic: c ? c[2] : '🖼️', dup: `已擁有 → ${s.text}` }); }

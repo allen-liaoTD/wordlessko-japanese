@@ -17,7 +17,7 @@ const list = () => Object.entries(S().it).map(([u, x]) => ({ u, ...x })).sort((a
 const add = x => { const u = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); S().it[u] = { ...x, t: Date.now() }; return u; };
 const has = id => Object.values(S().it).some(x => x.id === id);
 const buff = k => Object.keys(S().on).find(u => S().on[u] === k) || '';
-const PACK = { xp: ['經驗補給包', '📘', '下一場打電腦 XP ×1.5'], pot: ['藥水補給包', '🧪', '下一場打電腦多 1 瓶回血藥水'] };
+const PACK = { xp: ['經驗補給包', '📘', '打電腦時自動生效：那場 XP ×1.5'], pot: ['藥水補給包', '🧪', '打電腦時自動生效：那場多 1 瓶回血藥水'] };
 const cosOf = id => { const c = C().cos(id); return c || { name: id, icon: '🖼️' }; };
 const name = x => x.k === 'hero' ? C().heroName(x.id) : x.k === 'skin' ? K().name(x.id) : x.k === 'trial' ? '傳說造型 1 日體驗卡' : PACK[x.k] ? PACK[x.k][0] : cosOf(x.id).name;
 const icon = x => x.k === 'hero' ? C().heroArt(x.id) : x.k === 'skin' ? K().svg(K().items()[x.id].hk, x.id, 'idle') : x.k === 'xskin' ? C().skinArt(x.id, 'idle') : x.k === 'trial' ? '🎫' : PACK[x.k] ? PACK[x.k][1] : cosOf(x.id).icon;
@@ -45,7 +45,7 @@ function html() {
   const sec = [['角色', ['hero']], ['造型', ['skin', 'xskin']], ['體驗卡・補給包', ['trial', 'xp', 'pot']], ['頭像・外框・背景', ['cos']]];
   return `<h2>🎒 勇者背包</h2><p class="note" style="margin:0 0 8px">抽到的獎勵會先放在這裡，按「使用」才會生效。不會過期，會跟著帳號存檔。</p>
   ${on.length ? `<div class="banner bagon" style="margin:0 0 8px"><b>進行中</b><br>${on.join('<br>')}</div>` : ''}
-  ${L.length ? sec.map(([t, ks]) => { const X = [...G.values()].filter(x => ks.includes(x.k)); return X.length ? `<h3>${t}</h3><div class="goods bagg">${X.map(x => `<div class="good"><span class="bagi">${icon(x)}${x.n > 1 ? `<i>×${x.n}</i>` : ''}</span><span class="nm">${esc(name(x))}</span><span class="note">${esc(desc(x))}</span><button type="button" class="skb slot" data-bag="${x.u}">使用</button></div>`).join('')}</div>` : ''; }).join('') : '<div class="empty"><div class="big">🎒 背包是空的</div><p>去抽獎，獎勵就會放進來。</p></div>'}
+  ${L.length ? sec.map(([t, ks]) => { const X = [...G.values()].filter(x => ks.includes(x.k)); return X.length ? `<h3>${t}</h3><div class="goods bagg">${X.map(x => `<div class="good"><span class="bagi">${icon(x)}${x.n > 1 ? `<i>×${x.n}</i>` : ''}</span><span class="nm">${esc(name(x))}</span><span class="note">${esc(desc(x))}</span>${PACK[x.k] ? '<button type="button" class="skb" disabled>⚡ 打電腦時自動生效</button>' : `<button type="button" class="skb slot" data-bag="${x.u}">使用</button>`}</div>`).join('')}</div>` : ''; }).join('') : '<div class="empty"><div class="big">🎒 背包是空的</div><p>去抽獎，獎勵就會放進來。</p></div>'}
   <div class="row" style="justify-content:center;margin-top:14px"><button type="button" data-v="gacha">🎰 去抽獎</button></div>${pick ? pickH() : msg ? msgH() : ''}`; }
 function pickH() { const I = K().items(), free = K().free();
   return `<div class="hdet" id="bagDlg" role="dialog" aria-modal="true" aria-label="選一套試穿"><div class="hdb"><button type="button" class="hdx" data-bagx aria-label="關閉">✕</button><h3>選一套試穿 24 小時</h3>${free ? `<p class="note">現在所有造型都限免到 ${free}，建議先留著，活動結束後再用。</p>` : ''}
@@ -57,8 +57,11 @@ document.addEventListener('click', e => { if (!e.target.closest) return; if (e.t
   if (t.dataset.bagx != null) close(); else if (t.dataset.bagt) use(pick, t.dataset.bagt); else use(t.dataset.bag); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (pick || msg) && $('bagDlg')) close(); });
 
-/* 補給包：只給打電腦（練習、隨機配對的電腦對手）用；打完一場才算用掉 */
+/* 補給包：只給打電腦（練習、隨機配對的電腦對手）用；不用進背包按，開戰時自動生效，打完一場才算用掉 */
+function arm() { const L = list(), on = [];
+  for (const k of Object.keys(PACK)) { if (!buff(k)) { const x = L.find(y => y.k === k); if (!x) continue; S().on[x.u] = k; S().used[x.u] = Date.now(); delete S().it[x.u]; } on.push(`${PACK[k][1]} ${PACK[k][0]}生效：${k === 'xp' ? '這場 XP ×1.5' : '這場多 1 瓶藥水'}`); }
+  if (on.length) { C().commit(); A().toast(on.join('・')); } return on.length; }
 function spend(k) { const u = buff(k); if (!u) return false; S().off[u] = Date.now(); delete S().on[u]; return true; }
-window.HX_BAG = { add, has, list, use, html, name, icon, buff, spend, count: () => list().filter(valid).length, leave: () => { pick = ''; msg = null; } };
+window.HX_BAG = { add, has, list, use, html, name, icon, buff, spend, count: () => list().filter(x => valid(x) && !PACK[x.k]).length, arm, leave: () => { pick = ''; msg = null; } };
 try { if (A() && A().home()) A().render(); } catch (e) {}
 })();

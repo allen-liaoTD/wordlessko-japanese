@@ -162,7 +162,7 @@ function mount(el, o) {
   }
   function recv(s, p) {
     if (!p || p.v !== 1 || p.role === s.room.role || !/^(host|guest)$/.test(p.role) || stage === 'end' && s.done) return;
-    const f = s.foe, y = s.me, first = !s.seen, d0 = f.dmg, h0 = f.heal, q0 = f.sq; s.seen = now();
+    const f = s.foe, y = s.me, first = !s.seen, d0 = f.dmg, m0 = f.miss || 0, h0 = f.heal, q0 = f.sq; s.seen = now();
     for (const k of ['dmg', 'miss', 'heal']) f[k] = Math.max(f[k], int(p[k], 2000)); f.heal = Math.min(f.heal, RULE.heal * RULE.heals);
     f.heals = int(p.heals, RULE.heals); f.combo = int(p.combo, 999); f.sq = Math.max(f.sq, int(p.sq, 1e6)); f.ack = Math.max(f.ack || 0, int(p.ack, 1e6)); f.dead = f.dead || p.dead === true;
     f.n = text(p.nm || '對手', 12); f.h = String(p.h || 'h0'); f.sk = window.HX_SHOW ? HX_SHOW.clean(p.sk, f.h) : ''; f.lv = int(p.lv, 999) || 1; f.lang = LANG[p.lang] && Object.hasOwn(LANG, p.lang) ? p.lang : f.lang || foeLang; f.w = text(p.w, 24);
@@ -175,7 +175,8 @@ function mount(el, o) {
     if (first) { if (stage === 'wait') { stage = 'fight'; paint(); } return settle(s); }
     if (stage !== 'fight') return;
     if (f.dmg > d0) { pose('me', 'hurt'); pose('foe', 'attack'); float('l', '−' + (f.dmg - d0), '#b91c1c'); snd('hurt'); }
-    if (f.heal > h0) float('r', '+' + (f.heal - h0), '#15803d');
+    if (f.heal > h0) { float('r', '+' + (f.heal - h0), '#15803d'); if (f.dmg <= d0) pose('foe', 'win'); }
+    if (f.miss > m0) { float('r', '−' + (f.miss - m0), '#b91c1c'); if (f.dmg <= d0) pose('foe', 'hurt'); }   // 對手答錯，自己扣血
     settle(s); hud();
   }
   function settle(s) {

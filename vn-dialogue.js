@@ -13,6 +13,7 @@
        mix＝雙語：上面中文、下面外語小一號。記住選擇用 HX_VN.pref('en') 讀、HX_VN.pref('en', 語言) 存（這台裝置，所有頁面共用）
      名牌：劇情寫 anon:'h0'，這個人的名牌會顯示「？？？」，臉照常看得到（取名字之前用；和剪影 ? 不同）
      語氣：劇情加上 mood:[…]（和 lines 一句對一句），滴滴聲和打字速度會跟著變：bright 清脆、soft 輕柔、fast 急促、low 低沉、shaky 顫抖、mute 無聲。沒寫就看表情決定
+     注音：日文台詞在漢字後面寫《讀音》，例如 靴《くつ》ひも，會變成字上方的小假名。HX_VN.plain(台詞) 拿掉注音、HX_VN.ruby(元素, 台詞, 換名字的函式) 自己畫
      道具：劇情寫 prop:'名稱'，選項給 prop(名稱)→SVG，會站在兩個人中間；演出 open＝道具打開、dizzy＝說話的人頭上轉星星（到這一段結束）
      玩家名字：台詞寫 {HERO}，選項給 hero:()=>暱稱、heroDef:'梅拉'。沒取名（空白或 Player1234）用 heroDef，太長自動截短。改名後呼叫 HX_VN.refresh() 立刻更新
      聲音：有載入 vn-blips.js 就會播角色滴滴聲；muted:()=>true 靜音。voice({id, n, who, lang})→音檔網址或 ''：有 MP3 就播 MP3、不播滴滴聲，播不出來會自動改回滴滴聲
@@ -82,15 +83,22 @@ function heroName(v, def) {
   let w = 0, s = ''; for (const c of (window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(n), x => x.segment) : n)) { w += /^[MW@%]$/.test(c) ? 1.05 : /^[A-Z&]$/.test(c) ? .75 : /^[\u0020-\u024f]$/.test(c) ? .55 : 1; if (w > 8) return s.trim() + '…'; s += c; } return s;
 }
 const fill = (t, l = S.lang === 'mix' ? 'zh' : S.lang) => String(t).replace(/\{HERO\}/g, () => heroName(S.o.hero ? S.o.hero() : '', typeof S.o.heroDef === 'function' ? S.o.heroDef(l) : S.o.heroDef));
+/* 漢字注音。每個字包一層，逐字顯示時只切換透明度，字和注音的位置都不會動；回傳每個字的元素 */
+const RB = /([\u4e00-\u9fff々]+)《([^》]+)》/, plain = s => String(s).replace(new RegExp(RB, 'g'), '$1');
+function ruby(el, raw, f) {
+  el.textContent = ''; const U = [], put = (box, s) => { for (const c of s) { const x = document.createElement('span'); x.textContent = c; box.append(x); U.push([x]); } };
+  String(raw).split(new RegExp(RB, 'g')).forEach((s, i, A) => { if (i % 3 === 0) put(el, f(s)); else if (i % 3 === 1) { const r = document.createElement('ruby'), t = document.createElement('rt'), n = U.length; put(r, s); t.textContent = A[i + 1]; r.append(t); el.append(r); U[n].push(t); } });
+  return U;
+}
 const foreign = L => (L || []).find(x => x !== 'zh' && x !== 'mix') || 'en';
 /* 台詞語言的記憶：zh 中文、x 外語、mix 雙語（舊版存過 en，當成外語） */
 function pref(f, v) { try { if (v) localStorage.setItem('vnLang', v === 'zh' || v === 'mix' ? v : 'x'); const x = localStorage.getItem('vnLang') || 'zh'; return x === 'zh' || x === 'mix' ? x : f; } catch (e) { return v || 'zh'; } }
 /* 把目前這句依語言寫上名牌和台詞；沒有翻譯的句子退回中文 */
 function text() {
   const c = S.list[S.si], [w, t] = c.lines[S.i], k = base(w), mix = S.lang === 'mix', f = mix ? foreign(S.o.langs) : S.lang, F = f !== 'zh' && c[f] && c[f][S.i], T = !mix && F, l = T ? f : 'zh', n = S.q('.vnN');
-  const nm = !w ? '' : /\?$/.test(w) || c.anon === k ? '？？？' : (/!$/.test(w) ? DK[l] : '') + fill(S.o.name(k, l)), s = fill(T || t);
+  const nm = !w ? '' : /\?$/.test(w) || c.anon === k ? '？？？' : (/!$/.test(w) ? DK[l] : '') + fill(S.o.name(k, l)), raw = T || t, s = fill(plain(raw)); S.rb = RB.test(raw) ? raw : ''; S.q('.vnT').classList.toggle('rb', !!S.rb);
   n.textContent = nm; S.q('.vnA').textContent = (nm ? nm + '：' : '') + s; S.q('.vnT').lang = S.q('.vnA').lang = { zh: 'zh-Hant', en: 'en', ja: 'ja' }[l]; S.q('.vnBox').classList.toggle('la', l !== 'zh'); S.r.classList.toggle('mix', mix);
-  const m = S.q('.vnM'); m.lang = f; m.textContent = mix && F ? fill(F, f) : ''; S.more = [...m.textContent].length; S.str = s; return s;
+  const m = S.q('.vnM'); m.lang = f; const mt = mix && F ? fill(plain(F), f) : '', mr = mt && RB.test(F); m.classList.toggle('rb', !!mr); if (mr) ruby(m, F, x => fill(x, f)); else m.textContent = mt; S.more = [...mt].length; S.str = s; return s;
 }
 function pill() { const b = S.q('.vnLg'), L = S.o.langs || []; if (L.length < 2) return; b.innerHTML = L.map(x => `<i class="${x === S.lang ? 'on' : ''}">${LG[x] || x}</i>`).join(''); b.setAttribute('aria-label', '切換台詞語言，目前是' + ({ zh: '中文', en: '英文', ja: '日文', mix: '雙語' })[S.lang]); }
 function lang(x) { if (!S || S.lang === x) return; S.lang = x; pill(); if (S.o.onLang) S.o.onLang(x); refresh(true); }
@@ -125,7 +133,8 @@ const MOOD = { happy: 'bright', smug: 'bright', angry: 'fast', brave: 'fast', su
 /* 逐字顯示：還沒出現的字先用透明的占好位置，換行不會跳動 */
 function type(t) {
   const [a, b] = S.q('.vnT').children, C = [...t]; let i = 0; S.full = false; S.r.classList.remove('done'); clearTimeout(S.tm);
-  const put = n => { a.textContent = C.slice(0, n).join(''); b.textContent = C.slice(n).join(''); };
+  const U = S.rb ? ruby(a, S.rb, x => fill(x)) : null; if (U) b.textContent = '';
+  const put = n => { if (U) { U.forEach((e, j) => e.forEach(x => x.classList.toggle('h', j >= n))); return; } a.textContent = C.slice(0, n).join(''); b.textContent = C.slice(n).join(''); };
   const me = S, step = () => { if (S !== me) return; put(++i); if (!S.mp3 && window.HX_BLIP) HX_BLIP.char(S.who0, C[i - 1], i - 1, S.dark, S.mood); else if (!S.mp3 && i % 3 === 1) cue('key'); if (i >= C.length) { S.fill(); return; } S.tm = setTimeout(step, (S.q('.vnBox').classList.contains('la') && /[\u0020-\u024f]/.test(C[i - 1]) ? 22 : MS) * (RATE[S.mood] || 1) + (PAUSE[C[i - 1]] || 0)); };
   S.fill = () => { clearTimeout(S.tm); put(C.length); S.full = true; S.r.classList.add('done'); hold(C.length); }; put(0); S.tm = setTimeout(step, 60);
 }
@@ -139,5 +148,5 @@ function close() {
   if (!S) return; hush(); const s = S; S = null; clearTimeout(s.tm); clearTimeout(s.am); document.removeEventListener('keydown', key, true); s.r.remove(); document.documentElement.classList.remove('vnOn');
   if (s.back && s.back.isConnected && s.back.focus) try { s.back.focus({ preventScroll: true }); } catch (e) {}
 }
-window.HX_VN = { play, close, lang, pref, refresh: () => refresh(false), heroName, get cur() { return S && S.lang; }, auto, to, get at() { return S ? [S.si, S.i] : null; }, get isAuto() { return !!(S && S.auto); }, get on() { return !!S; } };
+window.HX_VN = { play, close, lang, pref, refresh: () => refresh(false), heroName, plain, ruby, get cur() { return S && S.lang; }, auto, to, get at() { return S ? [S.si, S.i] : null; }, get isAuto() { return !!(S && S.auto); }, get on() { return !!S; } };
 })();

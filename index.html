@@ -185,10 +185,6 @@ h3{font-size:18px;margin:18px 0 6px}
 i.pz{display:inline-block;width:11px;height:13px;border-left:4px solid currentColor;border-right:4px solid currentColor;box-sizing:border-box;margin-right:6px;vertical-align:-2px}
 button.playing{background:#7cd0ff!important;color:#06263f!important;border-color:#2f8fdd!important}
 .lg{display:flex;gap:6px;margin:8px 0 2px;flex-wrap:wrap}.lg span{flex:1 1 36px;min-width:36px;text-align:center;border-radius:10px;padding:6px 2px;font-size:12px;line-height:1.3;border:1.5px dashed #2f8fdd;opacity:.75}.lg span b{display:block;font-size:14px}.lg span{position:relative}.lg span.ok{background:rgba(30,30,30,.55);color:#fff;border:1.5px solid rgba(0,0,0,.35);opacity:.8}.lg span.ok::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}.lg span.ok b,.lg span.ok small{opacity:.45}.lg span.now{outline:2.5px solid #0f56a8;opacity:1}
-#tutHole{position:fixed;z-index:65;border:3px solid #7cd0ff;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,12,4,.62);pointer-events:none;transition:all .25s}
-#tut{position:fixed;z-index:66;left:50%;transform:translateX(-50%);width:min(440px,92vw);background:var(--bg,#fff);color:var(--ink,#222);border-radius:18px;border:3px solid #2f8fdd;box-shadow:0 12px 40px rgba(0,0,0,.4);padding:16px 18px 14px}
-#tut .tn{font-size:13px;opacity:.7}#tut h3{margin:4px 0 6px;font-size:20px}#tut p{margin:0 0 12px;line-height:1.6}
-#tut .dots{display:flex;gap:5px;margin-bottom:10px}#tut .dots i{width:8px;height:8px;border-radius:50%;background:#bcd9f2}#tut .dots i.on{background:#0f56a8}
 #pops{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:60}
 .pop{grid-area:1/1;min-width:220px;max-width:86vw;text-align:center;padding:22px 26px 18px;border-radius:22px;background:linear-gradient(160deg,#eef7ff,#a9d8ff);color:#06263f;border:3px solid #2f8fdd;box-shadow:0 14px 40px rgba(6,38,63,.35);animation:popIn 2.1s ease forwards}
 .pop.q{animation:popQ .3s linear both}@keyframes popQ{0%,100%{opacity:0}12%,85%{opacity:1}}/* 熟練提示：0.3 秒 */
@@ -470,6 +466,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <link rel="stylesheet" href="dungeon.css">
 <link rel="stylesheet" href="dungeon-bg.css">
 <link rel="stylesheet" href="vn-dialogue.css">
+<link rel="stylesheet" href="onboarding.css">
 <link rel="stylesheet" href="kana.css">
 <link rel="stylesheet" href="xmas.css">
 <link rel="stylesheet" href="gacha.css">
@@ -508,7 +505,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 </header>
 <button type="button" id="floatHome" aria-label="快捷選單：靜音、回主畫面" aria-haspopup="true" aria-expanded="false" aria-controls="floatMenu" title="點一下開選單，可以拖曳">🏠</button><div id="floatMenu" hidden><button type="button" id="fmMute"></button><button type="button" data-v="home">🏠 回主畫面（離開）</button></div>
 <main id="main"></main>
-<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.10</span>
+<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><span id="buildTag" title="頁面版本">日 v1.10</span>
 <script src="cross-leaderboard.js"></script>
 <script src="hero-art.js"></script>
 <script src="dungeon-bg.js"></script>
@@ -516,6 +513,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <script src="vn-dialogue.js"></script>
 <script src="zh-syn.js"></script>
 <script src="dungeon.js"></script>
+<script src="onboarding.js"></script>
 <script src="kana-strokes.js"></script>
 <script src="kana.js"></script>
 <script src="jlpt.js"></script>
@@ -1597,7 +1595,7 @@ function vMe(){const days=[];for(let k=29;k>=0;k--)days.push((st.days[addD(today
   <tr><td>錯題關卡答對・克服一個錯題</td><td class="n">+${XP.wq}・+${XP.wFix}</td></tr>
   <tr><td>錯題卡記住了</td><td class="n">+${XP.wCard}</td></tr></table>
   <h3>更新紀錄</h3>${CHANGELOG.map(c=>`<details class="pas"><summary>${esc(c.t)}</summary><ul style="margin:4px 0;padding-left:20px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
-  <h3>新手教學</h3><div class="row"><button type="button" id="tutAgain">重看新手教學</button></div>
+  <h3>新手教學</h3><div class="row"><button type="button" id="tutAgain">🎬 重播新手教學</button></div>
   <h3>名字、頭像與鑽石</h3>
   <p>我的玩家ID：<b class="en" style="letter-spacing:.5px">${esc(st.uid)}</b> <button type="button" id="cpUid" style="min-height:34px;padding:2px 12px;font-size:13px">複製</button><br><span class="note">作者發鑽石或回覆你時，用的就是這組 ID。</span></p>
   <p>💎 鑽石 ${st.dia||0} 顆。可以換外框和稱號。</p><table><tr><td>回報問題或建議（一天領一次）</td><td class="n">+${DIA.rep}</td></tr><tr><td>每升一級</td><td class="n">+${DIA.lv}</td></tr><tr><td>每 1 個字第一次變成「熟練」</td><td class="n">+${DIA.mast}</td></tr><tr><td>錯題本擴充 10 格（基本 100 格，含歷屆試題錯題；滿了會暫停背單字、生字關卡和對戰）</td><td class="n">−${WBUY}</td></tr></table><p class="note">每日登入和每日任務改送抽獎券：連續登入 7 天一輪共 ${[1,2,3,4,5,6,7].reduce((a,k)=>a+tkLogin(k),0)} 張，每日任務每項 ${TK_QUEST} 張。</p>
@@ -1642,7 +1640,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#card,#wc
   if(b.dataset.del){const w=b.dataset.del,k='d:'+w;if(arm!==k){arm=k;render();setTimeout(()=>{if(arm===k){arm='';render()}},3000)}else{if(waitCloud())return;st.custom=st.custom.filter(c=>c[0]!==w);delete st.cards[w];delete st.wrong[w];arm='';save();render();toast('已刪除')}return}
   if(b.dataset.rep!=null){rep={...rep,word:b.dataset.rep,type:'單字有錯'};sess=null;wc=null;qz=null;go('report');return}
   if(b.dataset.rt){readRep();rep={...rep,type:b.dataset.rt};render();return}
-  if(b.id==='wGo'){if(($('wn')||{}).value&&!nick())newHero();if(setNick(($('wn')||{}).value)){view='today';render();toast('嗨，'+nick()+'！');if(!st.tutDone)setTimeout(tutStart,2600)}return}
+  if(b.id==='wGo'){if(($('wn')||{}).value&&!nick())newHero();if(setNick(($('wn')||{}).value)){view='today';render();toast('嗨，'+nick()+'！');if(!st.tutDone)setTimeout(tutAuto,900)}return}
   if(b.id==='meNs'){if(setNick(($('meN')||{}).value)){render();toast('已改名為 '+nick())}return}
   if(b.id==='fCopy'){const u=b.previousElementSibling,fb=()=>{try{u.select();document.execCommand('copy');toast('已複製，貼給同學吧')}catch(_){toast('請長按上面的碼自己複製')}};try{navigator.clipboard.writeText(st.uid||'').then(()=>toast('已複製，貼給同學吧'),fb)}catch(e){fb()}return}
   if(b.id==='fAdd'){addFriend();return}
@@ -2319,33 +2317,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.dlya){const [k,qi,oi]=b.dataset.dlya.split(':');dlyAns(k,+qi,+oi);return}
   if(b.dataset.dlyn){const d=dlySt();if(b.dataset.dlyn==='L')d.lo++;else d.ro++;DLY.showZ=false;DLY.showS=false;dlyStop();save();window.scrollTo(0,0);render();return}
   if(b.dataset.dlyw){const w=b.dataset.dlyw,x=exFind(w.toLowerCase());if(x){st.exPri=[...new Set([x.w,...(st.exPri||[])])].slice(0,300);save();toast(`${x.w} 已排到背單字最前面`)}else addWords([{w,p:'',z:b.dataset.dlyz||'',l:1}]);return}});
-/* ---------- 新手教學 ---------- */
-const TUT=[
- {t:'歡迎！30 秒認識單字本',d:'接下來用幾步帶你看重點。隨時可以按「跳過」，之後在「我的資料」還能重看。完成教學送你 💎20！'},
- {v:'today',sel:'.lg',t:'每日簽到',d:'每天打開就自動簽到領鑽石：平常 +5，連續第 3、6 天 +10，第 7 天 +20。領過的會打勾變灰。'},
- {v:'today',sel:'.rngbox',t:'選你的難度',d:'拖兩個圓點設定下限和上限，新單字和生字關卡只會出這個範圍。覺得太難就把上限往左拉，太簡單就往右。'},
- {sel:'nav [data-v="learn"]',t:'背單字',d:'先複習到期的字，再學 10 個新字，不限量。翻卡後按「記得」或「忘了」。連續答對 3 次就算「熟練」，每熟練 1 個字送 💎1，之後比較少出現。'},
- {sel:'nav [data-v="quiz"]',t:'測驗關卡',d:'每關 10 題四選一，答對 7 題過關，越過越多星星。答錯的字會自動進錯題本。'},
- {sel:'nav [data-v="wrong"]',t:'錯題本',d:'答錯和忘記的字都在這裡。同一個字連續答對 2 次就算克服。'},
- {sel:'#ava',t:'頭像與鑽石',d:'點頭像可以換圖片、改名，用鑽石買外框和稱號。鑽石也能買更多發音聲音。'},
- {sel:'nav [data-v="report"]',t:'回報與建議',d:'發現錯誤或想要新功能就告訴作者，一天第一次回報 +10 鑽石，作者的回覆也會出現在這裡。'},
- {t:'準備好了！',d:'建議從「背單字」開始，背完一輪去打生字關卡。加油，統測見！'}];
-let tutI=-1;
-function tutStart(){tutI=0;tutShow()}
-function tutEnd(done){tutI=-1;$('tut').hidden=true;$('tutHole').hidden=true;window.removeEventListener('resize',tutPos);window.removeEventListener('scroll',tutPos,true);
-  if(!st.tutDone){st.tutDone=1;if(done){gem(20);pop('🎓','完成新手教學','💎 +20')}save();header()}}
-function tutPos(){if(tutI<0)return;const s=TUT[tutI],h=$('tutHole'),c=$('tut'),el=s.sel&&document.querySelector(s.sel);
-  if(!el){h.hidden=false;Object.assign(h.style,{left:'50%',top:'40%',width:'0px',height:'0px'});c.style.top='';c.style.bottom='18px';return}
-  const r=el.getBoundingClientRect(),pad=6;h.hidden=false;Object.assign(h.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
-  const below=r.bottom+c.offsetHeight+24<innerHeight;if(r.top>innerHeight*.5||!below){c.style.bottom='';c.style.top=Math.max(10,r.top-c.offsetHeight-16)+'px'}else{c.style.bottom='';c.style.top=(r.bottom+14)+'px'}}
-function tutShow(){const s=TUT[tutI];if(s.v&&view!==s.v){view=s.v;render()}const c=$('tut');
-  c.innerHTML=`<div class="dots" aria-hidden="true">${TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('')}</div><div class="tn">第 ${tutI+1} / ${TUT.length} 步</div><h3 id="tutT">${esc(s.t)}</h3><p>${esc(s.d)}</p>
-  <div class="row" style="justify-content:space-between"><button type="button" id="tutSkip">跳過</button><span class="row" style="gap:6px">${tutI?'<button type="button" id="tutBack">上一步</button>':''}<button type="button" class="pri" id="tutNext">${tutI===TUT.length-1?'完成 💎+20':'下一步'}</button></span></div>`;
-  c.hidden=false;const el=s.sel&&document.querySelector(s.sel);if(el)el.scrollIntoView({block:'center',inline:'center'});
-  window.addEventListener('resize',tutPos);window.addEventListener('scroll',tutPos,true);requestAnimationFrame(()=>{tutPos();$('tutNext').focus()})}
-document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='tutNext'){if(tutI>=TUT.length-1)tutEnd(true);else{tutI++;tutShow()}}else if(id==='tutBack'){tutI=Math.max(0,tutI-1);tutShow()}else if(id==='tutSkip')tutEnd(false);else if(id==='tutAgain'){tutStart()}});
+/* ---------- 新手教學：「撞頭忘名字」劇情引導（onboarding.js，取代舊的 9 步說明卡） ----------
+   新玩家第一次進來自動播，可以跳過；之後在「任務 → 新手任務」或「我的資料」重播。
+   獎勵每人一次，和新手任務分開：st.nb.ob＝已經領到第幾段（只會變大，雲端合併取大的，重播不會重複發） */
+const TUTR={1:[30,0],3:[0,2],4:[50,0],5:[20,0]};
+const tutGot=()=>Number(st.nb&&st.nb.ob)||0;
+const tutLeft=()=>{let d=0,k=0;for(const n in TUTR)if(+n>tutGot()){d+=TUTR[n][0];k+=TUTR[n][1]}return [d?`💎 ${d}`:'',k?`🎟️ ×${k}`:''].filter(Boolean).join('＋')};
+function tutReward(n){if(n<=tutGot())return null;const r=TUTR[n];st.nb={...(st.nb||{}),ob:n};if(r){if(r[0])gem(r[0]);if(r[1]){if(!st.gacha)st.gacha={ticket:0};st.gacha.ticket=(Number(st.gacha.ticket)||0)+r[1]}}save();header();return r?{dia:r[0],tk:r[1]}:null}
+function tutStart(){if(!window.HX_OB||HX_OB.on)return;
+  HX_OB.start({ed:'ja',name:nick(),onName:v=>{if(v!==nick())setNick(v)},reward:tutReward,heroes:HEROES,zoom:Math.min(1.3,+st.zoom||1),muted:()=>!!(window.BGM&&BGM.muted()),onMute:()=>{const b=$('bgmToggle');if(b)b.click()},speak:w=>speak(w),fail:()=>toast('新手教學載入失敗，請稍後再試'),
+    done:how=>{const first=!st.tutDone;st.tutDone=1;save();if(how==='dungeon'){HX_DAPI.go('dungeon');return}if(view==='home'||how==='home')go('home');else render();if(how==='skip'&&first)toast('想再看，可以到「任務 → 新手任務」重播')}})}
+/* 自動播放只給新玩家：還沒看過、也沒有任何學習紀錄。等登入狀態確定（老玩家換裝置登入會讀回存檔）、畫面停在主畫面才開始 */
+const tutNew=()=>!st.tutDone&&!Object.keys(st.cards||{}).length&&!((st.quiz||{}).clears)&&!(st.btHist||[]).length&&!Object.keys((st.kana&&st.kana.c)||{}).length;
+let tutN=0;function tutAuto(){if(!nick()||!tutNew()||!window.HX_OB||HX_OB.on||STAGE)return;const wait=cloudLoading&&(tutN<16||cloudSession)||cloudSession&&!cloudReady&&tutN<40;
+  if((wait||document.hidden||!['home','today'].includes(view)||document.querySelector('dialog[open]'))&&tutN++<120){setTimeout(tutAuto,500);return}if(['home','today'].includes(view))tutStart()}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#tutAgain,[data-tutagain]'))tutStart()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='exTy'){e.preventDefault();exTyAdd()}});
-document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd(false)});
 /* ---------- 好友申請（db: freq/<收件人>__<寄件人>） ---------- */
 let FRQ_IN=[],FRQ_OUT=[],frqOn=false,frqNo=false;
 const frqDoc=x=>{const c=cleanCard({...(x.card||{}),v:1}),r=x.rcard?cleanCard({...x.rcard,v:1}):null;return c&&typeof x.to==='string'&&typeof x.from==='string'?{to:x.to.slice(0,80),from:x.from.slice(0,80),card:c,rcard:r,st:['wait','ok','gone'].includes(x.st)?x.st:'wait',at:String(x.at||'').slice(0,10),inv:x.inv===1}:null};
@@ -3441,7 +3428,7 @@ const nbFold={};   /* 玩家自己展開／收合過的天數 */
 function nbRow(q,open){const got=nbGot(q.id),ok=open&&nbOk(q),c=q.n?Math.min(q.n,q.cur()):0,sub=typeof q.sub==='function'?q.sub():q.sub||'';
   return `<div class="q nbQ${q.box?' box':''}${got?' done':''}${open?'':' lk'}"><span class="ck">${got?'✓':''}</span><span class="tt">${esc(q.t)}${q.gift?`<br><b class="nbgift">${NBG[q.gift]}</b>`:''}${sub?`<br><span class="note">${esc(sub)}</span>`:''}${q.n&&!got?`<span class="nbP"><i style="width:${Math.round(c/q.n*100)}%"></i></span><span class="note">${c} / ${q.n}</span>`:''}</span><span class="xp">${nbRew(q,1)}<br>${got&&q.gift&&st.nb&&st.nb.pk&&st.nb.pk[q.gift]?`<button type="button" class="pri" data-nbpk="${q.gift}">🎁 去選擇</button>`:got?'<span class="note">已領取</span>':ok?`<button type="button" class="pri" data-nbc="${q.id}">領取</button>`:!open?'<span class="note">還沒開放</span>':q.qt?`<button type="button" data-qt="${q.qt}">去完成</button>`:q.go?`<button type="button" data-go="${q.go}">去完成</button>`:'<span class="note">未完成</span>'}</span></div>`}
 function nbH(){const n=NBQ.filter(q=>nbGot(q.id)).length,D=nbDay();
-  return `<p class="note">7 天新手任務：每天約 <b>20～30 分鐘</b>，上線一天多開放一天。<b>沒有期限</b>，進度會累積，以前做過的也算。每天領完有寶箱 🎁，已領 ${n} / ${NBQ.length}${nbLeft()?'':'・全部領完了，主畫面的「新手福利」圓圈會自動消失 🎉'}</p><div class="goal"><i style="width:${Math.round(n/NBQ.length*100)}%"></i></div>
+  return `<button type="button" data-tutagain style="width:100%;min-height:52px;margin:0 0 10px">🎬 重播新手教學${tutLeft()?`<small style="display:block;font-weight:400">看完可領 ${tutLeft()}（每人一次）</small>`:''}</button><p class="note">7 天新手任務：每天約 <b>20～30 分鐘</b>，上線一天多開放一天。<b>沒有期限</b>，進度會累積，以前做過的也算。每天領完有寶箱 🎁，已領 ${n} / ${NBQ.length}${nbLeft()?'':'・全部領完了，主畫面的「新手福利」圓圈會自動消失 🎉'}</p><div class="goal"><i style="width:${Math.round(n/NBQ.length*100)}%"></i></div>
   ${nbPend().map(g=>`<div class="banner nbpend" style="margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎁 還沒選：<b>${NBG[g]}</b></span><button type="button" class="pri" data-nbpk="${g}">去選擇</button></div>`).join('')}
   ${n?`<button type="button" class="nbTg" data-nball aria-expanded="${nbAll}">${nbAll?'▾ 隱藏已完成':`▸ 顯示已完成（${n} 項）`}</button>`:''}
   ${NBT.map((t,d)=>{const L=NBQ.filter(q=>q.day===d),g=L.filter(q=>nbGot(q.id)).length,rd=L.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length,all=g===L.length;if(all&&!nbAll)return '';const lock=d>D,on=nbFold[d]!=null?nbFold[d]:!all&&(!lock||rd>0);
@@ -3517,7 +3504,7 @@ if(V29){const _cu=cloudUi;cloudUi=function(){const h=_cu();if(cloudSession||!clo
     await _so();if(cloudError||cloudSession)return;
     xbClose();try{if(BT)btLeave()}catch(e){}try{mmStop()}catch(e){}sess=null;qz=null;wc=null;allC=null;qTab='day';SB={m:'',t:0,s:''};
     st=norm({});st.noAuto=1;spendStamp(1);saveLocal();cloudEmail='';cloudOtpSent=false;cloudMessage='已登出。';welcomeAuthOpen=false;view='home';
-    if(tutI>=0){tutI=-1;$('tut').hidden=true;$('tutHole').hidden=true}document.body.classList.remove('homev');const fh=$('floatHome');if(fh)fh.hidden=true;window.scrollTo(0,0);header();render();toast('已登出，本機遊戲資料已清除；雲端存檔還在，登入即可找回')}}
+    document.body.classList.remove('homev');const fh=$('floatHome');if(fh)fh.hidden=true;window.scrollTo(0,0);header();render();toast('已登出，本機遊戲資料已清除；雲端存檔還在，登入即可找回')}}
 /* 4／5. 角色覆寫（Supabase hero_overrides）：定位標籤、上手難度也同步到商店；芙蕾說明依實際冰凍秒數 */
 const DESC_OV_FROM='2026-12-22';
 /* 只改內建的固定說明（HERO_DESC_FIX）；編輯器存的新說明照原文顯示 */
@@ -3533,7 +3520,7 @@ if(STAGE){const a=document.createElement('a');a.className='n1seal';a.id='swap';a
 if(STAGE){const d=document.createElement('div');d.setAttribute('role','note');d.style.cssText='position:sticky;top:0;z-index:50;background:#06263f;color:#7cd0ff;text-align:center;font-size:13px;font-weight:700;padding:6px 10px';d.textContent='🧪 測試版（我的版本）：連著成長系統和 N1。這裡的新功能每天 00:00 自動同步到公開版。';document.body.prepend(d)}
 try{const l=JSON.parse(localStorage.getItem(LSKEY)||'null');if(l&&l.cards)st=norm(l)}catch(e){}spendStamp(1);
  render();cloudInit();exLoad();setTimeout(autoEx,8000);
-if(nick()&&!st.tutDone)setTimeout(()=>{if(tutI<0&&!st.tutDone)tutStart()},2600);
+setTimeout(tutAuto,1200);
 // GitHub Pages standalone mode: no Claude SDK, remote database, or room service is initialized.
 window.__HXEV=(c)=>eval(c);
 /* 單字問題回報（word-report.js）用的接口；after：回報後把這個字從正在進行的學習、關卡、錯題卡換掉（對戰中的這一題照常作答，避免拿回報來跳題） */

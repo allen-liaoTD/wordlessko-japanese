@@ -185,10 +185,6 @@ h3{font-size:18px;margin:18px 0 6px}
 i.pz{display:inline-block;width:11px;height:13px;border-left:4px solid currentColor;border-right:4px solid currentColor;box-sizing:border-box;margin-right:6px;vertical-align:-2px}
 button.playing{background:#7cd0ff!important;color:#06263f!important;border-color:#2f8fdd!important}
 .lg{display:flex;gap:6px;margin:8px 0 2px;flex-wrap:wrap}.lg span{flex:1 1 36px;min-width:36px;text-align:center;border-radius:10px;padding:6px 2px;font-size:12px;line-height:1.3;border:1.5px dashed #2f8fdd;opacity:.75}.lg span b{display:block;font-size:14px}.lg span{position:relative}.lg span.ok{background:rgba(30,30,30,.55);color:#fff;border:1.5px solid rgba(0,0,0,.35);opacity:.8}.lg span.ok::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}.lg span.ok b,.lg span.ok small{opacity:.45}.lg span.now{outline:2.5px solid #0f56a8;opacity:1}
-#tutHole{position:fixed;z-index:65;border:3px solid #7cd0ff;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,12,4,.62);pointer-events:none;transition:all .25s}
-#tut{position:fixed;z-index:66;left:50%;transform:translateX(-50%);width:min(440px,92vw);background:var(--bg,#fff);color:var(--ink,#222);border-radius:18px;border:3px solid #2f8fdd;box-shadow:0 12px 40px rgba(0,0,0,.4);padding:16px 18px 14px}
-#tut .tn{font-size:13px;opacity:.7}#tut h3{margin:4px 0 6px;font-size:20px}#tut p{margin:0 0 12px;line-height:1.6}
-#tut .dots{display:flex;gap:5px;margin-bottom:10px}#tut .dots i{width:8px;height:8px;border-radius:50%;background:#bcd9f2}#tut .dots i.on{background:#0f56a8}
 #pops{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:60}
 .pop{grid-area:1/1;min-width:220px;max-width:86vw;text-align:center;padding:22px 26px 18px;border-radius:22px;background:linear-gradient(160deg,#eef7ff,#a9d8ff);color:#06263f;border:3px solid #2f8fdd;box-shadow:0 14px 40px rgba(6,38,63,.35);animation:popIn 2.1s ease forwards}
 .pop.q{animation:popQ .3s linear both}@keyframes popQ{0%,100%{opacity:0}12%,85%{opacity:1}}/* 熟練提示：0.3 秒 */
@@ -324,10 +320,12 @@ body.homev .home .tip{position:absolute;left:0;right:0;bottom:0;padding:8px 12px
 .good .skR{position:absolute;top:6px;right:6px;z-index:3}.skR{display:inline-block;padding:2px 7px;border-radius:8px;font-size:12px;font-weight:800;line-height:1.35;color:#fff;background:#1d4ed8}.skR.legend{background:linear-gradient(135deg,#b91c1c,#b45309)}.skR.season{background:#166534}
 .skxm{display:block;margin-top:auto;font-size:13px;font-weight:800;line-height:1.35;color:#166534}.skxm~.skb{margin-top:0}.skb.slot.arm{background:#b91c1c;border-color:#b91c1c}
 .bagg .good{min-width:0;padding:8px;gap:3px}.bagg .note{font-size:13px;line-height:1.35}.bagi{position:relative;display:grid;place-items:center;height:92px;font-size:52px;line-height:1}.bagi svg{display:block;height:92px;width:100%}.bagi>i{position:absolute;right:2px;top:0;font:800 14px/1.4 system-ui;font-style:normal;background:#b91c1c;color:#fff;border-radius:99px;padding:1px 8px}.bagm{display:grid;place-items:center;height:100%;font-size:80px}
+.nbgift{display:inline-block;margin:2px 0;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:13px}.nbpk .bagp button.on{outline:3px solid #f59e0b;outline-offset:-3px}.nbpk .bagp small{font-size:12px;color:#64748b}.nbpk .bagp .nbok{color:#b45309;font-weight:800}.nbpk .hdb{max-height:88vh;overflow:auto}
 .bagp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bagp button{min-width:0;padding:6px;display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:1.25;white-space:normal}.bagp span{height:84px;width:100%}.bagp svg{display:block;height:100%;width:100%}
 .skb.slot{background:#c2410c;border-color:#c2410c;color:#fff}.skb.make{background:#7e22ce;border-color:#7e22ce;color:#fff}.skb.soon:disabled{background:#fef3c7;border-color:#b45309;color:#7c2d12}.skfr{display:block;width:100%;margin-top:auto;font-size:13px;line-height:1.5}.skfr~.skb{margin-top:0}
 .skhs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.skhs button{flex:none;width:66px;min-height:0;padding:4px 2px;border-radius:12px;font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center}.skhs button span{width:42px;height:46px;overflow:hidden}.skhs button svg{width:100%;height:100%;display:block}.skhs button.on{outline:3px solid var(--shu);outline-offset:-3px;font-weight:800}
 .skg .good{min-width:0;padding:6px;gap:4px}.skg .skp{padding:0;border:0;background:none;box-shadow:none;min-height:0;width:100%;max-width:150px;margin:0 auto}.skg .pv{width:100%}.skg .nm{font-size:14px;line-height:1.3}.skg .htg{display:inline-block;margin:0 auto;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800}
+.sk1a{display:inline-block;margin:2px auto 0;padding:1px 8px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:800}.skor{display:block;font-size:12px;color:#64748b;text-align:center}
 .skb{width:100%;min-height:44px;padding:2px 6px;margin-top:auto;border-radius:12px;font-size:14px;font-weight:800;white-space:normal;line-height:1.2}.skb.buy{background:#c2410c;border-color:#c2410c;color:#fff}.skb.arm{background:#b91c1c;border-color:#b91c1c}.skb.own{background:#166534;border-color:#166534;color:#fff}.skb:disabled{opacity:1;background:#f1f5f9;border-color:#cbd5e1;color:#475569}.skb.on:disabled{background:#dcfce7;border-color:#166534;color:#166534}
 .hdet button.hdp{display:block;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}.hdet button.hdp svg{pointer-events:none}
 .skSay{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:54px;margin:30px auto 10px;padding:4px 12px;max-width:290px;border:2px solid #92400e;border-radius:14px;background:#fffbeb;color:#451a03;font-size:15px;font-weight:700;line-height:1.4}.skSay::after{content:'';position:absolute;left:50%;bottom:-8px;width:12px;height:12px;margin-left:-7px;background:inherit;border:solid #92400e;border-width:0 2px 2px 0;transform:rotate(45deg)}.skSay[data-no]{visibility:hidden}
@@ -466,6 +464,9 @@ body.btOn:has(.btPan,.x-pan)>.toast{top:auto;bottom:calc(var(--pn) + 2px);max-wi
 body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 </style>
 <link rel="stylesheet" href="dungeon.css">
+<link rel="stylesheet" href="dungeon-bg.css">
+<link rel="stylesheet" href="vn-dialogue.css">
+<link rel="stylesheet" href="onboarding.css">
 <link rel="stylesheet" href="kana.css">
 <link rel="stylesheet" href="xmas.css">
 <link rel="stylesheet" href="gacha.css">
@@ -504,11 +505,15 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 </header>
 <button type="button" id="floatHome" aria-label="快捷選單：靜音、回主畫面" aria-haspopup="true" aria-expanded="false" aria-controls="floatMenu" title="點一下開選單，可以拖曳">🏠</button><div id="floatMenu" hidden><button type="button" id="fmMute"></button><button type="button" data-v="home">🏠 回主畫面（離開）</button></div>
 <main id="main"></main>
-<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><div id="tutHole" hidden></div><div id="tut" role="dialog" aria-modal="false" aria-labelledby="tutT" hidden></div><span id="buildTag" title="頁面版本">日 v1.10</span>
+<div class="toast" id="toast"></div><div id="pops" aria-live="polite"></div><span id="buildTag" title="頁面版本">日 v1.10</span>
 <script src="cross-leaderboard.js"></script>
 <script src="hero-art.js"></script>
+<script src="dungeon-bg.js"></script>
+<script src="vn-blips.js"></script>
+<script src="vn-dialogue.js"></script>
 <script src="zh-syn.js"></script>
 <script src="dungeon.js"></script>
+<script src="onboarding.js"></script>
 <script src="kana-strokes.js"></script>
 <script src="kana.js"></script>
 <script src="jlpt.js"></script>
@@ -891,7 +896,7 @@ let st=DEF_ST(),view='home',sess=null,qz=null,wc=null,listQ='',listF='all',arm='
 let POOL=[],isOwner=false;
 /* 全部單字：結果會暫存，字庫、自己加的字或難度調整有變才重算（以前每次都重新比對重複字，字越多越卡） */
 let allC=null,allK=null;
-/* 管理員改了難度：「JLPT N5」這類標籤跟著換，用目標標籤篩選才會一致（主線闖關看原始字庫，關卡不變） */
+/* 管理員改了難度：「JLPT N5」這類標籤跟著換，用目標標籤篩選才會一致（主線闖關的換區在 dungeon.js 的 floors） */
 const lvTag=(T,lv)=>Number.isInteger(lv)&&Array.isArray(T)&&T.some(t=>/^JLPT N\d$/.test(t))?['JLPT '+LV[lv],...T.filter(t=>!/^JLPT N\d$/.test(t))]:T;
 const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.stringify(st.zhOv):'')+(st.sugQ?st.sugQ.length:''),cu=st.custom||[];
   if(allC&&allK&&allK[0]===POOL&&allK[1]===POOL.length&&allK[2]===cu&&allK[3]===cu.length&&allK[4]===lv&&allK[5]===st)return allC.slice();
@@ -1309,7 +1314,7 @@ function heroTap(btn){const now=Date.now();heroTaps=heroTaps.filter(t=>now-t<250
   const talkMs=Math.max(1100,en.length*(own?230:75));setTimeout(()=>{if(btn.isConnected)btn.classList.remove('talk')},talkMs);
   heroT=setTimeout(()=>{if(btn.isConnected)btn.className='fig herob';if(bub&&bub.isConnected)bub.hidden=true},talkMs+2200)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#heroB');if(b)heroTap(b)});
-function go(v){if(v==='kana'){go('quiz');qzTab='kana';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
+function go(v){if(window.HX_VN)HX_VN.close();if(v==='kana'){go('quiz');qzTab='kana';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
 /* v2.20：可拖曳的回首頁浮動按鈕；答題與主畫面隱藏，放開後吸附左右邊並記住高度 */
 /* 懸浮鈕看情境：對戰、關卡中和主畫面＝靜音鈴鐺（bgm.js）；其他頁面＝房子，點開選「靜音」或「回主畫面」 */
 function fhSync(){const c=document.body.classList,lv=!!document.querySelector('#main .lvTop'),hide=view==='home'||c.contains('btOn')||lv||!nick(),b=$('floatHome');c.toggle('lvOn',lv);c.toggle('fhOn',!hide);if(b){b.hidden=hide;if(hide)fhMenu(false)}}
@@ -1590,7 +1595,7 @@ function vMe(){const days=[];for(let k=29;k>=0;k--)days.push((st.days[addD(today
   <tr><td>錯題關卡答對・克服一個錯題</td><td class="n">+${XP.wq}・+${XP.wFix}</td></tr>
   <tr><td>錯題卡記住了</td><td class="n">+${XP.wCard}</td></tr></table>
   <h3>更新紀錄</h3>${CHANGELOG.map(c=>`<details class="pas"><summary>${esc(c.t)}</summary><ul style="margin:4px 0;padding-left:20px">${c.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
-  <h3>新手教學</h3><div class="row"><button type="button" id="tutAgain">重看新手教學</button></div>
+  <h3>新手教學</h3><div class="row"><button type="button" id="tutAgain">🎬 重播新手教學</button></div>
   <h3>名字、頭像與鑽石</h3>
   <p>我的玩家ID：<b class="en" style="letter-spacing:.5px">${esc(st.uid)}</b> <button type="button" id="cpUid" style="min-height:34px;padding:2px 12px;font-size:13px">複製</button><br><span class="note">作者發鑽石或回覆你時，用的就是這組 ID。</span></p>
   <p>💎 鑽石 ${st.dia||0} 顆。可以換外框和稱號。</p><table><tr><td>回報問題或建議（一天領一次）</td><td class="n">+${DIA.rep}</td></tr><tr><td>每升一級</td><td class="n">+${DIA.lv}</td></tr><tr><td>每 1 個字第一次變成「熟練」</td><td class="n">+${DIA.mast}</td></tr><tr><td>錯題本擴充 10 格（基本 100 格，含歷屆試題錯題；滿了會暫停背單字、生字關卡和對戰）</td><td class="n">−${WBUY}</td></tr></table><p class="note">每日登入和每日任務改送抽獎券：連續登入 7 天一輪共 ${[1,2,3,4,5,6,7].reduce((a,k)=>a+tkLogin(k),0)} 張，每日任務每項 ${TK_QUEST} 張。</p>
@@ -1635,7 +1640,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#card,#wc
   if(b.dataset.del){const w=b.dataset.del,k='d:'+w;if(arm!==k){arm=k;render();setTimeout(()=>{if(arm===k){arm='';render()}},3000)}else{if(waitCloud())return;st.custom=st.custom.filter(c=>c[0]!==w);delete st.cards[w];delete st.wrong[w];arm='';save();render();toast('已刪除')}return}
   if(b.dataset.rep!=null){rep={...rep,word:b.dataset.rep,type:'單字有錯'};sess=null;wc=null;qz=null;go('report');return}
   if(b.dataset.rt){readRep();rep={...rep,type:b.dataset.rt};render();return}
-  if(b.id==='wGo'){if(setNick(($('wn')||{}).value)){view='today';render();toast('嗨，'+nick()+'！');if(!st.tutDone)setTimeout(tutStart,2600)}return}
+  if(b.id==='wGo'){if(($('wn')||{}).value&&!nick())newHero();if(setNick(($('wn')||{}).value)){view='today';render();toast('嗨，'+nick()+'！');if(!st.tutDone)setTimeout(tutAuto,900)}return}
   if(b.id==='meNs'){if(setNick(($('meN')||{}).value)){render();toast('已改名為 '+nick())}return}
   if(b.id==='fCopy'){const u=b.previousElementSibling,fb=()=>{try{u.select();document.execCommand('copy');toast('已複製，貼給同學吧')}catch(_){toast('請長按上面的碼自己複製')}};try{navigator.clipboard.writeText(st.uid||'').then(()=>toast('已複製，貼給同學吧'),fb)}catch(e){fb()}return}
   if(b.id==='fAdd'){addFriend();return}
@@ -2124,7 +2129,7 @@ function fragBarH(){if(!window.HX_GACHA||!HX_GACHA.frag)return '';const f=HX_GAC
    以前買過的（st.own.s）永久保留。
    能穿的條件 skCan：擁有、限免體驗中（SKFREE_TO 當天含以前），或用了 1 日體驗卡（st.sktr，hero-bag.js）；過期自動變回預設造型，不改存檔 */
 const SKPR={ocean:399,star:599,dark:799,gold:999},SKSEA=['h0_matsuri','h3_pumpkin','h6_kimono','h8_dragon'],
-SKNEED=100,SKRN={legend:'傳說',season:'季節限定',shared:'共用'},SKRO={legend:0,season:1,shared:2},SKFREE_TO='2026-12-30',SKFREE=()=>today()<=SKFREE_TO,skD=()=>SKFREE_TO.slice(5).replace('-','/'),skTry=id=>Math.max(0,(Number((st.sktr||{})[id])||0)-Date.now());
+SKNEED=100,SKRN={legend:'傳說',season:'季節限定',shared:'共用'}/* 共用系列：買 1 套（或從造型拉霸抽到）＝全部角色都能穿 */,SKRO={legend:0,season:1,shared:2},SKFREE_TO='2026-12-30',SKFREE=()=>today()<=SKFREE_TO,skD=()=>SKFREE_TO.slice(5).replace('-','/'),skTry=id=>Math.max(0,(Number((st.sktr||{})[id])||0)-Date.now());
 function skItems(){const S=window.HX_SKIN,o={};if(!S)return o;for(const [k,v] of Object.entries(S.themes))o[k]={name:v.name,sty:'全角色共用',shared:1,rar:'shared',pr:SKPR[k]||999};
   for(const [k,v] of Object.entries(S.skins))o[k]={name:v.name,sty:v.style||'專屬造型',hk:v.hk,rar:SKSEA.includes(k)?'season':'legend'};return o}
 const skX=id=>/^xmas_/.test(id),skOwn=id=>!id||(skX(id)?!!(st.gacha&&(st.gacha.skins||[]).includes(id)):ownK('s').includes(id)),skFit=(hk,id)=>{const x=skItems()[id];return !!x&&(x.shared||x.hk===hk)},
@@ -2143,7 +2148,7 @@ function skBtn(hk,id){const it=skItems()[id],own=skOwn(id),on=skWorn(hk)===id,he
   if(own)return go;
   if(skX(id)&&window.HX_GACHA&&HX_GACHA.xmasOn())return '<span class="skxm">🎄 聖誕活動中（12/30 止）</span><button type="button" class="skb slot" data-gcopen="xmas">🎡 去聖誕轉盤</button>';
   if(r==='season')return go+'<button type="button" class="skb soon" disabled>季節限定・敬請期待</button>';
-  if(r==='shared')return go+`<button type="button" class="skb slot${arm===ak?' arm':''}" data-skbuy="${hk}:${id}">${arm===ak?`確定 💎${it.pr}？`:`💎 ${it.pr} 買下`}</button>`;
+  if(r==='shared'){const h=window.HX_SLOT?Math.min(SKNEED,HX_SLOT.have(id)):0;return go+(window.HX_BAG&&HX_BAG.has(id)?'<button type="button" class="skb make" data-v="bag">🎒 在背包，去使用</button>':h>=SKNEED?`<button type="button" class="skb make" data-skmk="${hk}:${id}">✨ 合成（碎片已滿）</button>`:`<button type="button" class="skb slot${arm===ak?' arm':''}" data-skbuy="${hk}:${id}">${arm===ak?`確定 💎${it.pr}？`:`💎 ${it.pr} 買下`}</button>${window.HX_SLOT?`<small class="skor">也能從造型拉霸抽${h?`（碎片 ${h}/${SKNEED}）`:''}</small>`:''}`)}
   if(!window.HX_SLOT||!window.HX_BAG)return go;
   if(HX_BAG.has(id))return go+'<button type="button" class="skb make" data-v="bag">🎒 在背包，去使用</button>';
   const h=Math.min(SKNEED,HX_SLOT.have(id));
@@ -2151,14 +2156,14 @@ function skBtn(hk,id){const it=skItems()[id],own=skOwn(id),on=skWorn(hk)===id,he
 /* 共用造型：點兩次才扣鑽石 */
 function skBuy(hk,id){const it=skItems()[id],ak='buys'+hk+id;if(!HEROES[hk]||!it||it.rar!=='shared'||skOwn(id))return;if((st.dia||0)<it.pr){toast(`鑽石不夠，還差 ${it.pr-(st.dia||0)} 顆`);return}
   if(arm!==ak){arm=ak;render();setTimeout(()=>{if(arm===ak){arm='';render()}},4000);return}
-  arm='';st.dia-=it.pr;st.own={...st.own,s:[...ownK('s'),id]};const w=skWear(hk,id);if(!w){save();render()}pop('👗',`買到「${it.name}」`,`${w?'已經換上了・':''}所有角色都能穿・💎 -${it.pr}`)}
+  arm='';st.dia-=it.pr;st.own={...st.own,s:[...ownK('s'),id]};const w=skWear(hk,id);if(!w){save();render()}pop('👗',`買到「${it.name}」`,`🎁 買 1 送全角色：全部 ${Object.keys(HEROES).length} 隻角色都能穿${w?'・已經換上了':''}・💎 -${it.pr}`)}
 function skinsH(){const hk=skSel(),I=skItems(),own=ownK('s').filter(k=>I[k]).length,ids=['',...[...Object.keys(I).filter(k=>I[k].hk===hk||I[k].shared),...(window.HX_XSKIN&&(hk==='h11'||hk==='h12')?['xmas_'+hk]:[])].sort((a,b)=>SKRO[skRar(a)]-SKRO[skRar(b)])];/* 傳說 → 季節限定 → 共用 */
   if(!window.HX_SKIN)return '<p class="note">造型載入失敗，重新整理再試一次。</p>';
   setTimeout(()=>{const r=document.querySelector('.skhs'),b=r&&r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2},0);
   return `<p class="note" style="margin:8px 0 6px">先選角色，點圖片看動作和台詞，點角色會說話，連點 3 下會防禦。已擁有 ${own} / ${Object.keys(I).length} 套。</p>${SKFREE()?`<div class="banner" style="margin:0 0 8px">🎁 <b>造型限免體驗到 ${skD()}！</b>沒擁有也能直接穿去對戰。活動結束後，沒擁有的會變回預設造型；已擁有的永久保留。</div>`:''}
   <div class="skhs" role="group" aria-label="選角色">${Object.keys(HEROES).map(k=>`<button type="button" data-skh="${k}" class="${k===hk?'on':''}" aria-pressed="${k===hk}"><span>${HX_ART(HEROES,'a','atk',HEROES[k][3].bot,k)}</span>${esc(HEROES[k][0].split(' ').pop())}</button>`).join('')}</div>
-  <div class="goods skg">${ids.map(id=>{const x=I[id];return `<div class="good${skWorn(hk)===id?' on':''}"><button type="button" class="skp" data-skpv="${hk}:${id}" aria-label="預覽 ${esc(skName(id))}"><span class="pv">${bgSvg(st.eq.b)}<span class="hf">${skSvg(hk,id,'idle')}</span></span></button>${skTag(id)}${skRtag(id)}<span class="nm">${esc(skName(id))}</span><span class="htg">${x?esc(x.sty):id?'抽獎限定':'原版'}</span>${skBtn(hk,id)}</div>`}).join('')}</div>
-  <p class="note"><b>共用</b>造型用鑽石買一次，所有角色都能穿。<b>傳說</b>造型從「抽獎 → 造型拉霸」抽整套，或集滿 ${SKNEED} 片碎片合成。已擁有的造型永久保留，隨時免費換，會跟著帳號存檔。</p>${skDet?skDetH():''}`}
+  <div class="goods skg">${ids.map(id=>{const x=I[id];return `<div class="good${skWorn(hk)===id?' on':''}"><button type="button" class="skp" data-skpv="${hk}:${id}" aria-label="預覽 ${esc(skName(id))}"><span class="pv">${bgSvg(st.eq.b)}<span class="hf">${skSvg(hk,id,'idle')}</span></span></button>${skTag(id)}${skRtag(id)}<span class="nm">${esc(skName(id))}</span><span class="htg">${x?esc(x.sty):id?'抽獎限定':'原版'}</span>${x&&x.shared?'<span class="sk1a">🎁 買 1 送全角色</span>':''}${skBtn(hk,id)}</div>`}).join('')}</div>
+  <p class="note"><b>共用</b>造型「買 1 送全角色」：用鑽石買一次（或從造型拉霸抽到、碎片合成），全部角色都能穿。<b>傳說</b>造型從「抽獎 → 造型拉霸」抽整套，或集滿 ${SKNEED} 片碎片合成。已擁有的造型永久保留，隨時免費換，會跟著帳號存檔。</p>${skDet?skDetH():''}`}
 /* 卡片左上角的狀態：已擁有／限免 */
 const skTag=id=>!id||!skItems()[id]?'':skOwn(id)?'<span class="hfree skT own">已擁有</span>':!skX(id)&&SKFREE()?'<span class="hfree skT">限免</span>':skTry(id)?`<span class="hfree skT">剩 ${Math.ceil(skTry(id)/36e5)} 小時</span>`:'';
 function skDetH(){const {hk,id,p}=skDet,x=skItems()[id];return `<div class="hdet skdet" id="skDet" role="dialog" aria-modal="true" aria-label="${esc(skName(id))} 預覽"><div class="hdb"><button type="button" class="hdx" data-skpv="" aria-label="關閉">✕</button>
@@ -2187,7 +2192,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.id
   else if((D.skps||D.skhit!=null)&&skDet){if(D.skps)skAct(D.skps);else skTap();skLoop()}/* 自己點過，就從現在重新數 5 秒 */
   else if(D.skgo){const [hk,id]=D.skgo.split(':');skGo(hk,id||'')}
   else if(D.skbuy){const [hk,id]=D.skbuy.split(':');skBuy(hk,id)}
-  else if(D.skmk){const [hk,id]=D.skmk.split(':');if(window.HX_SLOT&&HX_SLOT.craft(id)){if(!skWear(hk,id))render();pop('👗',`合成「${skName(id)}」`,'永久擁有，已經換上了')}}
+  else if(D.skmk){const [hk,id]=D.skmk.split(':');if(window.HX_SLOT&&HX_SLOT.craft(id)){if(!skWear(hk,id))render();pop('👗',`合成「${skName(id)}」`,skItems()[id]&&skItems()[id].shared?`🎁 全部 ${Object.keys(HEROES).length} 隻角色都能穿，已經換上了`:'永久擁有，已經換上了')}}
   else if(D.skslot&&window.HX_SLOT){HX_SLOT.wish(D.skslot);save();skClose();HX_GACHA.open('skin');go('gacha')}
   else if(D.skall){hDet='';skH=D.skall;shopTab='s';go('shop')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skDet){skClose();arm='';render()}});
@@ -2312,33 +2317,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.dlya){const [k,qi,oi]=b.dataset.dlya.split(':');dlyAns(k,+qi,+oi);return}
   if(b.dataset.dlyn){const d=dlySt();if(b.dataset.dlyn==='L')d.lo++;else d.ro++;DLY.showZ=false;DLY.showS=false;dlyStop();save();window.scrollTo(0,0);render();return}
   if(b.dataset.dlyw){const w=b.dataset.dlyw,x=exFind(w.toLowerCase());if(x){st.exPri=[...new Set([x.w,...(st.exPri||[])])].slice(0,300);save();toast(`${x.w} 已排到背單字最前面`)}else addWords([{w,p:'',z:b.dataset.dlyz||'',l:1}]);return}});
-/* ---------- 新手教學 ---------- */
-const TUT=[
- {t:'歡迎！30 秒認識單字本',d:'接下來用幾步帶你看重點。隨時可以按「跳過」，之後在「我的資料」還能重看。完成教學送你 💎20！'},
- {v:'today',sel:'.lg',t:'每日簽到',d:'每天打開就自動簽到領鑽石：平常 +5，連續第 3、6 天 +10，第 7 天 +20。領過的會打勾變灰。'},
- {v:'today',sel:'.rngbox',t:'選你的難度',d:'拖兩個圓點設定下限和上限，新單字和生字關卡只會出這個範圍。覺得太難就把上限往左拉，太簡單就往右。'},
- {sel:'nav [data-v="learn"]',t:'背單字',d:'先複習到期的字，再學 10 個新字，不限量。翻卡後按「記得」或「忘了」。連續答對 3 次就算「熟練」，每熟練 1 個字送 💎1，之後比較少出現。'},
- {sel:'nav [data-v="quiz"]',t:'測驗關卡',d:'每關 10 題四選一，答對 7 題過關，越過越多星星。答錯的字會自動進錯題本。'},
- {sel:'nav [data-v="wrong"]',t:'錯題本',d:'答錯和忘記的字都在這裡。同一個字連續答對 2 次就算克服。'},
- {sel:'#ava',t:'頭像與鑽石',d:'點頭像可以換圖片、改名，用鑽石買外框和稱號。鑽石也能買更多發音聲音。'},
- {sel:'nav [data-v="report"]',t:'回報與建議',d:'發現錯誤或想要新功能就告訴作者，一天第一次回報 +10 鑽石，作者的回覆也會出現在這裡。'},
- {t:'準備好了！',d:'建議從「背單字」開始，背完一輪去打生字關卡。加油，統測見！'}];
-let tutI=-1;
-function tutStart(){tutI=0;tutShow()}
-function tutEnd(done){tutI=-1;$('tut').hidden=true;$('tutHole').hidden=true;window.removeEventListener('resize',tutPos);window.removeEventListener('scroll',tutPos,true);
-  if(!st.tutDone){st.tutDone=1;if(done){gem(20);pop('🎓','完成新手教學','💎 +20')}save();header()}}
-function tutPos(){if(tutI<0)return;const s=TUT[tutI],h=$('tutHole'),c=$('tut'),el=s.sel&&document.querySelector(s.sel);
-  if(!el){h.hidden=false;Object.assign(h.style,{left:'50%',top:'40%',width:'0px',height:'0px'});c.style.top='';c.style.bottom='18px';return}
-  const r=el.getBoundingClientRect(),pad=6;h.hidden=false;Object.assign(h.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
-  const below=r.bottom+c.offsetHeight+24<innerHeight;if(r.top>innerHeight*.5||!below){c.style.bottom='';c.style.top=Math.max(10,r.top-c.offsetHeight-16)+'px'}else{c.style.bottom='';c.style.top=(r.bottom+14)+'px'}}
-function tutShow(){const s=TUT[tutI];if(s.v&&view!==s.v){view=s.v;render()}const c=$('tut');
-  c.innerHTML=`<div class="dots" aria-hidden="true">${TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('')}</div><div class="tn">第 ${tutI+1} / ${TUT.length} 步</div><h3 id="tutT">${esc(s.t)}</h3><p>${esc(s.d)}</p>
-  <div class="row" style="justify-content:space-between"><button type="button" id="tutSkip">跳過</button><span class="row" style="gap:6px">${tutI?'<button type="button" id="tutBack">上一步</button>':''}<button type="button" class="pri" id="tutNext">${tutI===TUT.length-1?'完成 💎+20':'下一步'}</button></span></div>`;
-  c.hidden=false;const el=s.sel&&document.querySelector(s.sel);if(el)el.scrollIntoView({block:'center',inline:'center'});
-  window.addEventListener('resize',tutPos);window.addEventListener('scroll',tutPos,true);requestAnimationFrame(()=>{tutPos();$('tutNext').focus()})}
-document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='tutNext'){if(tutI>=TUT.length-1)tutEnd(true);else{tutI++;tutShow()}}else if(id==='tutBack'){tutI=Math.max(0,tutI-1);tutShow()}else if(id==='tutSkip')tutEnd(false);else if(id==='tutAgain'){tutStart()}});
+/* ---------- 新手教學：「撞頭忘名字」劇情引導（onboarding.js，取代舊的 9 步說明卡） ----------
+   新玩家第一次進來自動播，可以跳過；之後在「任務 → 新手任務」或「我的資料」重播。
+   獎勵每人一次，和新手任務分開：st.nb.ob＝已經領到第幾段（只會變大，雲端合併取大的，重播不會重複發） */
+const TUTR={1:[30,0],3:[0,2],4:[50,0],5:[20,0]};
+const tutGot=()=>Number(st.nb&&st.nb.ob)||0;
+const tutLeft=()=>{let d=0,k=0;for(const n in TUTR)if(+n>tutGot()){d+=TUTR[n][0];k+=TUTR[n][1]}return [d?`💎 ${d}`:'',k?`🎟️ ×${k}`:''].filter(Boolean).join('＋')};
+function tutReward(n){if(n<=tutGot())return null;const r=TUTR[n];st.nb={...(st.nb||{}),ob:n};if(r){if(r[0])gem(r[0]);if(r[1]){if(!st.gacha)st.gacha={ticket:0};st.gacha.ticket=(Number(st.gacha.ticket)||0)+r[1]}}save();header();return r?{dia:r[0],tk:r[1]}:null}
+function tutStart(){if(!window.HX_OB||HX_OB.on)return;
+  HX_OB.start({ed:'ja',name:nick(),onName:v=>{if(v!==nick())setNick(v)},reward:tutReward,heroes:HEROES,zoom:Math.min(1.3,+st.zoom||1),muted:()=>!!(window.BGM&&BGM.muted()),onMute:()=>{const b=$('bgmToggle');if(b)b.click()},speak:w=>speak(w),fail:()=>toast('新手教學載入失敗，請稍後再試'),
+    done:how=>{const first=!st.tutDone;st.tutDone=1;save();if(how==='dungeon'){HX_DAPI.go('dungeon');return}if(view==='home'||how==='home')go('home');else render();if(how==='skip'&&first)toast('想再看，可以到「任務 → 新手任務」重播')}})}
+/* 自動播放只給新玩家：還沒看過、也沒有任何學習紀錄。等登入狀態確定（老玩家換裝置登入會讀回存檔）、畫面停在主畫面才開始 */
+const tutNew=()=>!st.tutDone&&!Object.keys(st.cards||{}).length&&!((st.quiz||{}).clears)&&!(st.btHist||[]).length&&!Object.keys((st.kana&&st.kana.c)||{}).length;
+let tutN=0;function tutAuto(){if(!nick()||!tutNew()||!window.HX_OB||HX_OB.on||STAGE)return;const wait=cloudLoading&&(tutN<16||cloudSession)||cloudSession&&!cloudReady&&tutN<40;
+  if((wait||document.hidden||!['home','today'].includes(view)||document.querySelector('dialog[open]'))&&tutN++<120){setTimeout(tutAuto,500);return}if(['home','today'].includes(view))tutStart()}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#tutAgain,[data-tutagain]'))tutStart()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='exTy'){e.preventDefault();exTyAdd()}});
-document.addEventListener('keydown',e=>{if(tutI>=0&&e.key==='Escape')tutEnd(false)});
 /* ---------- 好友申請（db: freq/<收件人>__<寄件人>） ---------- */
 let FRQ_IN=[],FRQ_OUT=[],frqOn=false,frqNo=false;
 const frqDoc=x=>{const c=cleanCard({...(x.card||{}),v:1}),r=x.rcard?cleanCard({...x.rcard,v:1}):null;return c&&typeof x.to==='string'&&typeof x.from==='string'?{to:x.to.slice(0,80),from:x.from.slice(0,80),card:c,rcard:r,st:['wait','ok','gone'].includes(x.st)?x.st:'wait',at:String(x.at||'').slice(0,10),inv:x.inv===1}:null};
@@ -2587,6 +2581,8 @@ function cloudMergeState(remote,local,options={}){
   /* 每日免費鑽石計數跟著鑽石走同一邊；沒有時間記錄時取較新的一天、同一天取多的 */
   if(r.fd||l.fd){const L=r.diaAt||l.diaAt?(Number(l.diaAt)||0)>=(Number(r.diaAt)||0):!r.fd||l.fd&&(l.fd.d>r.fd.d||l.fd.d===r.fd.d&&l.fd.n>=r.fd.n);m.fd=clone((L?l.fd:r.fd)||l.fd||r.fd)}
   if(r.gacha||l.gacha)m.gacha=clone(!r.gacha?l.gacha:!l.gacha?r.gacha:(Number(l.gacha.u)||0)>=(Number(r.gacha.u)||0)?l.gacha:r.gacha);
+  /* 這台裝置剛送的預設角色亞瑟，不覆蓋帳號原本的出戰角色，也不多送一隻 */
+  if(l.nh&&!r.nh&&r.nick){delete m.nh;if(l.eq.h==='h1')m.eq={...m.eq,h:r.eq.h};if(!(r.own.h||[]).includes('h1'))m.own={...m.own,h:m.own.h.filter(x=>x!=='h1')}}
   if(!l.av)m.av=r.av||'';
   if(l.guest!=null||r.guest!=null)m.guest=0;
   return m
@@ -2905,7 +2901,7 @@ function btFx(type,who,dmg){if(who==='opp')btFoe(type==='atk'?'attack':'win');bt
   else{src.classList.remove('lunge');void src.offsetWidth;src.classList.add('lunge');setTimeout(()=>src.classList.remove('lunge'),600)}
   setTimeout(()=>{/* 這段時間可能重畫過，要重新找對象 */const dst=$(who==='me'?'ftOpp':'ftMe');if(who==='me')btFoe('hurt');if(dst){dst.classList.remove('hit');void dst.offsetWidth;dst.classList.add('hit');btFloat(who==='me'?'opp':'me',dmg);if(hk==='h9'){const w=document.createElement('span');w.className='plus splash';w.textContent='💦';dst.appendChild(w);setTimeout(()=>w.remove(),900)}}},sh?450:250)}catch(e){console.warn('btFx',e)}},30)}
 /* 戰場背景：自己裝備的背景；真人對戰用等級較高那個人的背景 */
-function btBg(){const me=level(st.xp),o=BT&&BT.opp;const k=o&&!BT.bot&&o.lv>me&&o.b?o.b:st.eq.b;return bgSvg(BGS[k]?k:'b0').replace('<svg class="bg"','<svg class="abg"')}
+function btBg(){if(BT&&BT.dg&&window.HX_DGBG)return HX_DGBG.arena(HX_DG.bg(BT.dg.id));/* 主線闖關：每一區有自己的背景 */const me=level(st.xp),o=BT&&BT.opp;const k=o&&!BT.bot&&o.lv>me&&o.b?o.b:st.eq.b;return bgSvg(BGS[k]?k:'b0').replace('<svg class="bg"','<svg class="abg"')}
 /* 對手是誰：對戰中不顯示，結束才公開（真人／AI 難度／練習） */
 const btKind=()=>!BT?'':BT.bot?(BT.opp&&BT.opp.ai?'AI・'+BOT[BT.bot][0]:'練習・'+BOT[BT.bot][0]):'真人';
 let btHistOpen=false,btHistTab='match',btWEdit='';
@@ -3358,7 +3354,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 async function sendFeedback(){if(!cloudClient||!rep.text.trim())return;try{await cloudClient.from('feedback').insert({user_id:cloudSession&&cloudSession.user?cloudSession.user.id:null,player_uid:String(st.uid||''),nickname:String(nick()||''),type:rep.type,word:rep.word||null,body:rep.text.slice(0,4000),email:st.email||null,stats:rep.stats?String(statsLine()||'').slice(0,4000):null})}catch(e){}}
 /* ===================== v2.29 測試版（?stage=1，V29）：零阻力登入、新手福利＋任務分頁、學習夥伴、角色編輯器同步 ===================== */
 /* 1. 零阻力登入：新玩家不用選難度（預設簡單）、不用取暱稱，直接用 Player＋4 位數字當訪客進入（guest=1；綁定 Email 時進度保留並合併，見 cloudMergeState） */
-function autoGuest(){if(nick())return;delete st.noAuto;st.nick='Player'+String(Math.floor(1000+Math.random()*9000));if(!st.uid)st.uid=newUid();st.rng=[0,0];st.guest=1;save();try{watchMail()}catch(e){}setTimeout(()=>toast(`嗨，${nick()}！已用訪客身分進入；有帳號可到「我的資料」登入`),600)}
+/* 新玩家預設角色＝亞瑟（日文版主線的主角）。只在第一次建立玩家時設定，舊存檔不動；nh＝這是系統送的預設值，登入舊帳號時不會蓋掉帳號原本的角色 */
+function newHero(){if(HEROES.h1&&!Object.keys(st.cards||{}).length&&st.eq.h==='h0'&&(st.own.h||[]).length<2){st.own={...st.own,h:['h0','h1']};st.eq={...st.eq,h:'h1'};st.nh=1}}
+function autoGuest(){if(nick())return;delete st.noAuto;newHero();st.nick='Player'+String(Math.floor(1000+Math.random()*9000));if(!st.uid)st.uid=newUid();st.rng=[0,0];st.guest=1;save();try{watchMail()}catch(e){}setTimeout(()=>toast(`嗨，${nick()}！已用訪客身分進入；有帳號可到「我的資料」登入`),600)}
 /* 2. 新手任務（st.nb.got＝已領取；條件看真實紀錄，舊玩家做過的也算） */
 const nbDays=k=>Object.values(st.days||{}).reduce((a,d)=>a+(Number(d&&d[k])||0),0);
 const nbMail=()=>!!(cloudSession&&cloudSession.user&&cloudSession.user.email)||!!(st.nb&&st.nb.em);
@@ -3390,8 +3388,8 @@ const NBQ=[
   {id:'sk5',day:5,t:'對戰中累積發動 15 次技能',sub:'每場可以用好幾次',go:'battle',tk:1,n:15,cur:nbSk},
   {id:'fx6',day:6,t:'累積訂正 40 題錯題',sub:NBFX,go:'wrong',tk:1,n:40,cur:nbFx},
   {id:'wn7',day:7,t:'對戰累積贏 20 場',sub:'簡單機器人也算',go:'battle',tk:1,n:20,cur:nbWin},
-  ...[[0,3],[0,3],[30,5],[0,4],[30,5],[0,5]].map(([dia,tk],i)=>({id:'box'+(i+1),day:i+1,box:1,t:`🎁 第 ${i+1} 天寶箱`,sub:'領完今天的任務就能打開',go:'',dia,tk,ok:()=>nbDayAll(i+1)})),
-  {id:'grad7',day:7,box:1,t:'🎓 7 天畢業大禮',sub:'領完第 1～7 天全部任務和寶箱',go:'',dia:100,tk:15,ok:()=>NBQ.every(q=>q.id==='grad7'||q.day===0||nbGot(q.id))}];
+  ...[[0,3],[0,3],[30,5],[0,4],[30,5],[0,5]].map(([dia,tk],i)=>({id:'box'+(i+1),day:i+1,box:1,t:`🎁 第 ${i+1} 天寶箱`,sub:'領完今天的任務就能打開',go:'',dia,tk,gift:i===0?'epic':i===2?'legend':'',ok:()=>nbDayAll(i+1)})),
+  {id:'grad7',day:7,box:1,t:'🎓 7 天畢業大禮',sub:'領完第 1～7 天全部任務和寶箱',go:'',dia:100,tk:15,gift:'lskin',ok:()=>NBQ.every(q=>q.id==='grad7'||q.day===0||nbGot(q.id))}];
 const NB0=['name','rng','bt','w10','gc','fix','mail'],NBT=['認識遊戲','暖身開跑','開始複習','首勝里程碑','清掉錯題','技能高手','衝刺前夕','畢業挑戰'];   /* NB0＝舊版 7 項，基礎完成禮條件不變 */
 function nbDayAll(d){return NBQ.every(q=>q.day!==d||q.box||nbGot(q.id))}
 /* 開放到第幾天：每天上線開一天（st.nb.dy 天數、dt 日期都只會變大，雲端合併取大的也不會倒退）；以前玩過的人從第 2 天開始，舊任務不會被鎖 */
@@ -3399,25 +3397,54 @@ function nbDay(){const t=+today().replace(/-/g,''),nb=st.nb||{};if((nb.dt||0)>=t
   const old=(nb.got||[]).length>0||Object.keys(st.days||{}).some(k=>k<today()&&st.days[k]&&st.days[k].xp>0),dy=nb.dy?Math.min(7,nb.dy+1):old?2:1;st.nb={...nb,dy,dt:t};return dy}
 const nbOk=q=>q.n?q.cur()>=q.n:q.ok(),nbOpenQ=q=>q.day<=nbDay();
 const nbGot=id=>!!(st.nb&&Array.isArray(st.nb.got)&&st.nb.got.includes(id));
-const nbLeft=()=>NBQ.some(q=>!nbGot(q.id));
-const nbReady=()=>NBQ.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length;
-const nbRew=q=>[q.dia?`💎 ${q.dia}`:'',q.tk?`🎟️ ×${q.tk}`:''].filter(Boolean).join('＋');
+const nbLeft=()=>NBQ.some(q=>!nbGot(q.id))||nbPend().length>0||nbBack().length>0;
+const nbReady=()=>NBQ.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length+nbPend().length+nbBack().length;
+const nbRew=(q,ng)=>[q.gift&&!ng?NBG[q.gift]:'',q.dia?`💎 ${q.dia}`:'',q.tk?`🎟️ ×${q.tk}`:''].filter(Boolean).join('＋');
+/* 第 1／3／7 天的關鍵獎勵（gift）：epic＝隨機史詩角色（從還沒擁有的裡面抽；全部都有就改發 30 片史詩碎片）、
+   legend＝自選傳說角色、lskin＝自選傳說造型。自選的先記在 st.nb.pk（還沒選），關掉選單也不會不見，之後在任務列表按「去選擇」
+   已擁有的不能選；全部都有就改發補償（傳說碎片 50 片／💎 300） */
+const NBG={epic:'🧙 隨機史詩角色 ×1',legend:'👑 自選傳說角色 ×1',lskin:'👗 自選傳說造型 ×1'};
+const nbHT=t=>Object.keys(HTIER).filter(h=>HTIER[h]===t&&HEROES[h]),nbLS=()=>{const I=skItems();return Object.keys(I).filter(k=>I[k].rar==='legend'&&HEROES[I[k].hk])},
+  nbPend=()=>Object.keys((st.nb&&st.nb.pk)||{}).filter(k=>st.nb.pk[k]&&NBG[k]&&!nbArr('pd').includes(k)),
+  /* 防重領（雲端合併：陣列取聯集、數字取大）：gf＝已發過的關鍵獎勵、pd＝自選已選完；pk 只增不刪，選完記在 pd，舊裝置的存檔併回來也不會重開選單
+     補領：舊版領過第 1/3/7 天寶箱、當時還沒有這份獎勵（gf 沒記到）→ 任務頁頂端顯示「🎁 補領」。上一版（有 pk 但沒有 gf）領過的視為已發 */
+  nbArr=k=>Array.isArray(st.nb&&st.nb[k])?st.nb[k]:[],nbGF=()=>{const nb=st.nb||{};if(!Array.isArray(nb.gf)&&nb.pk&&typeof nb.pk==='object')st.nb={...nb,gf:NBQ.filter(q=>q.gift&&nbGot(q.id)).map(q=>q.gift)};return nbArr('gf')},
+  nbBack=()=>{const gf=nbGF();return NBQ.filter(q=>q.gift&&nbGot(q.id)&&!gf.includes(q.gift)).map(q=>q.gift)},
+nbFree=t=>t==='legend'?nbHT('legend').filter(h=>!ownK('h').includes(h)):nbLS().filter(k=>!skOwn(k));
+let nbPick='';
+function nbGift(g){const C=window.HX_GACHA&&HX_GACHA.core;const gf=nbGF();if(gf.includes(g))return '';st.nb={...st.nb,gf:[...gf,g]};
+  if(g==='epic'){const un=nbHT('epic').filter(h=>!ownK('h').includes(h));if(!un.length||!C){if(C)C.addDup({frag_epic:30});else gem(300);return C?'史詩角色你都有了 → 改發史詩通用碎片 ×30':'史詩角色你都有了 → 改發 💎 300'}
+    const h=un[Math.floor(Math.random()*un.length)];C.grant(h);return `獲得史詩角色「${HEROES[h][0]}」，到「商店 → 角色」就能出戰`}
+  if(!nbFree(g).length){if(g==='legend'&&C){C.addDup({frag_legend:50});return '傳說角色你都有了 → 改發傳說通用碎片 ×50'}gem(300);return `${g==='legend'?'傳說角色':'傳說造型'}你都有了 → 改發 💎 300`}
+  st.nb={...st.nb,pk:{...((st.nb&&st.nb.pk)||{}),[g]:1}};nbPick=g;return g==='legend'?'請從選單挑 1 隻傳說角色':'請從選單挑 1 套傳說造型'}
+function nbChoose(g,id){if(!nbPend().includes(g)||!nbFree(g).includes(id))return;const ak='nbch'+id;if(arm!==ak){arm=ak;render();return}arm='';
+  st.nb={...st.nb,pd:[...nbArr('pd'),g]};nbPick='';
+  if(g==='legend'){HX_GACHA.core.grant(id);save();header();pop('👑',`獲得傳說角色「${HEROES[id][0]}」`,'到「商店 → 角色」就能出戰');render();return}
+  const I=skItems()[id];st.own={...st.own,s:[...ownK('s'),id]};const w=(skHero(I.hk)||heroTry(I.hk))&&skWear(I.hk,id);if(!w){save();render()}header();pop('👗',`獲得傳說造型「${I.name}」`,w?`已幫「${HEROES[I.hk][0]}」換上`:`要先擁有「${HEROES[I.hk][0]}」才能穿`)}
+function nbPickH(){const g=nbPick;if(!g||!nbPend().includes(g))return '';const I=skItems();
+  const L=g==='legend'?nbHT('legend').map(h=>[h,HEROES[h][0],'',HX_ART(HEROES,'l','atk',HEROES[h][3].bot,h),ownK('h').includes(h)]):nbLS().map(k=>[k,I[k].name,HEROES[I[k].hk][0]+(skHero(I[k].hk)?'':'（未擁有角色）'),skSvg(I[k].hk,k,'idle'),skOwn(k)]);
+  return `<div class="hdet nbpk" id="nbPk" role="dialog" aria-modal="true" aria-label="${g==='legend'?'選 1 隻傳說角色':'選 1 套傳說造型'}"><div class="hdb"><button type="button" class="hdx" data-nbpk="" aria-label="稍後再選">✕</button><h3>${g==='legend'?'👑 選 1 隻傳說角色':'👗 選 1 套傳說造型'}</h3><p class="note">點一下選擇，再點一次「確定」才會領取。已擁有的不能選；先關掉也沒關係，之後在「任務 → 新手任務」按「去選擇」。</p>
+  <div class="bagp">${L.map(([id,n,sub,art,own])=>`<button type="button" data-nbch="${g}:${id}"${own?' disabled':''}${arm==='nbch'+id?' class="on"':''}><span>${art}</span><b>${esc(n)}</b>${sub?`<small>${esc(sub)}</small>`:''}${own?'<small>✓ 已擁有</small>':arm==='nbch'+id?'<small class="nbok">再點一次＝確定</small>':''}</button>`).join('')}</div></div></div>`}
 function nbClaim(id){const q=NBQ.find(x=>x.id===id);if(!q||nbGot(id)||!nbOpenQ(q)||!nbOk(q))return;const nb=st.nb||{};st.nb={...nb,got:[...(Array.isArray(nb.got)?nb.got:[]),id]};
-  if(q.dia)gem(q.dia);if(q.tk){if(!st.gacha)st.gacha={ticket:0};st.gacha.ticket=(Number(st.gacha.ticket)||0)+q.tk}
-  save();header();pop(id==='grad7'?'🎓':'🎁',id==='grad7'?'新手畢業！':`完成：${q.t}`,nbRew(q));render()}
+  if(q.dia)gem(q.dia);if(q.tk){if(!st.gacha)st.gacha={ticket:0};st.gacha.ticket=(Number(st.gacha.ticket)||0)+q.tk}const gm=q.gift?nbGift(q.gift):'';
+  save();header();pop(id==='grad7'?'🎓':'🎁',id==='grad7'?'新手畢業！':`完成：${q.t}`,nbRew(q)+(gm?`・${gm}`:''));render()}
 let nbAll=false;   /* 顯示已領完的項目 */
 const nbFold={};   /* 玩家自己展開／收合過的天數 */
 function nbRow(q,open){const got=nbGot(q.id),ok=open&&nbOk(q),c=q.n?Math.min(q.n,q.cur()):0,sub=typeof q.sub==='function'?q.sub():q.sub||'';
-  return `<div class="q nbQ${q.box?' box':''}${got?' done':''}${open?'':' lk'}"><span class="ck">${got?'✓':''}</span><span class="tt">${esc(q.t)}${sub?`<br><span class="note">${esc(sub)}</span>`:''}${q.n&&!got?`<span class="nbP"><i style="width:${Math.round(c/q.n*100)}%"></i></span><span class="note">${c} / ${q.n}</span>`:''}</span><span class="xp">${nbRew(q)}<br>${got?'<span class="note">已領取</span>':ok?`<button type="button" class="pri" data-nbc="${q.id}">領取</button>`:!open?'<span class="note">還沒開放</span>':q.qt?`<button type="button" data-qt="${q.qt}">去完成</button>`:q.go?`<button type="button" data-go="${q.go}">去完成</button>`:'<span class="note">未完成</span>'}</span></div>`}
+  return `<div class="q nbQ${q.box?' box':''}${got?' done':''}${open?'':' lk'}"><span class="ck">${got?'✓':''}</span><span class="tt">${esc(q.t)}${q.gift?`<br><b class="nbgift">${NBG[q.gift]}</b>`:''}${sub?`<br><span class="note">${esc(sub)}</span>`:''}${q.n&&!got?`<span class="nbP"><i style="width:${Math.round(c/q.n*100)}%"></i></span><span class="note">${c} / ${q.n}</span>`:''}</span><span class="xp">${nbRew(q,1)}<br>${got&&q.gift&&nbPend().includes(q.gift)?`<button type="button" class="pri" data-nbpk="${q.gift}">🎁 去選擇</button>`:got?'<span class="note">已領取</span>':ok?`<button type="button" class="pri" data-nbc="${q.id}">領取</button>`:!open?'<span class="note">還沒開放</span>':q.qt?`<button type="button" data-qt="${q.qt}">去完成</button>`:q.go?`<button type="button" data-go="${q.go}">去完成</button>`:'<span class="note">未完成</span>'}</span></div>`}
 function nbH(){const n=NBQ.filter(q=>nbGot(q.id)).length,D=nbDay();
-  return `<p class="note">7 天新手任務：每天約 <b>20～30 分鐘</b>，上線一天多開放一天。<b>沒有期限</b>，進度會累積，以前做過的也算。每天領完有寶箱 🎁，已領 ${n} / ${NBQ.length}${nbLeft()?'':'・全部領完了，主畫面的「新手福利」圓圈會自動消失 🎉'}</p><div class="goal"><i style="width:${Math.round(n/NBQ.length*100)}%"></i></div>
+  return `<button type="button" data-tutagain style="width:100%;min-height:52px;margin:0 0 10px">🎬 重播新手教學${tutLeft()?`<small style="display:block;font-weight:400">看完可領 ${tutLeft()}（每人一次）</small>`:''}</button><p class="note">7 天新手任務：每天約 <b>20～30 分鐘</b>，上線一天多開放一天。<b>沒有期限</b>，進度會累積，以前做過的也算。每天領完有寶箱 🎁，已領 ${n} / ${NBQ.length}${nbLeft()?'':'・全部領完了，主畫面的「新手福利」圓圈會自動消失 🎉'}</p><div class="goal"><i style="width:${Math.round(n/NBQ.length*100)}%"></i></div>
+  ${nbBack().map(g=>`<div class="banner nbpend nbbf" style="margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎁 補領：<b>${NBG[g]}</b><br><small>你之前領過${g==='lskin'?'畢業大禮':g==='legend'?'第 3 天寶箱':'第 1 天寶箱'}，這份是新增的獎勵</small></span><button type="button" class="pri" data-nbbf="${g}">補領</button></div>`).join('')}
+  ${nbPend().map(g=>`<div class="banner nbpend" style="margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎁 還沒選：<b>${NBG[g]}</b></span><button type="button" class="pri" data-nbpk="${g}">去選擇</button></div>`).join('')}
   ${n?`<button type="button" class="nbTg" data-nball aria-expanded="${nbAll}">${nbAll?'▾ 隱藏已完成':`▸ 顯示已完成（${n} 項）`}</button>`:''}
   ${NBT.map((t,d)=>{const L=NBQ.filter(q=>q.day===d),g=L.filter(q=>nbGot(q.id)).length,rd=L.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length,all=g===L.length;if(all&&!nbAll)return '';const lock=d>D,on=nbFold[d]!=null?nbFold[d]:!all&&(!lock||rd>0);
     return `<details class="nbD${lock?' lock':''}" data-nbd="${d}"${on?' open':''}><summary><b>${all?'✅':lock?'🔒':d?'📅':'🌱'} ${d?`第 ${d} 天`:'入門'}</b><span>${t}</span><span class="note">${lock&&!rd?(d-D===1?'明天開放':`再 ${d-D} 天`):`${g} / ${L.length}`}</span>${rd?`<span class="n">${rd}</span>`:''}</summary><div class="quest">${L.filter(q=>nbAll||!nbGot(q.id)).map(q=>nbRow(q,nbOpenQ(q))).join('')}</div></details>`}).join('')}`}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nball]')){nbAll=!nbAll;render();return}const m=e.target.closest&&e.target.closest('.nbD>summary');if(m){const d=m.parentNode;nbFold[d.dataset.nbd]=!d.open}});
 let qTab='day';
 const qTabsH=()=>`<div class="seg" role="group" aria-label="任務分頁" style="margin-bottom:10px"><button type="button" data-qt="nb"${qTab==='nb'?' class="on"':''}>新手任務${nbReady()?` <span class="n">${nbReady()}</span>`:''}</button><button type="button" data-qt="day"${qTab==='day'?' class="on"':''}>每日任務</button></div>`;
-document.addEventListener('click',e=>{if(!V29||!e.target.closest)return;const t=e.target.closest('[data-qt],[data-nbc],[data-nbopen]');if(!t)return;
+document.addEventListener('click',e=>{if(!V29||!e.target.closest)return;if(e.target.id==='nbPk'){nbPick='';arm='';render();return}const t=e.target.closest('[data-qt],[data-nbc],[data-nbopen],[data-nbpk],[data-nbch],[data-nbbf]');if(!t)return;
+  if(t.dataset.nbbf){const g=t.dataset.nbbf;if(!nbBack().includes(g))return;const m=nbGift(g);save();header();pop('🎁',`補領：${NBG[g]}`,m);render();return}
+  if(t.dataset.nbpk!=null){nbPick=t.dataset.nbpk;arm='';render();return}if(t.dataset.nbch){const [g,id]=t.dataset.nbch.split(':');nbChoose(g,id);return}
   if(t.dataset.qt){qTab=t.dataset.qt;render()}else if(t.dataset.nbc)nbClaim(t.dataset.nbc);else{qTab='nb';go('today')}});
 /* 3. 學習夥伴：背單字、測驗關卡、錯題本的題目上方右邊放縮小版出戰角色（st.sbQ＝安靜模式） */
 const SBL={h0:[['一起變強吧！一個字一個字來。','勇者的劍，是用單字磨利的！'],'Great! 這招漂亮！','沒關係，勇者也會跌倒，再來！'],
@@ -3465,7 +3492,7 @@ if(V29){
     _r();fgSync();roomQGo();wrPend();if(fgWait().length&&!fgPay.t){fgPay.t=setTimeout(()=>{fgPay.t=0;fgPay(0)},1500)}const nv=document.querySelector('#nav [data-v="today"]');if(nv&&nv.firstChild&&nv.firstChild.nodeType===3)nv.firstChild.textContent='任務';sbPaint()};
   const _hi=homeItems;homeItems=function(){return _hi().map(x=>x[0]==='today'?[x[0],x[1],'任務',...x.slice(3)]:x)};
   const _vh=vHome;vHome=function(){let h=_vh().replace('點「今日任務」看全部','點「任務」看全部');if(nbLeft()){const n=nbReady();h=h.replace('<div class="ring">',`<button type="button" class="nbB" data-nbopen aria-label="新手福利${n?`（${n} 項可領）`:''}"><span class="e">🎁</span>新手福利${n?`<span class="n">${n}</span>`:''}</button><div class="ring">`)}return h};
-  const _vt=vToday;vToday=function(){if(qTab==='nb')return `<h2>任務</h2>${qTabsH()}${nbH()}`;return _vt().replace('<h2>今日任務</h2>','<h2>任務</h2>'+qTabsH())};
+  const _vt=vToday;vToday=function(){if(qTab==='nb')return `<h2>任務</h2>${qTabsH()}${nbH()}${nbPickH()}`;return _vt().replace('<h2>今日任務</h2>','<h2>任務</h2>'+qTabsH())};
   const _sr=setRng;setRng=function(lo,hi,full){if(!(st.nb&&st.nb.rg))st.nb={...(st.nb||{}),rg:1};return _sr(lo,hi,full)};
   const _g=grade;grade=function(ok){if(sess&&sess.cur)sbSay(!!ok);return _g(ok)};
   const _gw=gradeWC;gradeWC=function(ok){if(wc&&wc.cur){sbSay(!!ok);if(ok)nbFn()}return _gw(ok)};
@@ -3484,7 +3511,7 @@ if(V29){const _cu=cloudUi;cloudUi=function(){const h=_cu();if(cloudSession||!clo
     await _so();if(cloudError||cloudSession)return;
     xbClose();try{if(BT)btLeave()}catch(e){}try{mmStop()}catch(e){}sess=null;qz=null;wc=null;allC=null;qTab='day';SB={m:'',t:0,s:''};
     st=norm({});st.noAuto=1;spendStamp(1);saveLocal();cloudEmail='';cloudOtpSent=false;cloudMessage='已登出。';welcomeAuthOpen=false;view='home';
-    if(tutI>=0){tutI=-1;$('tut').hidden=true;$('tutHole').hidden=true}document.body.classList.remove('homev');const fh=$('floatHome');if(fh)fh.hidden=true;window.scrollTo(0,0);header();render();toast('已登出，本機遊戲資料已清除；雲端存檔還在，登入即可找回')}}
+    document.body.classList.remove('homev');const fh=$('floatHome');if(fh)fh.hidden=true;window.scrollTo(0,0);header();render();toast('已登出，本機遊戲資料已清除；雲端存檔還在，登入即可找回')}}
 /* 4／5. 角色覆寫（Supabase hero_overrides）：定位標籤、上手難度也同步到商店；芙蕾說明依實際冰凍秒數 */
 const DESC_OV_FROM='2026-12-22';
 /* 只改內建的固定說明（HERO_DESC_FIX）；編輯器存的新說明照原文顯示 */
@@ -3500,7 +3527,7 @@ if(STAGE){const a=document.createElement('a');a.className='n1seal';a.id='swap';a
 if(STAGE){const d=document.createElement('div');d.setAttribute('role','note');d.style.cssText='position:sticky;top:0;z-index:50;background:#06263f;color:#7cd0ff;text-align:center;font-size:13px;font-weight:700;padding:6px 10px';d.textContent='🧪 測試版（我的版本）：連著成長系統和 N1。這裡的新功能每天 00:00 自動同步到公開版。';document.body.prepend(d)}
 try{const l=JSON.parse(localStorage.getItem(LSKEY)||'null');if(l&&l.cards)st=norm(l)}catch(e){}spendStamp(1);
  render();cloudInit();exLoad();setTimeout(autoEx,8000);
-if(nick()&&!st.tutDone)setTimeout(()=>{if(tutI<0&&!st.tutDone)tutStart()},2600);
+setTimeout(tutAuto,1200);
 // GitHub Pages standalone mode: no Claude SDK, remote database, or room service is initialized.
 window.__HXEV=(c)=>eval(c);
 /* 單字問題回報（word-report.js）用的接口；after：回報後把這個字從正在進行的學習、關卡、錯題卡換掉（對戰中的這一題照常作答，避免拿回報來跳題） */
@@ -3514,7 +3541,7 @@ window.__HXEV=(c)=>eval(c);
     render()}};
  const _sp=sbPaint;sbPaint=function(){_sp();if(window.HX_WR)HX_WR.paint()};render()}
 /* 主線地城（dungeon.js）用的介面 */
-window.HX_DAPI={x:{view:()=>view,xb:()=>XB,lang:'ja',rel:__DATAREL,art:h=>ART('l','atk',HEROES[h][3].bot,h),heal:h=>hheal(h),immortal:h=>undyingOn(h),hero:()=>heroOK(st.eq.h),combo:h=>hType(h)==='combo_awaken'?{v:comboCfg(h,'value',2),max:comboCfg(h,'max_atk',16),n:comboCfg(h,'awaken_combo',4),stun:comboCfg(h,'wrong_self_stun_sec',5)}:null,wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady},st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
+window.HX_DAPI={x:{view:()=>view,xb:()=>XB,lang:'ja',rel:__DATAREL,art:h=>ART('l','atk',HEROES[h][3].bot,h),heal:h=>hheal(h),immortal:h=>undyingOn(h),hero:()=>heroOK(st.eq.h),combo:h=>hType(h)==='combo_awaken'?{v:comboCfg(h,'value',2),max:comboCfg(h,'max_atk',16),n:comboCfg(h,'awaken_combo',4),stun:comboCfg(h,'wrong_self_stun_sec',5)}:null,wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady},st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,ov:()=>WOV,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
 /* 抽獎模組（gacha.js）讀寫存檔用的介面 */
 {window.HX_GAPI={render,home:()=>view==='home',worn:skWorn,skArt:skSvg,skin:{items:skItems,own:skOwn,hero:skHero,svg:skSvg,name:skName,who:h=>HEROES[h][0].split(' ').pop(),cur:()=>heroOK(st.eq.h),need:SKNEED,can:h=>skHero(h)||heroTry(h),wear:skWear,free:()=>SKFREE()?skD():'',grant:id=>{if(!ownK('s').includes(id))st.own={...st.own,s:[...ownK('s'),id]}}},anim:()=>view==='battle'&&BT&&BT.anim||window.__SBA||'idle',bgs:BGS,st:()=>st,save,header,pop,toast,nick,today,day:()=>st.days&&st.days[today()]||{},heroes:()=>HEROES,shop:k=>SHOPK[k][1](),avbuy:AVBUY,fr:FR};const b=$('buildTag');if(b&&STAGE)b.textContent='v2.29 測試'}
 /* 作者測試模式 ?stage=1：管理員登入後，每次打開把鑽石補到 100000（這個模式不寫雲端，存檔只在這台裝置） */
@@ -3525,6 +3552,7 @@ function gcTestLoad(){if(!TESTQ||STAGE||gcTestLoad.on)return;gcTestLoad.on=1;win
 <script>if(HX_XMAS.season()){const A=window.HX_ART;if(A)window.HX_ART=(...a)=>{const r=A(...a);return window.HX_NOXACC&&HX_NOXACC()?r:HX_XMAS.dress(r)};const s=document.createElement('div');s.className='bg-xmas';s.style.cssText='position:fixed;inset:0;background:none;pointer-events:none;z-index:5';document.body.append(s);new MutationObserver(()=>{const b=document.getElementById('homeBg');if(b&&!b.classList.contains('xbg')&&b.querySelector('#gb0')&&!(window.HX_XBGOWN&&HX_XBGOWN()))b.outerHTML=HX_XMAS.bg.replace('<svg class="bg xbg"','<svg class="bg xbg" id="homeBg"');s.hidden=!document.body.classList.contains('homev')||!document.querySelector('#homeBg.xbg')}).observe(document.body,{childList:true,subtree:true});if(typeof render==='function')render()}</script>
 <!-- 角色 5 種動作。順序固定：聖誕帽（上面）→ 動作 → gacha.js（聖誕永久造型優先）。血量 30 以下的待機保留原本的減傷盾牌圖；畫不出來就退回原圖 -->
 <script src="hero-poses.js"></script>
+<script src="hero-expr.js"></script>
 <script src="skins-pack1.js"></script>
 <script src="skins-pack2.js"></script>
 <script>{const A=window.HX_ART;if(A&&window.HX_POSE)window.HX_ART=(H,kind,mode,bot,hk,ov)=>{try{const G=window.HX_GAPI;if(G&&kind==='l'&&hk&&H[hk]&&!ov){const s=G.anim(),id=G.worn(hk),k=id&&!/^xmas_/.test(id)?id:'';/* 血量 30 以下的待機保留原本的減傷盾牌圖（預設造型才有） */if(k||!(s==='idle'&&mode==='def')){const v=G.skArt(hk,k,s);if(v)return v}}}catch(e){}return A(H,kind,mode,bot,hk,ov)}}</script>

@@ -5,11 +5,11 @@
   "perFloor": 10,
   "seed": "hx-dungeon-v1",
   "zones": [
-    { "id": "n5", "label": "N5", "lv": 0, "name": "起始草原", "icon": "🌱", "color": "#2e7d32", "base": 697 },
-    { "id": "n4", "label": "N4", "lv": 1, "name": "迷霧森林", "icon": "🌲", "color": "#00796b", "base": 649 },
-    { "id": "n3", "label": "N3", "lv": 2, "name": "沉沒古城", "icon": "🏛️", "color": "#1565c0", "base": 1772 },
-    { "id": "n2", "label": "N2", "lv": 3, "name": "熔岩深淵", "icon": "🌋", "color": "#b23c17", "base": 1822 },
-    { "id": "n1", "label": "N1", "lv": 4, "name": "天空魔城", "icon": "🏯", "color": "#6a1b9a", "base": 3464 }
+    { "id": "n5", "label": "N5", "lv": 0, "name": "起始草原", "icon": "🌱", "bg": "c1", "color": "#2e7d32", "base": 697 },
+    { "id": "n4", "label": "N4", "lv": 1, "name": "迷霧森林", "icon": "🌲", "bg": "c3", "color": "#00796b", "base": 649 },
+    { "id": "n3", "label": "N3", "lv": 2, "name": "沉沒古城", "icon": "🏛️", "bg": "c2", "color": "#1565c0", "base": 1772 },
+    { "id": "n2", "label": "N2", "lv": 3, "name": "熔岩深淵", "icon": "🌋", "bg": "c5", "color": "#b23c17", "base": 1822 },
+    { "id": "n1", "label": "N1", "lv": 4, "name": "天空魔城", "icon": "🏯", "bg": "c4", "color": "#6a1b9a", "base": 3464 }
   ],
   "tiers": {
     "mob":   { "bot": "easy",  "name": "小怪",      "ms": [7000, 5500], "acc": 0.7, "dmg": [0.6, 0.8], "hp": 100, "potions": 0, "dia": 2 },

@@ -3410,26 +3410,31 @@ function nbDay(){const t=+today().replace(/-/g,''),nb=st.nb||{};if((nb.dt||0)>=t
   const old=(nb.got||[]).length>0||Object.keys(st.days||{}).some(k=>k<today()&&st.days[k]&&st.days[k].xp>0),dy=nb.dy?Math.min(7,nb.dy+1):old?2:1;st.nb={...nb,dy,dt:t};return dy}
 const nbOk=q=>q.n?q.cur()>=q.n:q.ok(),nbOpenQ=q=>q.day<=nbDay();
 const nbGot=id=>!!(st.nb&&Array.isArray(st.nb.got)&&st.nb.got.includes(id));
-const nbLeft=()=>NBQ.some(q=>!nbGot(q.id))||nbPend().length>0;
-const nbReady=()=>NBQ.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length+nbPend().length;
+const nbLeft=()=>NBQ.some(q=>!nbGot(q.id))||nbPend().length>0||nbBack().length>0;
+const nbReady=()=>NBQ.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length+nbPend().length+nbBack().length;
 const nbRew=(q,ng)=>[q.gift&&!ng?NBG[q.gift]:'',q.dia?`💎 ${q.dia}`:'',q.tk?`🎟️ ×${q.tk}`:''].filter(Boolean).join('＋');
 /* 第 1／3／7 天的關鍵獎勵（gift）：epic＝隨機史詩角色（從還沒擁有的裡面抽；全部都有就改發 30 片史詩碎片）、
    legend＝自選傳說角色、lskin＝自選傳說造型。自選的先記在 st.nb.pk（還沒選），關掉選單也不會不見，之後在任務列表按「去選擇」
    已擁有的不能選；全部都有就改發補償（傳說碎片 50 片／💎 300） */
 const NBG={epic:'🧙 隨機史詩角色 ×1',legend:'👑 自選傳說角色 ×1',lskin:'👗 自選傳說造型 ×1'};
 const nbHT=t=>Object.keys(HTIER).filter(h=>HTIER[h]===t&&HEROES[h]),nbLS=()=>{const I=skItems();return Object.keys(I).filter(k=>I[k].rar==='legend'&&HEROES[I[k].hk])},
-  nbPend=()=>Object.keys((st.nb&&st.nb.pk)||{}).filter(k=>st.nb.pk[k]&&NBG[k]),nbFree=t=>t==='legend'?nbHT('legend').filter(h=>!ownK('h').includes(h)):nbLS().filter(k=>!skOwn(k));
+  nbPend=()=>Object.keys((st.nb&&st.nb.pk)||{}).filter(k=>st.nb.pk[k]&&NBG[k]&&!nbArr('pd').includes(k)),
+  /* 防重領（雲端合併：陣列取聯集、數字取大）：gf＝已發過的關鍵獎勵、pd＝自選已選完；pk 只增不刪，選完記在 pd，舊裝置的存檔併回來也不會重開選單
+     補領：舊版領過第 1/3/7 天寶箱、當時還沒有這份獎勵（gf 沒記到）→ 任務頁頂端顯示「🎁 補領」。上一版（有 pk 但沒有 gf）領過的視為已發 */
+  nbArr=k=>Array.isArray(st.nb&&st.nb[k])?st.nb[k]:[],nbGF=()=>{const nb=st.nb||{};if(!Array.isArray(nb.gf)&&nb.pk&&typeof nb.pk==='object')st.nb={...nb,gf:NBQ.filter(q=>q.gift&&nbGot(q.id)).map(q=>q.gift)};return nbArr('gf')},
+  nbBack=()=>{const gf=nbGF();return NBQ.filter(q=>q.gift&&nbGot(q.id)&&!gf.includes(q.gift)).map(q=>q.gift)},
+nbFree=t=>t==='legend'?nbHT('legend').filter(h=>!ownK('h').includes(h)):nbLS().filter(k=>!skOwn(k));
 let nbPick='';
-function nbGift(g){const C=window.HX_GACHA&&HX_GACHA.core;
+function nbGift(g){const C=window.HX_GACHA&&HX_GACHA.core;const gf=nbGF();if(gf.includes(g))return '';st.nb={...st.nb,gf:[...gf,g]};
   if(g==='epic'){const un=nbHT('epic').filter(h=>!ownK('h').includes(h));if(!un.length||!C){if(C)C.addDup({frag_epic:30});else gem(300);return C?'史詩角色你都有了 → 改發史詩通用碎片 ×30':'史詩角色你都有了 → 改發 💎 300'}
     const h=un[Math.floor(Math.random()*un.length)];C.grant(h);return `獲得史詩角色「${HEROES[h][0]}」，到「商店 → 角色」就能出戰`}
   if(!nbFree(g).length){if(g==='legend'&&C){C.addDup({frag_legend:50});return '傳說角色你都有了 → 改發傳說通用碎片 ×50'}gem(300);return `${g==='legend'?'傳說角色':'傳說造型'}你都有了 → 改發 💎 300`}
   st.nb={...st.nb,pk:{...((st.nb&&st.nb.pk)||{}),[g]:1}};nbPick=g;return g==='legend'?'請從選單挑 1 隻傳說角色':'請從選單挑 1 套傳說造型'}
-function nbChoose(g,id){if(!(st.nb&&st.nb.pk&&st.nb.pk[g])||!nbFree(g).includes(id))return;const ak='nbch'+id;if(arm!==ak){arm=ak;render();return}arm='';
-  const pk={...st.nb.pk};delete pk[g];st.nb={...st.nb,pk};nbPick='';
+function nbChoose(g,id){if(!nbPend().includes(g)||!nbFree(g).includes(id))return;const ak='nbch'+id;if(arm!==ak){arm=ak;render();return}arm='';
+  st.nb={...st.nb,pd:[...nbArr('pd'),g]};nbPick='';
   if(g==='legend'){HX_GACHA.core.grant(id);save();header();pop('👑',`獲得傳說角色「${HEROES[id][0]}」`,'到「商店 → 角色」就能出戰');render();return}
   const I=skItems()[id];st.own={...st.own,s:[...ownK('s'),id]};const w=(skHero(I.hk)||heroTry(I.hk))&&skWear(I.hk,id);if(!w){save();render()}header();pop('👗',`獲得傳說造型「${I.name}」`,w?`已幫「${HEROES[I.hk][0]}」換上`:`要先擁有「${HEROES[I.hk][0]}」才能穿`)}
-function nbPickH(){const g=nbPick;if(!g||!(st.nb&&st.nb.pk&&st.nb.pk[g]))return '';const I=skItems();
+function nbPickH(){const g=nbPick;if(!g||!nbPend().includes(g))return '';const I=skItems();
   const L=g==='legend'?nbHT('legend').map(h=>[h,HEROES[h][0],'',HX_ART(HEROES,'l','atk',HEROES[h][3].bot,h),ownK('h').includes(h)]):nbLS().map(k=>[k,I[k].name,HEROES[I[k].hk][0]+(skHero(I[k].hk)?'':'（未擁有角色）'),skSvg(I[k].hk,k,'idle'),skOwn(k)]);
   return `<div class="hdet nbpk" id="nbPk" role="dialog" aria-modal="true" aria-label="${g==='legend'?'選 1 隻傳說角色':'選 1 套傳說造型'}"><div class="hdb"><button type="button" class="hdx" data-nbpk="" aria-label="稍後再選">✕</button><h3>${g==='legend'?'👑 選 1 隻傳說角色':'👗 選 1 套傳說造型'}</h3><p class="note">點一下選擇，再點一次「確定」才會領取。已擁有的不能選；先關掉也沒關係，之後在「任務 → 新手任務」按「去選擇」。</p>
   <div class="bagp">${L.map(([id,n,sub,art,own])=>`<button type="button" data-nbch="${g}:${id}"${own?' disabled':''}${arm==='nbch'+id?' class="on"':''}><span>${art}</span><b>${esc(n)}</b>${sub?`<small>${esc(sub)}</small>`:''}${own?'<small>✓ 已擁有</small>':arm==='nbch'+id?'<small class="nbok">再點一次＝確定</small>':''}</button>`).join('')}</div></div></div>`}
@@ -3439,9 +3444,10 @@ function nbClaim(id){const q=NBQ.find(x=>x.id===id);if(!q||nbGot(id)||!nbOpenQ(q
 let nbAll=false;   /* 顯示已領完的項目 */
 const nbFold={};   /* 玩家自己展開／收合過的天數 */
 function nbRow(q,open){const got=nbGot(q.id),ok=open&&nbOk(q),c=q.n?Math.min(q.n,q.cur()):0,sub=typeof q.sub==='function'?q.sub():q.sub||'';
-  return `<div class="q nbQ${q.box?' box':''}${got?' done':''}${open?'':' lk'}"><span class="ck">${got?'✓':''}</span><span class="tt">${esc(q.t)}${q.gift?`<br><b class="nbgift">${NBG[q.gift]}</b>`:''}${sub?`<br><span class="note">${esc(sub)}</span>`:''}${q.n&&!got?`<span class="nbP"><i style="width:${Math.round(c/q.n*100)}%"></i></span><span class="note">${c} / ${q.n}</span>`:''}</span><span class="xp">${nbRew(q,1)}<br>${got&&q.gift&&st.nb&&st.nb.pk&&st.nb.pk[q.gift]?`<button type="button" class="pri" data-nbpk="${q.gift}">🎁 去選擇</button>`:got?'<span class="note">已領取</span>':ok?`<button type="button" class="pri" data-nbc="${q.id}">領取</button>`:!open?'<span class="note">還沒開放</span>':q.qt?`<button type="button" data-qt="${q.qt}">去完成</button>`:q.go?`<button type="button" data-go="${q.go}">去完成</button>`:'<span class="note">未完成</span>'}</span></div>`}
+  return `<div class="q nbQ${q.box?' box':''}${got?' done':''}${open?'':' lk'}"><span class="ck">${got?'✓':''}</span><span class="tt">${esc(q.t)}${q.gift?`<br><b class="nbgift">${NBG[q.gift]}</b>`:''}${sub?`<br><span class="note">${esc(sub)}</span>`:''}${q.n&&!got?`<span class="nbP"><i style="width:${Math.round(c/q.n*100)}%"></i></span><span class="note">${c} / ${q.n}</span>`:''}</span><span class="xp">${nbRew(q,1)}<br>${got&&q.gift&&nbPend().includes(q.gift)?`<button type="button" class="pri" data-nbpk="${q.gift}">🎁 去選擇</button>`:got?'<span class="note">已領取</span>':ok?`<button type="button" class="pri" data-nbc="${q.id}">領取</button>`:!open?'<span class="note">還沒開放</span>':q.qt?`<button type="button" data-qt="${q.qt}">去完成</button>`:q.go?`<button type="button" data-go="${q.go}">去完成</button>`:'<span class="note">未完成</span>'}</span></div>`}
 function nbH(){const n=NBQ.filter(q=>nbGot(q.id)).length,D=nbDay();
   return `<p class="note">7 天新手任務：每天約 <b>20～30 分鐘</b>，上線一天多開放一天。<b>沒有期限</b>，進度會累積，以前做過的也算。每天領完有寶箱 🎁，已領 ${n} / ${NBQ.length}${nbLeft()?'':'・全部領完了，主畫面的「新手福利」圓圈會自動消失 🎉'}</p><div class="goal"><i style="width:${Math.round(n/NBQ.length*100)}%"></i></div>
+  ${nbBack().map(g=>`<div class="banner nbpend nbbf" style="margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎁 補領：<b>${NBG[g]}</b><br><small>你之前領過${g==='lskin'?'畢業大禮':g==='legend'?'第 3 天寶箱':'第 1 天寶箱'}，這份是新增的獎勵</small></span><button type="button" class="pri" data-nbbf="${g}">補領</button></div>`).join('')}
   ${nbPend().map(g=>`<div class="banner nbpend" style="margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>🎁 還沒選：<b>${NBG[g]}</b></span><button type="button" class="pri" data-nbpk="${g}">去選擇</button></div>`).join('')}
   ${n?`<button type="button" class="nbTg" data-nball aria-expanded="${nbAll}">${nbAll?'▾ 隱藏已完成':`▸ 顯示已完成（${n} 項）`}</button>`:''}
   ${NBT.map((t,d)=>{const L=NBQ.filter(q=>q.day===d),g=L.filter(q=>nbGot(q.id)).length,rd=L.filter(q=>!nbGot(q.id)&&nbOpenQ(q)&&nbOk(q)).length,all=g===L.length;if(all&&!nbAll)return '';const lock=d>D,on=nbFold[d]!=null?nbFold[d]:!all&&(!lock||rd>0);
@@ -3449,7 +3455,8 @@ function nbH(){const n=NBQ.filter(q=>nbGot(q.id)).length,D=nbDay();
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nball]')){nbAll=!nbAll;render();return}const m=e.target.closest&&e.target.closest('.nbD>summary');if(m){const d=m.parentNode;nbFold[d.dataset.nbd]=!d.open}});
 let qTab='day';
 const qTabsH=()=>`<div class="seg" role="group" aria-label="任務分頁" style="margin-bottom:10px"><button type="button" data-qt="nb"${qTab==='nb'?' class="on"':''}>新手任務${nbReady()?` <span class="n">${nbReady()}</span>`:''}</button><button type="button" data-qt="day"${qTab==='day'?' class="on"':''}>每日任務</button></div>`;
-document.addEventListener('click',e=>{if(!V29||!e.target.closest)return;if(e.target.id==='nbPk'){nbPick='';arm='';render();return}const t=e.target.closest('[data-qt],[data-nbc],[data-nbopen],[data-nbpk],[data-nbch]');if(!t)return;
+document.addEventListener('click',e=>{if(!V29||!e.target.closest)return;if(e.target.id==='nbPk'){nbPick='';arm='';render();return}const t=e.target.closest('[data-qt],[data-nbc],[data-nbopen],[data-nbpk],[data-nbch],[data-nbbf]');if(!t)return;
+  if(t.dataset.nbbf){const g=t.dataset.nbbf;if(!nbBack().includes(g))return;const m=nbGift(g);save();header();pop('🎁',`補領：${NBG[g]}`,m);render();return}
   if(t.dataset.nbpk!=null){nbPick=t.dataset.nbpk;arm='';render();return}if(t.dataset.nbch){const [g,id]=t.dataset.nbch.split(':');nbChoose(g,id);return}
   if(t.dataset.qt){qTab=t.dataset.qt;render()}else if(t.dataset.nbc)nbClaim(t.dataset.nbc);else{qTab='nb';go('today')}});
 /* 3. 學習夥伴：背單字、測驗關卡、錯題本的題目上方右邊放縮小版出戰角色（st.sbQ＝安靜模式） */

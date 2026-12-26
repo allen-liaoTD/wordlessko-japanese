@@ -1,6 +1,6 @@
 /* 詞窮必敗・造型拉霸機（抽獎頁的「👗 造型拉霸」分頁）
    - 獎池＝「傳說專屬造型」（rar==='legend'）＋「共用系列」（rar==='shared'，海洋水族館／星光／暗黑／黃金榮耀，抽到 1 套＝全部角色都能穿；也可以用鑽石直購）；季節限定不在這裡
-   - 停格：大獎（整套）3 格相同、中獎（史詩：碎片 ×5、體驗卡）2 格相同、小獎 1 格主圖案＋2 格不同；抽的當下就決定好，重畫也不會變
+   - 停格：大獎（整套）3 格相同、中獎（史詩／稀有：碎片 ×5、×2、體驗卡、頭像外框、補給包）2 格相同、小獎 1 格主圖案＋2 格不同；抽的當下就決定好，重畫也不會變
    - 存檔都在 st.gacha：sf＝{造型代號:碎片數}、sw＝[心願造型，最多 3 套]、slot＝{hard} 大保底計數。不需要 SQL
    - 整套造型、體驗卡、補給包、頭像／外框先放進勇者背包（hero-bag.js），按「使用」才生效；碎片、抽獎券、鑽石直接入帳
    - 畫面外框、跳過動畫、結果彈窗沿用 gacha.js；要在 gacha.js、hero-bag.js 後面載入 */
@@ -68,7 +68,7 @@ function one() {
 
 const big = x => `<i class="sl-pz">${x}</i>`;
 /* 停格的 3 格：大獎 3 格相同、中獎 2 格相同＋1 格不同、小獎 1 格主圖案＋2 格各不相同 */
-const tier = o => o.kind === 'full' ? 3 : o.rar === 'epic' ? 2 : 1, TN = ['', '🙂 小獎・1 格', '✨ 中獎・2 格相同', '🎉 大獎・3 格相同'];
+const tier = o => o.kind === 'full' ? 3 : o.rar === 'epic' || o.rar === 'rare' ? 2 : 1, TN = ['', '🙂 小獎・1 格', '✨ 中獎・2 格相同', '🎉 大獎・3 格相同'];
 const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function cells(o) { const m = o.kind === 'full' || o.id ? face(o.id) : big(o.ic), n = tier(o);
   const F = mix([...new Set([...mix(pool().filter(k => k !== o.id)).slice(0, 4).map(k => face(k)), big('🎫'), big('💎'), big('🧪'), big('🍀')])].filter(x => x !== m));

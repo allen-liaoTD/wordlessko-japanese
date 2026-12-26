@@ -47,7 +47,7 @@ const CSS = `
 .xb .x-bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
 .xb .x-who{display:flex;align-items:center;gap:6px;font-size:15px;height:22px}.xb .x-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xb .x-foe .x-who{flex-direction:row-reverse}
 .xb .x-bar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:2px;display:flex}.xb .x-foe .x-bar{flex-direction:row-reverse}
-.xb .x-bar{position:relative;background:rgba(48,20,10,.55)}.xb .x-bar i{position:relative;background:var(--c);transition:width .1s}.xb .x-bar u{position:absolute;top:0;bottom:0;left:0;background:#fff;transition:width .3s ease-out .35s}.xb .x-foe .x-bar u{left:auto;right:0}.xb .x-bar.x-low i{background:#dc2626}
+.xb .x-bar{position:relative}.xb .x-bar i{position:relative;background:var(--c);transition:width .1s}.xb .x-bar u{position:absolute;top:0;bottom:0;left:0;background:#ffa98c;transition:width .3s ease-out .35s}.xb .x-bar.x-low i{background:#dc2626}
 .xb .x-hp{font-size:14px;line-height:20px;height:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.xb .x-foe .x-hp{text-align:right}
 .xb .x-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(#ffe9c9,#ffd9a0);border-radius:16px;padding:16px 6px 4px;overflow:hidden}
 .xb .x-art{transition:transform .15s}.xb .x-me .x-art[data-st=attack]{transform:translateX(10px)}.xb .x-foe .x-art[data-st=attack]{transform:translateX(-10px)}.xb .x-art[data-st=lose]{filter:grayscale(.8);opacity:.7}
@@ -71,15 +71,18 @@ const CSS = `
 @media (max-height:620px) and (max-width:559px){.xb .x-stage{padding-top:12px}.xb .x-stage .x-art{height:62px}.xb .x-ops{gap:6px;margin-top:4px;grid-template-rows:repeat(4,45px)}.xb .x-ops button{height:45px}.xb .x-q{height:285px;padding-block:8px}}
 /* 對戰中鎖在一頁（body.btOn 的 --o、--g 由 index.html 給）；角色圖吃剩下的高度 */
 body.btOn #main>#xbBox,body.btOn .xb{width:100%}
-body.btOn .xb .x-stage{padding:8px 6px 4px}body.btOn .xb .x-stage .x-art{height:clamp(0px,calc(var(--vh,1dvh)*100 - 216px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}
-body.btOn .xb .x-bars{margin-bottom:4px}body.btOn .xb .x-ft{height:48px}body.btOn .xb .x-q{box-sizing:border-box;height:calc(77px + var(--xr,4)*var(--o) + (var(--xr,4) - 1)*var(--g));padding:5px 12px 7px}body.btOn .xb .x-q .x-w{height:36px;line-height:36px}body.btOn .xb .x-q .x-say{top:8px}
-body.btOn .xb .x-ops{gap:var(--g);margin-top:4px;grid-template-rows:repeat(var(--xr,4),var(--o))}body.btOn .xb .x-ops button{height:var(--o)}
-body.btOn.btS .xb .x-ops span{font-size:15px}
-@media (min-width:700px){body.btOn .xb{--xr:2}}body.btOn.btR2 .xb{--xr:2}body.btOn.btR2 .xb .x-ops{grid-template-columns:1fr 1fr}body.btOn.btX .xb .x-stage{padding-block:0}body.btOn.btX .xb{--o:34px}body.btOn.btX .xb .x-ft{height:38px}body.btOn.btX .xb .x-ft button{min-height:36px;height:36px}
-/* 畫面極矮：血量數字疊在血條上，省下的高度留給角色 */
-body.btOn.btX .xb .x-stage .x-art{height:clamp(0px,calc(var(--vh,1dvh)*100 - 176px - var(--st) - var(--sb) - var(--xr,4)*var(--o) - (var(--xr,4) - 1)*var(--g)),260px)}body.btOn.btX .xb .x-hp{position:relative;height:16px;line-height:16px;margin-top:-16px;padding:0 8px;font-size:11px;color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 3px #000}
-.xb .x-h{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.xb .x-qw{position:relative}.xb .x-qw>.x-bk{position:absolute;z-index:3;left:12px;top:10px;margin:0}.xb .x-q>p{padding:0 48px}
-.xb .x-qw>.x-ask{position:absolute;z-index:4;inset:6px 6px auto;top:6px;margin:0;height:52px;max-width:none;width:auto;box-sizing:border-box;justify-content:center;white-space:nowrap}.xb .x-qw>.x-ask[hidden]{display:none}
+.xb .x-h{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+/* 版面 v2：上半場景、下半操作面板；高度變數和共用外觀在 index.html 的「對戰版面 v2」 */
+body.btOn .xb .x-stage{grid-template-rows:auto minmax(0,1fr);gap:4px 10px;background:linear-gradient(#8fd0f7,#dff3ff 60%,#9fd38a 61%,#6fbf5c)}.xb .x-bgs{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+body.btOn .xb .x-bars{grid-column:1/-1;gap:10px;margin:0}body.btOn .xb .x-bars>div{height:38px;padding:3px 9px 5px;border-radius:12px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;gap:0 6px}
+body.btOn .xb .x-who,body.btOn .xb .x-foe .x-who{height:19px;flex-direction:row;font-size:13px;line-height:19px;gap:4px}body.btOn .xb .x-hp,body.btOn.btX .xb .x-hp,body.btOn .xb .x-foe .x-hp{position:static;margin:0;padding:0;height:19px;line-height:19px;font-size:13px;color:inherit;text-shadow:none;text-align:right}
+.xb .x-who .x-tag{flex:none;white-space:nowrap;font-size:11px;line-height:15px;padding:0 4px}body.btOn .xb .x-bar,body.btOn .xb .x-foe .x-bar{grid-column:1/-1;grid-row:2;height:9px;margin:0;border:0;background:#e3d9cf;flex-direction:row}body.btOn .xb .x-bar i{background:#2f9e44;border-radius:9px}body.btOn .xb .x-bar.x-low i{background:#e03131}
+body.btOn .xb .x-stage .x-art,body.btOn.btX .xb .x-stage .x-art{height:min(230px,calc(var(--ah) - var(--st) - 102px))}body.btOn .xb .x-stage>.x-me,body.btOn .xb .x-stage>.x-foe{align-self:end}
+body.btOn .xb .x-stage>.x-df{top:calc(var(--st) + 9px);max-width:calc(50% - 65px);display:block}body.btOn .xb .x-stage>.x-dl{left:auto;right:calc(50% + 5px)}body.btOn .xb .x-stage>.x-dr{right:auto;left:calc(50% + 5px)}.xb .x-stage>.x-df{border:0}
+body.btOn .xb .x-fl{top:40%;font-size:34px;-webkit-text-stroke:0}body.btOn .xb .x-cd{z-index:2;background:rgba(255,255,255,.35)}
+body.btOn .xb .x-pan .x-q{grid-row:2/4;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--q) auto;gap:6px}
+.x-pan .x-wd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 52px;min-width:0}body.btOn .xb .x-pan .x-w{height:auto;line-height:1.25;padding:0;max-width:100%;font-size:max(13px,min(36px,calc(var(--q)*.5),calc((100cqw - 130px)/var(--u,1))))}body.btOn .xb .x-pan .x-s{padding:0;height:auto;max-width:100%;font-size:13px;line-height:1.3;color:#7a4a26}
+body.btOn .xb .x-pan .btSk{grid-row:1}body.btOn .xb .x-pan .x-pw{grid-row:4}.xb .btSk .x-tip.df{padding:0 9px;border-radius:99px;background:#2b7a3d;color:#fff;font-weight:700}
 @media (prefers-reduced-motion:reduce){.xb .x-hit{animation:none}.xb .x-fl{animation-name:none}.xb .x-bar i,.xb .x-art{transition:none}.xb .x-hot,#xbLow{animation:none}#xbLow{opacity:.6}}`;
 
 function mount(el, o) {
@@ -248,23 +251,27 @@ function mount(el, o) {
   const snd = k => { if (o.sound) try { o.sound(k); } catch (e) { /* 音效失敗不影響對戰 */ } };
   function pose(w, st) { const e = $(`.x-stage .x-${w} .x-art`); if (!e || stage !== 'fight') return; const h = w === 'me' ? o.me() : S.foe; e.innerHTML = pic(h.h, st, h.sk); e.dataset.st = st; e.classList.toggle('x-hit', st === 'hurt'); clearTimeout(poseT[w]); if (st !== 'idle') poseT[w] = setTimeout(() => pose(w, 'idle'), 650); }
   function float(c, t, col) { const e = $('.x-stage'); if (!e) return; const f = document.createElement('span'); f.className = 'x-fl x-' + c; f.style.color = col; f.textContent = t; e.appendChild(f); setTimeout(() => f.remove(), 1000); if (t[0] === '−' && window.HX_BX) HX_BX.xhit(e, c === 'l' ? 'me' : 'foe'); }
-  const bar = (w, n, l, r) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b>${df(l, r, 'x-dq')}</div><div class="x-bar"><u></u><i></i></div><div class="x-hp"></div></div>`;
+  const bar = (w, n, l) => `<div class="x-${w}" style="${color(l)}"><div class="x-who">${tag(l)}<b>${esc(n)}</b></div><div class="x-hp"></div><div class="x-bar"><u></u><i></i></div></div>`;
   function glow(on) { let e = document.getElementById('xbLow'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'xbLow'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } }
   const ARROW = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function ask2(on) { const a = $('.x-ask'), b = $('.x-bk'); if (!a) return; a.hidden = !on; b.setAttribute('aria-expanded', on); clearTimeout(askT); if (on) askT = setTimeout(() => ask2(false), 5000); }
   function hud() {
     if (stage !== 'fight' || !S) return;
-    for (const [w, h] of [['me', myHp()], ['foe', foeHp()]]) { const b = $(`.x-bars .x-${w}`); b.querySelector('i').style.width = b.querySelector('u').style.width = h + '%'; b.querySelector('.x-bar').classList.toggle('x-low', h <= RULE.low); const c = (w === 'me' ? S.me : S.foe).combo; b.querySelector('.x-hp').textContent = `${h} / ${RULE.hp}${c > 1 ? `・連對 ${c}` : ''}`; }
-    const f = S.foe, n = RULE.heals - S.me.heals; $('.x-fw').textContent = S.slow ? '對手的連線不穩，正在等待…' : S.me.dead ? '正在確認結果…' : f.w ? `${f.n} 正在答：${f.w}` : '';
-    const b = $('[data-x=heal]'); b.textContent = `回血藥水 ×${n}`; b.disabled = !S.go || n <= 0 || S.me.dead || myHp() >= RULE.hp || now() < (S.cd || 0);
-    const hot = myHp() > 0 && myHp() < RULE.low && n > 0; $('.x-hot').hidden = !hot; $('.x-fw').style.visibility = hot && !S.slow ? 'hidden' : ''; glow(hot);
+    for (const [w, h] of [['me', myHp()], ['foe', foeHp()]]) { const b = $(`.x-bars .x-${w}`); b.querySelector('i').style.width = b.querySelector('u').style.width = h + '%'; b.querySelector('.x-bar').classList.toggle('x-low', h <= RULE.low); b.querySelector('.x-hp').textContent = `${h}/${RULE.hp}`; }
+    const f = S.foe, n = RULE.heals - S.me.heals; $('.x-fw').textContent = S.slow ? '對手的連線不穩，正在等待…' : S.me.dead ? '正在確認結果…' : f.w ? `對手${f.combo > 1 ? `連對 ${f.combo}・` : ''}正在答：${f.w}` : '⚔️ 答對攻擊對手，答錯自己扣血';
+    /* 技能列第二行：減傷與連對，只在生效時說明 */
+    const tip = $('.x-tip'), lowMe = S.go && myHp() > 0 && myHp() <= RULE.low, cut = Math.round((1 - RULE.lowMul) * 100); tip.classList.toggle('df', lowMe);
+    tip.textContent = lowMe ? `🛡️ ${RULE.low} 血以下：受傷減少 ${cut}%` : S.go && foeHp() <= RULE.low ? `🎯 對手血量低，也少受 ${cut}% 傷害` : S.me.combo > 1 ? `🔥 連對 ${S.me.combo}，下一擊 −${hitOf(S.me.combo + 1, foeHp())}` : '連續答對，傷害更高';
+    const b = $('[data-x=heal]'); b.textContent = n <= 0 ? '藥水用完了' : now() < (S.cd || 0) ? `＋ 冷卻中（${n}）` : `＋ 回血 +${RULE.heal}（${n}）`; b.disabled = !S.go || n <= 0 || S.me.dead || myHp() >= RULE.hp || now() < (S.cd || 0);
+    const hot = myHp() > 0 && myHp() < RULE.low && n > 0; $('.x-hot').hidden = !hot; glow(hot);
   }
   const wide = w => { let u = 0; for (const c of String(w)) u += c.charCodeAt(0) > 255 ? 1 : /[mw]/i.test(c) ? .95 : .62; return Math.max(1, u).toFixed(2); };   // 單字大約幾個全形字寬，用來縮字體
   const SPK = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   function ques() {
     const s = S, e = $('.x-q'); if (!e) return; const q = s.q;
-    e.innerHTML = !s.go ? '<p class="x-s">倒數結束就開始作答，不用搶按</p>' : !q ? '<p>這個難度沒有題目，請離開後換一個難度。</p>'
-      : `${o.speak ? `<button type="button" class="x-say" data-x="say" aria-label="重播單字發音" title="重播單字發音">${SPK}</button>` : ''}<div class="x-w" lang="${o.lang}" style="--u:${wide(q.w)}">${esc(q.w)}</div><div class="x-s">${esc(s.pick != null && q.after || q.sub || '')}</div><div class="x-ops">${q.opts.map((t, i) => `<button type="button" data-o="${i}"${s.pick != null ? ' disabled' : ''}${s.pick != null && i === q.ans ? ' class="x-ok"' : s.pick === i ? ' class="x-no"' : ''}${t.length > 14 ? ` style="font-size:${t.length > 30 ? 13 : 15}px"` : ''}><span>${esc(t)}</span></button>`).join('')}</div>`;
+    e.innerHTML = !s.go ? '<div class="x-wd"><p class="x-s">倒數結束就開始作答</p></div>' : !q ? '<div class="x-wd"><p class="x-s">這個難度沒有題目，請換一個難度</p></div>'
+      : `<div class="x-wd">${o.speak ? `<button type="button" class="x-say" data-x="say" aria-label="重播單字發音" title="重播單字發音">${SPK}</button>` : ''}<div class="x-w" lang="${o.lang}" style="--u:${wide(q.w)}">${esc(q.w)}</div><div class="x-s">${esc(s.pick != null && q.after || q.sub || '')}</div></div><div class="x-ops">${q.opts.map((t, i) => `<button type="button" data-o="${i}"${s.pick != null ? ' disabled' : ''}${s.pick != null && i === q.ans ? ' class="x-ok"' : s.pick === i ? ' class="x-no"' : ''}><span>${esc(t)}</span></button>`).join('')}</div>`;
+    if (o.fit) o.fit();
     hud();
   }
   const msg = () => note ? `<p class="x-msg" role="status">${esc(note)}</p>` : '';
@@ -283,9 +290,9 @@ function mount(el, o) {
       ${S.lonely ? '<p class="x-msg">現在可能沒有人在線上，可以繼續等，或晚點再試。</p>' : ''}
       <button type="button" data-x="quit">取消</button></div>`;
     else if (stage === 'fight') { const f = S.foe; root.innerHTML = `<i class="arena" hidden></i><h2 class="x-h">英日跨服對戰 <span>${S.mm ? '隨機配對' : '房間 ' + esc(S.code)}</span></h2>
-      <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang, myDf())}${bar('foe', f.n, f.lang, f.df)}</div>
-      <div class="x-stage">${df(o.lang, myDf(), 'x-dl')}${df(f.lang, f.df, 'x-dr')}<div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
-      <div class="x-ft"><p class="x-fw" role="status"></p><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></div><div class="x-qw"><button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div><div class="x-q"></div></div>`; ques(); }
+      <div class="x-stage">${o.bg ? o.bg() : ''}<button type="button" class="x-bk" data-x="back" aria-label="離開對戰" aria-expanded="false">${ARROW}</button><div class="x-ask" role="alertdialog" aria-label="確定要離開對戰嗎？" hidden><b>離開算輸</b><button type="button" data-x="quit">離開</button><button type="button" data-x="stay">繼續</button></div>${df(o.lang, myDf(), 'x-dl')}${df(f.lang, f.df, 'x-dr')}
+      <div class="x-bars">${bar('me', text(m.n || '玩家', 12), o.lang)}${bar('foe', f.n, f.lang)}</div><div class="x-me"><div class="x-art">${pic(m.h, 'idle', m.sk)}</div></div><div class="x-foe"><div class="x-art">${pic(f.h, 'idle', f.sk)}</div></div>${S.go ? '' : '<div class="x-cd" role="timer"></div>'}</div>
+      <section class="x-pan" aria-label="作答區"><div class="btSk"><p class="x-fw" role="status"></p><p class="x-tip"></p></div><div class="x-q"></div><div class="x-pw"><span class="x-hot" aria-hidden="true" hidden>快補血 👉</span><button type="button" data-x="heal"></button></div></section>`; ques(); }
     else { const r = S.done, f = S.foe, W = { win: ['你贏了！', 'win', 'lose'], lose: ['你輸了', 'lose', 'win'], draw: ['平手！', 'lose', 'lose'], void: ['不算勝負', 'idle', 'idle'] }[r]; root.innerHTML = `<div class="x-col"><p class="x-res" role="status">${W[0]}</p>${S.why ? `<p class="x-msg">${esc(S.why)}</p>` : ''}
       <div class="x-duo"><div class="x-me"><div class="x-art" data-st="${W[1]}">${pic(m.h, W[1], m.sk)}</div><b>${esc(text(m.n || '玩家', 12))}</b><span class="x-nt">${tag(o.lang)} ${df(o.lang, myDf())}<br>剩 ${myHp()} 血</span></div><div class="x-vs">VS</div><div class="x-foe"><div class="x-art" data-st="${W[2]}">${pic(f.h, W[2], f.sk)}</div><b>${esc(f.n)}</b><span class="x-nt">${tag(f.lang)} ${df(f.lang, f.df)}<br>剩 ${foeHp()} 血</span></div></div>
       <p style="text-align:center">答對 ${S.right || 0} 題，答錯 ${S.wrong || 0} 題${S.rew ? `，${esc(S.rew)}` : ''}</p><button type="button" class="x-go" data-x="again">${S.mm ? '再配對一場' : '回到準備畫面'}</button>${S.mm ? '<button type="button" data-x="lobby">回到準備畫面</button>' : ''}${o.words ? o.words(S.words || []) : ''}</div>`; }

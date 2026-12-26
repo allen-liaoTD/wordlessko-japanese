@@ -12,13 +12,13 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 .bxM{min-height:44px;margin:8px 0 0;font-size:15px;line-height:1.45}.bxM.ok{color:#15803d;font-weight:700}.bxM.no{color:#b91c1c;font-weight:700}
 .bxR{display:grid;gap:6px}.bxR>div{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;background:#fff3dc;border-radius:12px;padding:5px 10px 5px 5px;font-size:15px;line-height:1.35}.bxR b{display:block;font-size:16px}
 .bxR i{display:flex;align-items:center;justify-content:center;height:62px;font-style:normal;position:relative}.bxR svg{width:100%;height:100%}.bxR em{position:absolute;right:-2px;top:2px;font:900 15px/1 system-ui;color:#dc2626;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
-.bxR .bxP{padding:8px 6px;border-radius:10px;background:#c2410c;color:#fff;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
+.bxR .bxP{padding:8px 6px;border-radius:10px;background:#2b7a3d;color:#fff;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
 .bxQ{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:20px;font-weight:900;vertical-align:middle;margin-left:6px}
 .bxG{min-height:44px}
 #bxI{position:fixed;z-index:39;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:8px 12px;border-radius:14px;background:rgba(24,16,10,.9);color:#fff;font-size:13px;line-height:1.4;text-align:left;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer}
 #bxI p{margin:3px 0 0}#bxI .t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:16px;font-weight:800}#bxI .t span{border-radius:99px;padding:0 8px;font-size:12px;line-height:19px;background:#fff1ad;color:#4a2a00}#bxI .t .e{background:#c2410c;color:#fff}#bxI .t .j{background:#1d4ed8;color:#fff}
 #bxI p b{color:#ffd66b}#bxI small{display:block;margin-top:3px;font-size:12px;opacity:.8}
-.btArena .ft .fig{cursor:pointer}.btArena .ft .hpb{position:relative;background:rgba(48,20,10,.55)}.btArena .ft .hpb i{position:relative;z-index:1}.hpg{position:absolute;left:0;top:0;height:100%;background:#fff}` }));
+.btArena .ft .fig{cursor:pointer}.btArena .ft .hpb{position:relative;isolation:isolate}.btArena .ft .hpb i{position:relative;z-index:1}.hpg{position:absolute;left:0;top:0;height:100%;background:#ffa98c}` }));
 
 /* ---------- 視窗共用 ---------- */
 function dlg(id, label, html) { shut(id); const d = document.createElement('div'); d.id = id; d.className = 'bxD'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', label); d.innerHTML = `<div class="bxB">${html}</div>`; document.body.appendChild(d); return d; }
@@ -105,10 +105,10 @@ function infoH(w) {
 function infoOn(w) {
   infoOff(); const xb = !!X().xb(), key = xb ? X().xb() : A().bt(), html = infoH(w); if (!html) return;
   const d = document.createElement('div'); d.id = 'bxI'; d.setAttribute('role', 'status'); d.innerHTML = html; d.style.cssText = 'left:0;top:0;width:100px'; document.body.appendChild(d);
-  /* 字體放大時座標會跟著縮放：先量倍率再換算。最多蓋到藥水列，不碰單字和選項 */
-  const z = d.getBoundingClientRect().width / 100 || 1, a = $(xb ? '.xb .x-stage' : '.btArena').getBoundingClientRect(), q = $(xb ? '.xb .x-qw' : '.qwr').getBoundingClientRect();
-  d.style.left = a.left / z + 'px'; d.style.width = a.width / z + 'px'; let top = a.top, max = q.top - 4 - top; if (max < 150 * z) { top = Math.max(4, a.top - 60 * z); max = q.top - 4 - top; }
-  d.style.top = top / z + 'px'; d.style.maxHeight = max / z + 'px'; for (let f = 13; f > 11 && d.scrollHeight > d.clientHeight + 1;) d.style.fontSize = --f + 'px';
+  /* 字體放大時座標會跟著縮放：先量倍率再換算。貼在單字上方，最高到離開鈕下面，不碰單字和選項 */
+  const z = d.getBoundingClientRect().width / 100 || 1, a = $(xb ? '.xb .x-stage' : '.btArena').getBoundingClientRect(), q = $(xb ? '.xb .x-wd' : '.btPan .qwr,.btPan .btq').getBoundingClientRect(), k = $(xb ? '.xb .x-bk' : '#btBack'), min = k ? k.getBoundingClientRect().bottom + 4 : a.top;
+  const max = q.top - 4 - min; d.style.left = (a.left + 8) / z + 'px'; d.style.width = (a.width - 16) / z + 'px'; d.style.maxHeight = max / z + 'px';
+  for (let f = 13; f > 11 && d.scrollHeight > d.clientHeight + 1;) d.style.fontSize = --f + 'px'; d.style.top = (q.top - 4 - d.getBoundingClientRect().height) / z + 'px';
   info = { w, tm: setInterval(() => { if (!live() || (X().xb() || A().bt()) !== key) infoOff(); }, 200) };
 }
 const live = () => { const x = X().xb(), g = A().bt(); return x ? x.stage === 'fight' : !!(g && g.opp && !g.over && X().view() === 'battle' && $('.btArena')); };

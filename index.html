@@ -896,7 +896,7 @@ let st=DEF_ST(),view='home',sess=null,qz=null,wc=null,listQ='',listF='all',arm='
 let POOL=[],isOwner=false;
 /* 全部單字：結果會暫存，字庫、自己加的字或難度調整有變才重算（以前每次都重新比對重複字，字越多越卡） */
 let allC=null,allK=null;
-/* 管理員改了難度：「JLPT N5」這類標籤跟著換，用目標標籤篩選才會一致（主線闖關看原始字庫，關卡不變） */
+/* 管理員改了難度：「JLPT N5」這類標籤跟著換，用目標標籤篩選才會一致（主線闖關的換區在 dungeon.js 的 floors） */
 const lvTag=(T,lv)=>Number.isInteger(lv)&&Array.isArray(T)&&T.some(t=>/^JLPT N\d$/.test(t))?['JLPT '+LV[lv],...T.filter(t=>!/^JLPT N\d$/.test(t))]:T;
 const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.stringify(st.zhOv):'')+(st.sugQ?st.sugQ.length:''),cu=st.custom||[];
   if(allC&&allK&&allK[0]===POOL&&allK[1]===POOL.length&&allK[2]===cu&&allK[3]===cu.length&&allK[4]===lv&&allK[5]===st)return allC.slice();
@@ -3534,7 +3534,7 @@ window.__HXEV=(c)=>eval(c);
     render()}};
  const _sp=sbPaint;sbPaint=function(){_sp();if(window.HX_WR)HX_WR.paint()};render()}
 /* 主線地城（dungeon.js）用的介面 */
-window.HX_DAPI={st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
+window.HX_DAPI={st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,ov:()=>WOV,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
 /* 抽獎模組（gacha.js）讀寫存檔用的介面 */
 {window.HX_GAPI={render,home:()=>view==='home',worn:skWorn,skArt:skSvg,skin:{items:skItems,own:skOwn,hero:skHero,svg:skSvg,name:skName,who:h=>HEROES[h][0].split(' ').pop(),cur:()=>heroOK(st.eq.h),need:SKNEED,can:h=>skHero(h)||heroTry(h),wear:skWear,free:()=>SKFREE()?skD():'',grant:id=>{if(!ownK('s').includes(id))st.own={...st.own,s:[...ownK('s'),id]}}},anim:()=>view==='battle'&&BT&&BT.anim||window.__SBA||'idle',bgs:BGS,st:()=>st,save,header,pop,toast,nick,today,day:()=>st.days&&st.days[today()]||{},heroes:()=>HEROES,shop:k=>SHOPK[k][1](),avbuy:AVBUY,fr:FR};const b=$('buildTag');if(b&&STAGE)b.textContent='v2.29 測試'}
 /* 作者測試模式 ?stage=1：管理員登入後，每次打開把鑽石補到 100000（這個模式不寫雲端，存檔只在這台裝置） */

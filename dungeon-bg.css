@@ -1,0 +1,16 @@
+/* 五大副本背景（dungeon-bg.js）的動畫 */
+.db-drift{animation:dbDrift linear infinite alternate}@keyframes dbDrift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+.db-mist{animation:dbMist ease-in-out infinite alternate}@keyframes dbMist{from{transform:translateX(-46px)}to{transform:translateX(46px)}}
+.db-gull{animation:dbGull ease-in-out infinite alternate}@keyframes dbGull{from{transform:translate(-26px,5px)}to{transform:translate(34px,-7px)}}
+.db-beam{animation:dbBeam ease-in-out infinite;opacity:.35}@keyframes dbBeam{0%,100%{opacity:.12}50%{opacity:.5}}
+.db-bob{animation:dbBob ease-in-out infinite}@keyframes dbBob{50%{transform:translateY(3px)}}
+.db-wave{animation:dbWave ease-in-out infinite}@keyframes dbWave{50%{transform:translateX(12px)}}
+.db-petal{animation:dbPetal linear infinite}@keyframes dbPetal{from{transform:translate(20px,0)}to{transform:translate(-70px,640px)}}
+/* 遠方雷光：9～13 秒才閃一次，亮度壓低，避免刺眼 */
+.db-bolt{animation:dbBolt linear infinite;opacity:0}@keyframes dbBolt{0%,90%,100%{opacity:0}92%{opacity:.75}96%{opacity:.4}}
+.db-float{animation:dbFloat ease-in-out infinite}@keyframes dbFloat{50%{transform:translateY(-6px)}}
+.db-sea{animation:dbSea linear infinite}@keyframes dbSea{to{transform:translateX(40px)}}
+.db-seaR{animation:dbSeaR linear infinite}@keyframes dbSeaR{to{transform:translateX(-40px)}}
+.db-pulse{animation:dbPulse ease-in-out infinite;opacity:.7}@keyframes dbPulse{0%,100%{opacity:.5}50%{opacity:.85}}
+.db-spin{animation:dbSpin linear infinite}@keyframes dbSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dbg *{animation:none!important}}

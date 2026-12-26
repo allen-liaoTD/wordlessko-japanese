@@ -1,0 +1,69 @@
+/* 劇情對話（vn-dialogue.js）。--z＝玩家設定的字型倍數 */
+.vn{position:fixed;inset:0;z-index:95;overflow:hidden;overflow:clip;display:flex;flex-direction:column;background:#120b22;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:0;font-family:"Noto Sans TC",system-ui,sans-serif;animation:vnFade .3s}
+html.vnOn{overflow:hidden}
+.vnBg,.vnBg svg{position:absolute;inset:0;width:100%;height:100%}.vnBg::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,6,24,.38),transparent 22%,transparent 55%,rgba(10,6,24,.5))}
+.vnTop{position:relative;z-index:3;flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:max(10px,env(safe-area-inset-top)) 10px 0}
+.vnCh{min-width:0;padding:5px 13px 6px;border-radius:13px;background:rgba(14,10,30,.62);line-height:1.35}.vnCh b{display:block;font-size:calc(12px*var(--z));color:#ffd98a;font-weight:700}.vnCh span{display:block;font-size:calc(15px*var(--z));font-weight:700}
+.vn .vnSkip{flex:none;min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.65);background:rgba(14,10,30,.72);color:#fff;font:700 calc(14px*var(--z))/1 "Noto Sans TC",system-ui,sans-serif;white-space:nowrap;cursor:pointer}.vnSkip i{font-style:normal;font-size:.72em;letter-spacing:-.12em}.vnSkip:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+/* 立繪：說話的人放大變亮，另一個縮小變暗 */
+.vnSt{position:relative;z-index:1;flex:1;min-height:0;width:100%;max-width:720px;margin:0 auto}
+.vnC{position:absolute;bottom:0;height:min(100%,340px);aspect-ratio:120/140;max-width:62%;transform-origin:50% 100%;transform:scale(.86);filter:brightness(.5) saturate(.75);transition:transform .28s ease,filter .28s ease}
+.vnC.l{left:-3%}.vnC.r{right:-3%}.vnC.say{transform:scale(1);filter:brightness(1.05);z-index:2}
+.vnC .fig{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;background:none;border-radius:0}.vnC .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.vnC.r .fig svg{transform:scaleX(-1)}
+.vnC .fig.dk::before{inset:4% 2% 0}
+.vnC.say .fig{animation:vnTalk 2.6s ease-in-out infinite}.vnC.in .fig{animation:vnInL .35s ease-out}.vnC.r.in .fig{animation-name:vnInR}
+.vnC.p-attack .fig{animation:vnLunge .5s ease-out}.vnC.r.p-attack .fig{animation-name:vnLungeR}.vnC.p-win .fig{animation:vnHop .5s ease-out}.vnC.p-hurt .fig{animation:vnHurt .45s ease-out}.vnC.r.p-hurt .fig{animation-name:vnHurtR}.vnC.p-lose .fig{animation:vnLose .6s ease-out}
+/* 表情的小動作（只動一下）：驚訝跳一下、害怕發抖 */
+.vnC.x-surprised .fig{animation:vnHop .4s ease-out}.vnC.x-scared .fig{animation:vnShiver .5s linear}
+.vnC.in.dark .fig{animation:vnRise .9s ease-out}.vnC.in.sil .fig{animation:vnRise 1.4s ease-out}.vnC.out{opacity:0;transform:translateY(-3%) scale(.94);filter:brightness(2) blur(3px);transition:opacity .7s,transform .7s,filter .7s}
+.vnC.sil,.vnC.sil.say{filter:brightness(0) drop-shadow(0 0 7px #cfd3e6)}
+/* 演出效果。霧＝三層漸層慢慢飄；閃光都只閃一次 */
+.vnTone,.vnFog,.vnFx,.vnCard,.vnPetal{position:absolute;inset:0;pointer-events:none}
+.vnTone{opacity:0;transition:opacity .8s;background:#070414}.vn.dusk .vnTone{opacity:1;background:linear-gradient(rgba(66,28,96,.62),rgba(226,96,44,.34) 48%,rgba(38,18,60,.62))}.vn.night .vnTone{opacity:1;background:linear-gradient(rgba(8,14,58,.74),rgba(22,38,104,.58) 50%,rgba(6,10,40,.74))}.vn.dim .vnBg{filter:brightness(.45)}.vnBg{transition:filter .9s}
+.vnFog{opacity:0;transform:translateY(18%);transition:opacity 1.6s ease,transform 1.9s ease-out;z-index:1;overflow:hidden}.vn.foggy .vnFog{opacity:1;transform:none}
+.vnFog i{position:absolute;left:-60%;width:220%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(150,152,182,.62),rgba(108,108,146,.34) 55%,transparent);animation:vnFogA 13s ease-in-out infinite alternate}.vnFog i:nth-child(1){bottom:8%}.vnFog i:nth-child(2){bottom:26%;opacity:.7;animation-duration:19s;animation-direction:alternate-reverse}.vnFog i:nth-child(3){top:2%;opacity:.45;animation-duration:23s}
+.vnFx{z-index:4;opacity:0}.vnFx.red{background:radial-gradient(ellipse at 50% 55%,rgba(255,30,60,.12) 20%,rgba(190,0,40,.78));animation:vnFlash 1s ease-out}.vnFx.white{background:#fff;animation:vnFlash .8s ease-out}
+.vnFx.hit{background:linear-gradient(115deg,transparent 47%,#fff 49.5%,#ffe9a0 50.5%,transparent 53%);animation:vnSlash .5s ease-out}
+.vnC.dark.in .dkE,.vn.eyes .dkE{animation:vnEye 1.5s ease-out}
+.dbg-castle path[fill="#ffd98a"]{transition:opacity .5s}.vn.lights .dbg-castle path[fill="#ffd98a"]{opacity:.06}.vn.lights .dbg-castle path:nth-of-type(2n){transition-delay:.5s}.vn.lights .dbg-castle path:nth-of-type(3n){transition-delay:1s}
+.vnPetal::before{content:'';position:absolute;top:22%;left:66%;width:22px;height:17px;border-radius:80% 10% 80% 20%;background:linear-gradient(135deg,#ff6b8b,#b3123c);opacity:0}.vnPetal{z-index:2}.vnPetal.go::before{animation:vnPetal 4.2s ease-in-out forwards}
+/* 旁白說話時兩邊都會變暗；紅眼亮起的那句要看得清楚 */
+.vn.eyes .vnC.dark{filter:none;transform:scale(1.06)}@media(max-height:620px){.vn.eyes .vnC.dark{transform:none}}
+/* 換段：黑畫面淡入；有標題卡時先顯示標題 */
+.vnCard{z-index:5;background:#07040f;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0 24px}.vnCard b{color:#ffd98a;font-size:calc(15px*var(--z))}.vnCard span{font-size:calc(30px*var(--z));font-weight:900;letter-spacing:.08em;line-height:1.35}
+.vn.cut .vnCard{animation:vnCut .7s ease-out}.vn.cut:not(.card) .vnCard>*{visibility:hidden}.vn.cut.card .vnCard{animation:vnCardA var(--card) ease-in-out}.vn.cut.card .vnCard>*{animation:vnCardT var(--card) ease-out}
+/* 自訂控制列（例如 episode1-demo.html） */
+.vn.ui .vnTop{flex-direction:column;align-items:stretch;gap:7px;z-index:6}.vn.ui .vnCh{align-self:flex-start}.vn.ui .vnBox{margin-bottom:8px}.vnUi{position:relative;z-index:6;flex:none;cursor:default}
+/* 毛玻璃對話框：高度固定，換句時不會跳 */
+.vnBox{position:relative;z-index:3;flex:none;box-sizing:border-box;width:calc(100% - 20px);max-width:720px;height:calc(146px*var(--z));margin:0 auto calc(12px + env(safe-area-inset-bottom));padding:calc(25px*var(--z)) 18px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(160deg,rgba(30,22,58,.8),rgba(12,8,28,.88));-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 8px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.vnT,.vnA{margin:0}.vnT{font-size:calc(17px*var(--z));line-height:1.6;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.6);overflow-wrap:anywhere}.vnT i{font-style:normal;color:transparent;text-shadow:none}.vnBox.nar .vnT{color:#e9e2ff;text-align:center}
+.vnA{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.vnN{position:absolute;top:calc(-17px*var(--z));left:14px;padding:0 18px;border-radius:999px;border:1.5px solid var(--c);background:#1a1233;color:var(--c);font-size:calc(16px*var(--z));line-height:calc(32px*var(--z));font-weight:800;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 10px var(--c);box-shadow:0 0 14px -2px var(--c)}.vnN.r{left:auto;right:14px}.vnN[hidden]{display:none}.vnN{box-sizing:border-box;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.vnV{position:absolute;right:18px;bottom:11px;border:7px solid transparent;border-top:9px solid #ffd98a;border-bottom:0;opacity:0;text-decoration:none}.vn.done .vnV{opacity:1;animation:vnTip .9s ease-in-out infinite}
+.vn.shake .vnSt,.vn.shake .vnBg{animation:vnShake .45s linear}
+@keyframes vnShiver{0%,100%{transform:none}15%,45%,75%{transform:translateX(-1.2%)}30%,60%,90%{transform:translateX(1.2%)}}@keyframes vnFlash{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}@keyframes vnSlash{0%{opacity:0;transform:translateX(-40%)}30%{opacity:1}100%{opacity:0;transform:translateX(40%)}}@keyframes vnEye{0%{opacity:0}35%{opacity:1;filter:drop-shadow(0 0 16px #ff1744) brightness(1.9)}100%{opacity:1}}
+@keyframes vnFogA{from{transform:translateX(-12%)}to{transform:translateX(12%)}}@keyframes vnPetal{0%{opacity:0;transform:none}12%{opacity:1}30%{transform:translate(-60px,90px) rotate(120deg)}60%{transform:translate(-10px,210px) rotate(260deg)}90%{opacity:1}100%{opacity:1;transform:translate(-70px,330px) rotate(400deg)}}
+@keyframes vnCut{0%{opacity:1}100%{opacity:0}}@keyframes vnCardA{0%{opacity:1}70%{opacity:1}100%{opacity:0}}@keyframes vnCardT{0%{opacity:0;transform:translateY(12px)}28%{opacity:1;transform:none}100%{opacity:1}}
+@keyframes vnHurt{25%{transform:translateX(-6%) rotate(-3deg)}55%{transform:translateX(3%)}}@keyframes vnHurtR{25%{transform:translateX(6%) rotate(3deg)}55%{transform:translateX(-3%)}}@keyframes vnLose{from{transform:translateY(-4%)}60%{transform:translateY(1.5%)}}@keyframes vnRise{from{transform:translateY(9%) scale(.93);opacity:0}}
+@keyframes vnFade{from{opacity:0}}@keyframes vnTip{50%{transform:translateY(4px)}}@keyframes vnTalk{50%{transform:translateY(-1.2%)}}
+@keyframes vnInL{from{transform:translateX(-22%);opacity:0}}@keyframes vnInR{from{transform:translateX(22%);opacity:0}}
+@keyframes vnLunge{35%{transform:translateX(9%)}}@keyframes vnLungeR{35%{transform:translateX(-9%)}}@keyframes vnHop{30%{transform:translateY(-7%)}60%{transform:none}80%{transform:translateY(-2.5%)}}
+@keyframes vnShake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
+@media(max-width:350px){.vnBox{height:calc(158px*var(--z));padding-left:14px;padding-right:14px}.vnT{font-size:calc(16px*var(--z))}}
+@media(prefers-reduced-motion:reduce){.vn *,.vnPetal::before{animation-duration:.01s!important;animation-iteration-count:1!important}.vn.card .vnCard,.vn.card .vnCard>*{animation-duration:var(--card)!important}.vnFx{display:none}.vn,.vn *{transition:none!important}}
+/* 語言切換膠囊：在對話框左下角，看起來 30px 高，實際可點 46px */
+.vn.hasLg .vnBox{padding-bottom:calc(40px*var(--z));height:calc(172px*var(--z))}.vn.ui.hasLg .vnBox{height:calc(166px*var(--z))}
+.vn .vnLg{position:absolute;min-height:0;height:auto;margin:0;left:12px;bottom:9px;display:flex;padding:2px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:rgba(8,5,20,.75);cursor:pointer;font:700 calc(13px*var(--z))/calc(23px*var(--z)) "Noto Sans TC",system-ui,sans-serif;color:#d9d3ee}.vn .vnLg[hidden]{display:none}.vnLg::after{content:'';position:absolute;inset:-9px -8px}.vnLg i{font-style:normal;min-width:calc(30px*var(--z));padding:0 6px;border-radius:99px;text-align:center}.vnLg .on{background:#ffd34d;color:#2a1a00}.vnLg:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.vnBox.la .vnT{font-size:calc(16px*var(--z));line-height:1.5;overflow-wrap:break-word}
+/* 重看劇情的清單 */
+.dgRe{display:grid;gap:8px;margin:0;overflow:auto;min-height:0}.dgRe button{min-height:50px;text-align:start;font-size:15px;line-height:1.35}.dgRe small{display:block;font-size:12.5px}
+/* 雙語：中文在上、外語小一號在下，對話框加高 */
+.vnM{margin:calc(5px*var(--z)) 0 0;font-size:calc(14px*var(--z));line-height:1.42;color:#ffe3a6;overflow-wrap:break-word}.vnM:empty{display:none}.vnBox.nar .vnM{text-align:center}
+.vn.hasLg.mix .vnBox{height:calc(212px*var(--z))}.vn.ui.hasLg.mix .vnBox{height:calc(206px*var(--z))}.vn.mix .vnBox .vnT{line-height:1.45}@media(max-width:350px){.vn.hasLg.mix .vnBox{height:calc(222px*var(--z))}}
+/* 道具：站在兩個人中間、後面一點 */
+.vnProp{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);height:min(96%,330px);z-index:0}.vnProp svg{height:100%;width:auto;display:block;overflow:visible}.vnProp:empty{display:none}
+.vnProp .leaf{transform-box:fill-box;transform-origin:0 50%;transition:transform .7s ease-in}.vn.open .vnProp .leaf{transform:scaleX(.16)}.vnProp .in{opacity:0;transition:opacity .7s}.vn.open .vnProp .in{opacity:1}
+.vnProp .slime{animation:vnTip 1.1s ease-in-out infinite}
+/* 撞到頭：三顆星星在頭上轉 */
+.vnDz{display:none;position:absolute;left:50%;top:3%;width:62%;height:16%;margin-left:-31%;z-index:3;font-style:normal}.vnC.dz .vnDz{display:block}.vnDz b{position:absolute;left:50%;top:50%;margin:-11px;width:22px;font-size:22px;line-height:22px;color:#ffd34d;text-shadow:0 0 6px #b35c00;animation:vnOrb 1.8s linear infinite}.vnDz b:nth-child(2){animation-delay:-.6s}.vnDz b:nth-child(3){animation-delay:-1.2s}
+@keyframes vnOrb{0%{transform:translate(-60px,0) scale(.8)}25%{transform:translate(0,12px) scale(1.15)}50%{transform:translate(60px,0) scale(.8)}75%{transform:translate(0,-12px) scale(.5)}100%{transform:translate(-60px,0) scale(.8)}}

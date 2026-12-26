@@ -1,5 +1,5 @@
 /* 詞窮必敗 日文版・主線地城（闖關模式）
-   - 五區（N5～N1）各自從第 1 關開始；單字用固定排序切片，每關 10 個，同一關永遠同一組字
+   - 五區（N5～N1）各自從第 1 關開始；單字用固定排序切片，每關 10 個，同一關是同一組字（管理員改難度時才會換區替補）
    - 戰鬥直接用 index.html 的 AI 對戰引擎；引擎裡只有 BT.dg 存在時才會呼叫這裡（next／answer／hit／miss／settle）
    - 設定在 data/dungeon.json；進度在存檔 st.dg（跟著 localStorage 和雲端存檔走，不用 SQL）：
        st.dg = { s:{n5:"3210…" 每關最高星數}, b:{n5:{L:[祝福…], u:時間, q:還沒選祝福的關卡}}, t:{"n5-30":1 還沒發的券｜2 已發}, z:目前區域 } */
@@ -17,18 +17,44 @@ const e = t => A().esc(t);
 
 /* ---------- 單字切片 ---------- */
 /* 固定排序：依「種子＋單字」的雜湊值，跟裝置、時間、玩家設定都無關；同一關不放同音字，撞到就順延到下一關 */
-function floors(id) {
-  if (Z[id]) return Z[id];
-  const c = cfg(), z = zone(id), tag = 'JLPT ' + z.label, raw = A().raw().filter(r => (r.tags || []).includes(tag)), ord = L => L.map(r => [hash(c.seed + '|' + id + '|' + r.w), r.w]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map(x => x[1]);
-  let q = [...ord(raw.slice(0, z.base)), ...ord(raw.slice(z.base))]; const out = [], P = c.perFloor;
+const ord = (id, L) => L.map(w => [hash(cfg().seed + '|' + id + '|' + w), w]).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map(x => x[1]);
+let RZ = null, Z0 = {}, ZV = null;
+/* 原始字庫各區的字（依 JLPT 標籤） */
+function rawZ() { if (!RZ) { RZ = {}; for (const z of cfg().zones) { const t = 'JLPT ' + z.label; RZ[z.id] = A().raw().filter(r => (r.tags || []).includes(t)).map(r => r.w); } } return RZ; }
+/* 原始關卡（還沒套用難度修改；最後一關可能不足 10 個） */
+function floors0(id) {
+  if (Z0[id]) return Z0[id];
+  const z = zone(id), raw = rawZ()[z.id], out = [], P = cfg().perFloor;
+  let q = [...ord(id, raw.slice(0, z.base)), ...ord(id, raw.slice(z.base))];
   while (q.length) {
     const F = [], k = new Set(), rest = [];
     for (let i = 0; i < q.length; i++) { const w = q[i], y = A().key(w); if (F.length < P && !k.has(y)) { k.add(y); F.push(w); } else { rest.push(w); if (F.length >= P) { for (let j = i + 1; j < q.length; j++) rest.push(q[j]); break; } } }
-    /* 最後一關不足 10 個：用同一區前面關卡的字補滿 */
-    for (let f = out.length - 1; F.length < P && f >= 0; f--) for (const w of out[f]) { if (F.length >= P) break; const y = A().key(w); if (!k.has(y)) { k.add(y); F.push(w); } }
     out.push(F); q = rest;
   }
-  return Z[id] = out;
+  return Z0[id] = out;
+}
+/* 管理員改過難度的字（word_overrides_ja.lv）換區。結果只看「目前的難度覆寫」，跟修改先後、裝置、玩家設定都無關：
+   1. 從原本那一關拿掉，空位用同區第 50 關之後的字補：從最後一個字往前拿，影響最少關
+   2. 50 關之後拿完了，才從前 50 關的最後面往前拿
+   3. 移進來的字放在第 50 關之後第一個有空位的地方，前 50 關不動
+   關卡數只會變多、不會變少，玩家的星數（st.dg.s，照關卡號碼記）不受影響 */
+function floors(id) {
+  const V = A().ov(); if (ZV !== V) { ZV = V; Z = {}; }
+  if (Z[id]) return Z[id];
+  const c = cfg(), P = c.perFloor, K = A().key, o = w => (V || {})[w.toLowerCase()] || {}, z = zone(id), MAIN = 50;
+  const to = (w, lv) => { const l = o(w).lv; return Number.isInteger(l) && c.zones.some(x => x.lv === l) ? l : lv; };   // 這個字現在屬於哪個難度
+  const out = floors0(id).map(F => F.map(w => to(w, z.lv) === z.lv ? w : null));
+  const gaps = []; out.forEach((F, f) => F.forEach((w, i) => { if (w == null) gaps.push([f, i]); }));
+  for (const [f, i] of gaps) {
+    const k = new Set(out[f].filter(Boolean).map(K));
+    find: for (let g = out.length - 1; g > f; g--) for (let j = out[g].length - 1; j >= 0; j--) { const w = out[g][j]; if (w && !o(w).disabled && !k.has(K(w))) { out[f][i] = w; out[g][j] = null; break find; } }
+  }
+  const R = out.map(F => F.filter(Boolean)), add = [];
+  for (const y of c.zones) if (y.id !== z.id) for (const w of rawZ()[y.id]) if (to(w, y.lv) === z.lv) add.push(w);
+  for (const w of ord(id, add)) { let f = Math.min(MAIN, R.length - 1); while (R[f] && (R[f].length >= P || R[f].some(x => K(x) === K(w)))) f++; (R[f] = R[f] || []).push(w); }
+  /* 不足 10 個的關卡：用同一區前面關卡的字補滿 */
+  R.forEach((F, n) => { const k = new Set(F.map(K)); for (let f = n - 1; F.length < P && f >= 0; f--) for (const w of R[f]) { if (F.length >= P) break; const y = K(w); if (!k.has(y)) { k.add(y); F.push(w); } } });
+  return Z[id] = R;
 }
 /* 目前字庫裡的字；被作者下架或自己回報隱藏的字，用同區後面關卡的字代替（固定順序） */
 function words(id, n) {

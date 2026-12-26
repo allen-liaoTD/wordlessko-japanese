@@ -234,3 +234,5 @@ body:has(.gc) #buildTag{display:none}
 .gc .gc-bagc{position:relative;min-height:44px;border:0;color:#4c1d95;background:#fff}.gc.gc-xmas .gc-bagc{color:#fde68a}.gc-bagc i{font-style:normal;font-size:12px;min-width:20px;padding:1px 6px;border-radius:99px;background:#dc2626;color:#fff;text-align:center}
 .gc-bar{align-items:center}
 .gc-modal .gc-tobag{display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fbbf24;color:#451a03;font:inherit;font-weight:800;cursor:pointer}
+/* 造型拉霸：停格的獎等（小獎 1 格／中獎 2 格／大獎 3 格） */
+.gc .sl-tier{margin:6px 0 0;text-align:center;font-size:15px;font-weight:800;color:#334155}.gc .sl-tier.t2{color:#7e22ce}.gc .sl-tier.t3{color:#b45309}

@@ -1498,7 +1498,7 @@ function vWrong(){const tabs=`<div class="seg" role="group" aria-label="錯題�
   <div class="row" style="align-items:center;gap:10px;margin:6px 0 4px"><span class="note" style="flex:1 1 200px">錯題本：<b style="color:${wFull()?'var(--bad)':'inherit'}">${wCnt()} / ${wCap()}</b>${wFull()?'・🔒 已滿，背單字和生字關卡暫停':'・滿了會暫停背單字和生字關卡'}</span><button type="button" id="wbuy">${arm==='wbuy'?`確定花 ${WBUY} 💎？`:`💎 ${WBUY} 擴充 ${WADD} 格`}</button></div>
   <div class="goal" style="margin-bottom:12px"><i style="width:${Math.min(100,Math.round(wCnt()/wCap()*100))}%;${wFull()?'background:var(--bad)':''}"></i></div>
   <div class="stat"><div><b>${l.length}</b>待克服</div><div><b>${st.wfixed||0}</b>已克服</div></div>
-  <button type="button" class="pri" id="wbGo"${l.length?'':' disabled'} style="width:100%;min-height:60px;margin:12px 0 8px;font-size:19px;line-height:1.3">⚔️ 錯題 AI 對戰（${l.length} 個錯題）<br><span style="font-size:14px;font-weight:400">AI 難度：${LV[rng()[1]]}・輸贏都算克服進度</span></button>
+  <button type="button" class="pri" id="wbGo"${l.length?'':' disabled'} style="width:100%;min-height:60px;margin:12px 0 8px;font-size:19px;line-height:1.3">⚔️ 錯題 AI 對戰（${l.length} 個錯題）<br><span style="font-size:14px;font-weight:400">AI 難度：簡單・輸贏都算克服進度</span></button>
   <div class="row"><button type="button" class="shu" data-start="wrong"${l.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">錯題關卡（最多 10 題）</button><button type="button" id="wcgo"${l.length?'':' disabled'} style="flex:1 1 200px;min-height:52px">錯題卡</button></div>${kjH()}
   <div class="list">${l.map(x=>{const w=st.wrong[x.w];return `<div class="it"><div class="row" style="justify-content:space-between"><span><span class="t">${jaTerm(x.w)}</span> <span class="note">${esc(jaPos(x.pos))}</span> ${esc(x.zh)}</span><span class="row">${dlH(x)}<span class="pill s0">錯 ${w.n} 次</span>${w.ok?'<span class="pill s2">連對 '+w.ok+'</span>':''}</span></div></div>`}).join('')||'<div class="empty">太好了，目前沒有錯題。</div>'}</div>`}
 
@@ -2903,10 +2903,9 @@ function btNextQ(){if(!BT||BT.over)return;if(BT.dg){HX_DG.next(BT);return}if(BT.
   const kn=game.kn||(game.kn=new Map()),fr=src.filter(x=>!kn.has(jaKey(x.w))),sm=fr.length?fr:src.filter(x=>kn.get(jaKey(x.w))===x.w),pk=sm.length?sm:src;
   const x=hell?pk[Math.floor(Math.random()*pk.length)]:lvPick(pk);if(x)kn.set(jaKey(x.w),x.w);game.q=x?{...makeQ(x,src),pos:x.pos,hell}:null;if(x){const W=game.words||(game.words=[]);if(!W.includes(x.w)&&W.length<60)W.push(x.w)}game.picked=null;if(game.elimNext&&game.q){game.elimNext=0;btElim()}const q=game.q;if(q&&!(game.ef&&game.ef.cov>Date.now()))setTimeout(()=>{try{if(BT===game&&game.q===q&&!game.over)speak(q.w)}catch(e){}},150)}
 const btAuto=()=>{if(BT)BT.mode=BT.hp<=BLOW?'def':'atk'};
-/* ---------- 錯題 AI 對戰：只出錯題本的字，AI 手速跟著玩家頭上的難度；每題當下就記進度，輸贏或中途離開都算 ---------- */
-const WBAI=[['easy',6000],['easy',4700],['hard',3500],['xhard',2500],['hell',1800]];
-function wbStart(){if(waitCloud())return;if(!wrongList().length){toast('目前沒有錯題');return}const lv=rng()[1],[k,ms]=WBAI[lv];qz=null;wc=null;btAiMatch(k);if(!BT||!BT.bot)return;
-  BT.wb={ms,nm:LV[lv],q:[],last:'',n:0,ok:0,fix:[],xp:0,gem:0,clr:0};BT.opp.diff=lv;clearTimeout(BT.tm);botLoop();window.scrollTo(0,0);render()}
+/* ---------- 錯題 AI 對戰：只出錯題本的字，AI 固定「簡單」（不跟玩家難度，減少速度壓力）；每題當下就記進度，輸贏或中途離開都算 ---------- */
+function wbStart(){if(waitCloud())return;if(!wrongList().length){toast('目前沒有錯題');return}qz=null;wc=null;btAiMatch('easy');if(!BT||!BT.bot)return;
+  BT.wb={ms:BOT.easy[1],nm:BOT.easy[0],q:[],last:'',n:0,ok:0,fix:[],xp:0,gem:0,clr:0};BT.opp.diff=0;clearTimeout(BT.tm);botLoop();window.scrollTo(0,0);render()}
 /* 再對 1 次就克服的字先出；一輪出完再重新排，錯題清光就直接獲勝 */
 function wbQueue(b){const L=jaTake(wrongList().map(x=>[x,-(st.wrong[x.w].ok||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]),1e9)/* 同一輪不出同音字 */.map(x=>x.w);if(L.length>1&&L[0]===b.last)L.push(L.shift());return L}
 function wbNext(g){const b=g.wb;let x=null;if(g.ef)g.ef.hell=0;g.easyN=0;for(let t=0;t<2&&!x;t++){if(!b.q.length)b.q=wbQueue(b);while(b.q.length&&!x){const w=b.q.shift();if(st.wrong[w])x=byW(w)}}

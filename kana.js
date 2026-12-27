@@ -1,6 +1,6 @@
 /* 假名教室（「測驗關卡」的「あ 假名」分頁）：關卡（① 唸 ② 寫 ③ 考）、假名圖表、發音規則、自由練習
    - 紀錄在遊戲存檔 st.kana（跟著帳號同步，合併時每個數字取大的）：
-       c:{あ:3} 每個假名答對幾次（平、片分開）、s:{h1:1} 關卡 ★（h 平假名／k 片假名＋關卡編號）、b:{「範圍|題型|字體」:最高分}、paid:{h:1} 全 ★ 獎勵領過了
+       c:{あ:3} 每個假名答對幾次（平、片分開）、s:{h1:2} 關卡 ★ 數 1～3（h 平假名／k 片假名＋關卡編號）、n:{h1:2} 關卡過了幾次、b:{「範圍|題型|字體」:最高分}、paid:{h:1} 全 ★ 獎勵領過了
    - 畫面上的選擇（注音或羅馬拼音、字體…）只存這台裝置 localStorage「jaKana1」
    - 筆順資料在 kana-strokes.js；發音用 index.html 的 speak()（跟單字的 ▶ 發音同一套日文語音） */
 (function () {
@@ -39,21 +39,26 @@ const PK = () => 'jaKana1' + A().suffix, obj = x => x && typeof x === 'object' &
 function loc() { if (P) return P; let o; try { o = JSON.parse(localStorage.getItem(PK()) || '{}'); } catch (x) {} P = obj(o) ? o : {}; if (!obj(P.p)) P.p = {}; return P; }
 const keepP = () => { try { localStorage.setItem(PK(), JSON.stringify(loc())); } catch (x) {} };
 function db() {
-  const s = A().st(); if (!obj(s.kana)) s.kana = {}; const d = s.kana; for (const k of ['c', 's', 'b', 'paid']) if (!obj(d[k])) d[k] = {};
+  const s = A().st(); if (!obj(s.kana)) s.kana = {}; const d = s.kana; for (const k of ['c', 's', 'n', 'b', 'paid']) if (!obj(d[k])) d[k] = {};
   /* 第一版的紀錄只存在裝置裡：搬進存檔一次，兩邊取大的 */
   const l = loc(); if (!l.mv) { for (const k of ['c', 'b']) if (obj(l[k])) for (const x in l[k]) d[k][x] = Math.max(+d[k][x] || 0, +l[k][x] || 0); l.mv = 1; keepP(); }
   return d;
 }
 const DEF = { rd: 'z', show: 'h', cat: 'sei', range: 'a', type: 'kr', font: 'h', sc: 'h' }, OKV = { rd: ['z', 'r'], show: ['h', 'k', 'b'], cat: Object.keys(CAT), range: Object.keys(RANGE), type: Object.keys(TYPE), font: Object.keys(FONT), sc: ['h', 'k'] };
 const get = k => OKV[k].includes(loc().p[k]) ? loc().p[k] : DEF[k], set = (k, v) => { loc().p[k] = v; keepP(); };
-const cnt = c => +db().c[c] || 0, star = (sc, n) => !!db().s[sc + n], stars = sc => LV.slice(0, BASE).filter((_, i) => star(sc, i + 1)).length;
+const cnt = c => +db().c[c] || 0, star = (sc, n) => Math.min(3, +db().s[sc + n] || 0), stars = sc => LV.slice(0, BASE).filter((_, i) => star(sc, i + 1)).length;
+/* 前 10 關逐關解鎖：前一關過了才開；以前就過關的照樣能玩。進階關卡（濁音、拗音）不鎖 */
+const open = (sc, n) => n === 1 || n > BASE || !!star(sc, n) || !!star(sc, n - 1);
+/* ★：這次的表現（全對 3、錯 1 個 2、其他 1），再加補星：過關 2 次至少 ★2、3 次以上 ★3。只會變多 */
+function award(k, miss) { const d = db(), n = d.n[k] = (+d.n[k] || (d.s[k] ? 1 : 0)) + 1; d.s[k] = Math.max(+d.s[k] || 0, miss === 0 ? 3 : miss === 1 ? 2 : 1, Math.min(n, 3)); return d.s[k]; }
+const st3 = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const rdOf = (h, m) => (m || get('rd')) === 'z' ? ZY.get(h) : ROMA.get(h);
 /* 一回合練完（關卡或自由練習）：每日任務「假名練習」＋1 */
 const round = () => { const d = A().day(); d.kana = (d.kana || 0) + 1; };
-/* 平假名／片假名前 10 關全部有 ★：各送一次 💎20（登入中要等雲端存檔讀完，避免用舊存檔重複領） */
+/* 平假名／片假名前 10 關全部過關：各送一次 💎20（登入中要等雲端存檔讀完，避免用舊存檔重複領） */
 function prize() {
   if (!A().ready()) return; const d = db(); let n = 0;
-  for (const [sc, t] of [['h', '平假名'], ['k', '片假名']]) if (!d.paid[sc] && stars(sc) === BASE) { d.paid[sc] = 1; A().st().dia = (+A().st().dia || 0) + PRIZE; n++; A().pop('💎', `${t}全部 ★！`, `鑽石 +${PRIZE}`); }
+  for (const [sc, t] of [['h', '平假名'], ['k', '片假名']]) if (!d.paid[sc] && stars(sc) === BASE) { d.paid[sc] = 1; A().st().dia = (+A().st().dia || 0) + PRIZE; n++; A().pop('💎', `${t}全部過關！`, `鑽石 +${PRIZE}`); }
   if (n) A().save();
 }
 
@@ -70,13 +75,13 @@ const rdBtn = () => `<button type="button" class="knRd" data-kn="rd" aria-label=
 const curLv = sc => { const i = LV.findIndex((_, i) => !star(sc, i + 1)); return i < 0 ? 1 : i + 1; };
 const lvName = (n, sc) => n === BASE ? ch('わ', sc) + '・' + ch('ん', sc) : ch(LV[n - 1][0], sc) + ' 行';
 function mapH() {
-  const sc = get('sc'), n = curLv(sc), K = LV[n - 1], tile = i => `<button type="button" class="knV${star(sc, i) ? ' ok' : ''}${i === n ? ' now' : ''}" data-kn="lv:${i}" aria-label="第 ${i} 關 ${lvName(i, sc)}${star(sc, i) ? '，已過關' : ''}"><b lang="ja">${ch(LV[i - 1][0], sc)}</b><i>${star(sc, i) ? '★' : i}</i></button>`, all = LV.map((_, i) => i + 1);
+  const sc = get('sc'), n = curLv(sc), K = LV[n - 1], tile = i => { const v = star(sc, i), ok = open(sc, i); return `<button type="button" class="knV${v ? ' ok' : ''}${i === n ? ' now' : ''}${ok ? '' : ' lk'}" data-kn="lv:${i}"${ok ? '' : ' disabled'} aria-label="第 ${i} 關 ${lvName(i, sc)}${v ? `，${v} 顆星` : ok ? '' : '，還沒解鎖'}"><b lang="ja">${ch(LV[i - 1][0], sc)}</b><i>${v ? st3(v) : ok ? i : '🔒'}</i></button>`; }, all = LV.map((_, i) => i + 1);
   return `<section class="knHero"><span>${FN[sc]}　第 ${n} 關</span><b lang="ja">${K.map(h => ch(h, sc)).join(' ')}</b><button type="button" class="pri" data-kn="lv:${n}">${star(sc, n) ? '再玩一次' : '開始'}</button></section>
-  <p class="knP">★ ${stars(sc)} / ${BASE}${db().paid[sc] ? '　全部完成！' : `　集滿送 💎${PRIZE}`}</p>
+  <p class="knP">過關 ${stars(sc)} / ${BASE}${db().paid[sc] ? '　全部完成！' : `　全部過關送 💎${PRIZE}`}</p>
   <div class="knM">${all.slice(0, BASE).map(tile).join('')}</div>
   <details class="knD"${loc().p.more ? ' open' : ''}><summary>更多</summary>
     <button type="button" data-kn="sc:${sc === 'h' ? 'k' : 'h'}">改學${FN[sc === 'h' ? 'k' : 'h']}</button><button type="button" data-kn="chart">假名圖表</button><button type="button" data-kn="rule">發音規則</button><button type="button" data-kn="quiz">自由練習</button>
-    ${rdBtn()}<p class="note">進階關卡：濁音、拗音（不算在集滿 ★ 裡）</p><div class="knM">${all.slice(BASE).map(tile).join('')}</div><p class="note">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）</p></details>`;
+    ${rdBtn()}<p class="note">進階關卡：濁音、拗音（不算在 10 關裡）</p><div class="knM">${all.slice(BASE).map(tile).join('')}</div><p class="note">筆順資料：KanjiVG（Ulrich Apel，CC BY-SA 3.0）</p></details>`;
 }
 function chartH() {
   const sh = get('show'), c = get('cat'), G = CAT[c][1];
@@ -128,7 +133,7 @@ function writeH() {
     : `<text class="gt${g.length > 1 ? ' s' : ''}" x="54.5" y="${g.length > 1 ? 72 : 86}" lang="ja">${g}</text><g class="ink">${W.free.map(p => `<polyline points="${p}"/>`).join('')}</g>`;
   const fin = S && W.on && W.k >= S.length;
   return `${headH(topT(), 2)}<div class="knW"><svg viewBox="0 0 109 109" data-knw2 role="img" aria-label="${g} 的${S ? '筆順，共 ' + S.length + ' 筆' : '描寫練習'}"><path class="ln" d="M54.5 3V106M3 54.5H106"/>${body}<polyline class="me"/></svg></div>
-  <p class="knT" aria-live="polite">${fin ? '✨ 寫得很好！' : S ? W.on ? `第 ${W.k + 1} 筆，從圓點開始` : '看完筆順，用手指描描看' : '用手指照著描（筆順動畫下一階段補上）'}</p>
+  <p class="knT" aria-live="polite">${fin ? '✨ 寫得很好！' : S ? W.on ? `第 ${W.k + 1} 筆，從圓點開始` : '看完筆順，用手指描描看' : '用手指照著描（濁音、拗音的筆順動畫還沒做）'}</p>
   <div class="knF2"><button type="button" data-kn="again2">${S ? '▶ 看筆順' : '重寫'}</button><button type="button" class="pri" data-kn="step">${nextT()}</button></div>`;
 }
 const dotH = S => { if (W.k >= S.length) return ''; const [x, y] = num(S[W.k]); return `<circle class="dot" cx="${x}" cy="${y}" r="5"/>`; };
@@ -150,7 +155,7 @@ const penUp = ev => { if (!pen || ev.pointerId !== pen.id) return; const p = pen
   A().render(); };
 document.addEventListener('pointerup', penUp); document.addEventListener('pointercancel', penUp);
 const fresh = () => { W = { k: 0, on: 0, free: [] }; pen = null; };
-function level(n) { const sc = get('sc'); L = { sc, n, K: LV[n - 1], step: 1, i: 0 }; Q = null; fresh(); show(); }
+function level(n) { const sc = get('sc'); if (!open(sc, n)) return; L = { sc, n, K: LV[n - 1], step: 1, i: 0 }; Q = null; fresh(); show(); }
 function show() { A().render(); scrollTo(0, 0); if (L) say(cur()); }
 function step() { if (++L.i < L.K.length) { fresh(); show(); return; } L.i = 0; fresh(); if (++L.step === 2) { show(); return; } exam(); }
 
@@ -182,7 +187,7 @@ function pick(i) {
 }
 function next() {
   if (!Q || Q.pick < 0) return; Q.i++; Q.pick = -1;
-  if (Q.i >= Q.L.length) { const d = db(); if (Q.key) d.b[Q.key] = Math.max(d.b[Q.key] || 0, Q.ok); if (Q.lv) d.s[L.sc + L.n] = 1; if (Q.key || Q.lv) round(); A().save(); }
+  if (Q.i >= Q.L.length) { const d = db(); if (Q.key) d.b[Q.key] = Math.max(d.b[Q.key] || 0, Q.ok); if (Q.lv) Q.st = award(L.sc + L.n, new Set(Q.bad.map(q => q.h)).size); if (Q.key || Q.lv) round(); A().save(); }
   A().render(); if (Q.i >= Q.L.length) { scrollTo(0, 0); if (Q.lv) prize(); } hear();
 }
 function quizH() {
@@ -195,7 +200,7 @@ function quizH() {
 }
 function endH() {
   const B = Q.bad.filter((q, i) => Q.bad.findIndex(x => x.h === q.h) === i), nx = L && L.n < LV.length, re = B.length ? `<button type="button"${Q.lv ? '' : ' class="pri"'} data-kn="again">重練錯題（${B.length}）</button>` : '';
-  return `<div class="knEnd"><div class="big">${Q.lv ? '★' : B.length ? '💪' : '🎉'}</div><h2>${Q.lv ? `第 ${L.n} 關過關！` : B.length ? `答對 ${Q.ok} / ${Q.L.length} 題` : '全部答對！'}</h2>
+  return `<div class="knEnd"><div class="big${Q.lv ? ' s3' : ''}">${Q.lv ? st3(Q.st) : B.length ? '💪' : '🎉'}</div><h2>${Q.lv ? `第 ${L.n} 關過關！` : B.length ? `答對 ${Q.ok} / ${Q.L.length} 題` : '全部答對！'}</h2>${Q.lv && Q.st < 3 ? `<p class="note">再過關 ${Math.max(1, Q.st + 1 - (+db().n[L.sc + L.n] || 1))} 次，至少 ${'★'.repeat(Q.st + 1)}</p>` : ''}
   ${Q.lv ? `<button type="button" class="pri" data-kn="${nx ? 'lv:' + (L.n + 1) : 'quit'}">${nx ? '下一關' : '回關卡'}</button>${re}` : `${re}<button type="button"${B.length ? '' : ' class="pri"'} data-kn="${Q.re && L ? 'quit' : 'go'}">${Q.re && L ? '回關卡' : `再來 ${N} 題`}</button>`}
   ${Q.re && L || Q.lv && !nx ? '' : `<button type="button" class="knLk" data-kn="quit">${Q.lv ? '回關卡' : '回選單'}</button>`}</div>
   ${B.length ? `<h3 class="knH">答錯的字</h3>${B.map(q => `<div class="knB"><button type="button" data-kns="${q.h}" aria-label="聽 ${q.h} 的發音">🔊</button><b lang="ja">${q.t === 'hk' ? q.h + '・' + kata(q.h) : ch(q.h, q.q)}</b><span>${rdOf(q.h)}</span><small>你選了 ${txt(q, q.my)}</small></div>`).join('')}` : ''}`;

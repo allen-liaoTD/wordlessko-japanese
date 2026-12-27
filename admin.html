@@ -83,12 +83,12 @@ function pendPaint(){for(const k in PEND){const b=document.querySelector(`[data-
 async function pendLoad(){if(!ST.isAdmin)return;const [a,b]=await Promise.all([sb.from('word_reports').select('w').eq('lang',WR_LANG).eq('status','pending').limit(1000),sb.from('word_override_requests_ja').select('id').eq('status','pending').limit(200)]);
   if(!a.error)PEND.wo=new Set((a.data||[]).map(x=>x.w)).size;if(!b.error)PEND.woq=(b.data||[]).length;pendPaint()}
 function shellH(){
-  const t=[['ann','📢 公告管理'],['fb','💬 回報／投訴'],['dia','💎 發送鑽石'],['wo','📝 修改單字'],['woq','⏳ 待審單字修改'],['hero','📦 角色上／下架'],['test','🧪 測試版']/* 角色編輯器暫時隱藏：要恢復就加回 ['hs','🎨 角色編輯器'] */];
+  const t=[['ann','📢 公告管理'],['fb','💬 回報／投訴'],['dia','💎 發送鑽石'],['wo','📝 修改單字'],['fix','🧹 待整理單字'],['woq','⏳ 待審單字修改'],['hero','📦 角色上／下架'],['test','🧪 測試版']/* 角色編輯器暫時隱藏：要恢復就加回 ['hs','🎨 角色編輯器'] */];
   return `<div class="tabs">${t.map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}">${l}${ndH(k)}</button>`).join('')}</div><div id="tab">${tabH()}</div>`;
 }
 const hsH=()=>`<div class="card"><h3>🎨 角色視覺化編輯器</h3><p class="note">編輯角色外觀、數值、技能與台詞，按「匯出 heroes.json」下載結果。修改會自動暫存並同步到 Supabase（換手機或電腦也能載入）；按「匯出遊戲用 heroes.json」可下載遊戲要用的資料。僅管理員可開啟。</p><div class="row" style="margin-top:0"><a class="btn pri" href="hero-studio.html" target="_blank" rel="noopener">全螢幕開啟</a></div><iframe src="hero-studio.html" title="角色編輯器" style="width:100%;height:80vh;min-height:520px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div>`;
 const testH=()=>`<div class="card"><h3>🧪 測試版</h3><p class="note">每次按下去都是全新的新手帳號：💎100,000、🎟️100。和你的正式存檔分開，不寫雲端、不上排行榜。</p><div class="row" style="margin-top:0"><a class="btn pri" href="./?stage=1&amp;new=1">進入測試版（新手帳號）</a></div></div>`;
-const tabH=()=>({test:testH,ann:annH,fb:fbH,dia:diaH,wo:woH,woq:woqH,hero:heroH,hs:hsH})[ST.tab]();
+const tabH=()=>({test:testH,ann:annH,fb:fbH,dia:diaH,wo:woH,fix:fixH,woq:woqH,hero:heroH,hs:hsH})[ST.tab]();
 function paint(){const g=gateH();$('app').innerHTML=g||shellH();bind()}
 function bind(){
   const on=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn)};
@@ -108,6 +108,7 @@ function bind(){
   on('diaForm','submit',e=>{e.preventDefault();grantDia()});
   on('woQ','input',e=>{ST.woQ=e.target.value;clearTimeout(bind.t);bind.t=setTimeout(()=>{woSearch();renderTab(true)},250)});
   on('woForm','submit',e=>{e.preventDefault();woSave()});
+  document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>fixOpen(b.dataset.fix));
   on('woCancel','click',()=>{ST.woEdit=null;renderTab()});
   on('woDel','click',()=>woDelete());
   document.querySelectorAll('[data-wrf]').forEach(b=>b.onclick=()=>wrFix(b.dataset.wrf));
@@ -197,7 +198,9 @@ function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeo
   ${ST.wordErr?`<p class="note">${esc(ST.wordErr)}</p>`:''}
   ${WIDX.map(w=>{const ov=WO_CACHE[String(w.w).toLowerCase()],dis=WO_DIS[String(w.w).toLowerCase()];const ew=(ov&&ov.w_display)||w.w,ez=(ov&&ov.zh)||w.zh,ep=(ov&&ov.pos)||w.pos;return `<div class="it"><div class="row" style="justify-content:space-between;margin-top:0"><span><b>${esc(ew)}</b> <span class="note">${esc(ep||'')} ${esc(ez||'')}</span>${ov?' <span class="pill replied">已覆寫</span>':''}${dis?' <span class="pill new">已停用</span>':''}</span><button class="btn" data-wo-load="${esc(w.w)}">編輯</button></div></div>`}).join('')}
   ${ST.woQ&&!WIDX.length&&ST.words?'<p class="note">找不到符合的字。</p>':''}
-  ${e?`<form id="woForm"><h3 style="margin-top:14px">${e.rep?'🚩 修改並結案：':''}${esc(e.w)}</h3>${wrOrig(e.w)}<p class="note">空白的欄位＝沿用原字庫。儲存後會直接寫入 Supabase，並拿回資料庫真正寫入的內容比對；沒寫進去會顯示真正原因。</p>
+  ${e?woFormH(e,o):''}
+  </div>`}
+function woFormH(e,o){const has=(t,arr)=>arr.includes(t);return `<form id="woForm"><h3 style="margin-top:14px">${e.rep?'🚩 修改並結案：':''}${esc(e.w)}</h3>${wrOrig(e.w)}<p class="note">空白的欄位＝沿用原字庫。儲存後會直接寫入 Supabase，並拿回資料庫真正寫入的內容比對；沒寫進去會顯示真正原因。</p>
     <label for="wDisp">日文單字（可改寫法）</label><input id="wDisp" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(e.wDisp??o?.w_display??e.w)}" style="font-weight:700">
     <label for="wPos">讀音｜詞性</label><input id="wPos" maxlength="40" value="${esc(e.pos??o?.pos??'')}" placeholder="例如 がっこう｜名詞">
     <label for="wZh">中文 zh</label><input id="wZh" maxlength="60" value="${esc(e.zh??o?.zh??'')}" placeholder="用「；」隔開多個意思">
@@ -206,8 +209,17 @@ function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeo
     <label for="wLv">難度</label><select id="wLv"><option value="">沿用原本難度</option>${WLV.map((n,i)=>`<option value="${i}"${String(e.lv??o?.lv??'')===String(i)?' selected':''}>${n}</option>`).join('')}</select>
     <label>標籤 tags（不勾＝沿用原標籤）</label><div class="tags">${TAGS.map(t=>`<label><input type="checkbox" data-tag="${esc(t)}"${has(t,String(e.tags??(o?.tags||[]).join('，')).split(/[，,、;；\s]+/).filter(Boolean))?' checked':''}>${esc(t)}</label>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="wDis"${(e.disabled??o?.disabled)?' checked':''}> 停用這個字（不出題、不顯示）</label>
-    <div class="row"><button class="btn pri" type="submit"${ST.busy?' disabled':''}>${e.rep?'儲存並結案':'儲存覆寫'}</button><button class="btn" type="button" id="woCancel">取消</button>${o?'<button class="btn bad" type="button" id="woDel">刪除覆寫（恢復原字庫）</button>':''}</div></form>`:''}
-  </div>`}
+    <div class="row"><button class="btn pri" type="submit"${ST.busy?' disabled':''}>${e.rep?'儲存並結案':'儲存覆寫'}</button><button class="btn" type="button" id="woCancel">取消</button>${o?'<button class="btn bad" type="button" id="woDel">刪除覆寫（恢復原字庫）</button>':''}</div></form>`}
+/* 待整理單字：中文裡還留著整理字庫時的備註（例如「原檔讀音為…」）。只列出來，不會自動改；改好（備註拿掉）或停用後就移到「已處理」 */
+const FIXRE=/原檔|原始檔|待確認|待查|存疑/;
+function fixH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeout(()=>{loadWords.on=0;loadWords()},0)}
+  if(!ST.words||ST.wordErr)return `<div class="card"><h3>🧹 待整理單字</h3><p class="note">${esc(ST.wordErr||'讀取中…')}</p></div>`;
+  const L=ST.words.filter(w=>FIXRE.test((w.zh||'')+(w.pos||''))),ov=w=>WO_CACHE[String(w.w).toLowerCase()],done=w=>{const o=ov(w);return !!o&&(o.disabled||!FIXRE.test((o.zh||w.zh||'')+(o.pos||w.pos||'')))},A=L.filter(w=>!done(w)),B=L.filter(done),e=ST.woEdit;
+  const row=w=>{const o=ov(w)||{},on=e&&e.w===w.w;return `<div class="it"><div class="row" style="justify-content:space-between;margin-top:0"><span><b style="font-size:18px">${esc(o.w_display||w.w)}</b> <span class="note">${WLV[o.lv??w.lv]||''}・${esc(o.pos||w.pos||'')}</span><br>${esc(o.zh||w.zh)}${o.disabled?' <span class="pill new">已停用</span>':''}</span>${on?'':`<button class="btn" type="button" data-fix="${esc(w.w)}">修改</button>`}</div>${on?woFormH(e,ov(w)):''}</div>`};
+  return `<div class="card"><h3>🧹 待整理單字（${A.length}）</h3><p class="note">這些字的中文留著整理字庫時的備註，玩家看得到。請把備註刪掉，並檢查日文、讀音、中文；不要的字勾「停用」。系統不會自動修改。</p>${A.length?A.map(row).join(''):'<p class="ok">全部整理完了。</p>'}</div>${B.length?`<div class="card"><details${e&&B.some(w=>w.w===e.w)?' open':''}><summary>已處理（${B.length}）</summary>${B.map(row).join('')}</details></div>`:''}`}
+function fixOpen(k){const w=ST.words.find(x=>x.w===k),o=WO_CACHE[String(k).toLowerCase()]||{};if(!w)return;
+  const p=w.pos||'';ST.woEdit={w:w.w,wDisp:o.w_display||w.w,pos:o.pos||(p.includes('｜')||!w.kana?p:w.kana+'｜'+p),zh:o.zh||w.zh||'',ex:o.ex||w.ex||'',exz:o.exz||w.exz||'',tags:(o.tags||[]).join('，'),disabled:!!o.disabled,lv:o.lv??'',has:!!o.w};ST.msg='';renderTab();
+  const f=$('woForm');if(f)f.scrollIntoView({block:'nearest'})}
 const woErr=t=>{const m=String((t&&(t.message||t.code))||t||'未知錯誤');return /does not exist|schema cache|PGRST202|404/i.test(m)?'請先在 Supabase SQL Editor 執行 supabase-hero-overrides-v2.19.sql（'+m+'）':/w_display/.test(m)?'word_overrides 缺 w_display 欄位，請執行 supabase-hero-overrides-v2.19.sql':/JWT|session|401|42501|permission|row-level|管理員/i.test(m)?'沒有寫入權限（請確認用管理員帳號登入）：'+m:m};
 /* 單字覆寫寫入：以前只 upsert 不看結果，RLS 擋下 UPDATE 時 PostgREST 是「靜默 0 列」，所以提示成功卻沒改到。
    現在走 admin_save_word_override（函式內檢查 is_admin 並回傳真正寫入的資料列），再讀回比對。 */

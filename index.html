@@ -907,8 +907,9 @@ const all=()=>{const lv=(st.lvOv?JSON.stringify(st.lvOv):'')+(st.zhOv?JSON.strin
     /* 同一個字出現第二次（作者的正式修改）：蓋過中文、難度，位置不變 */
     if(seen.has(k)){const i=seen.get(k),o=out[i];out[i]={...o,zh:x0.zh||o.zh,lv:x0.lv!=null?x0.lv:o.lv,pos:x0.pos||o.pos,ex:o.ex||x0.ex,exz:o.exz||x0.exz};continue}seen.set(k,out.length);out.push(x0)}
   for(let i=0;i<out.length;i++){const x=out[i],w=x.w;if(Z[w]!=null||Lo[w]!=null||SQ.has(w)){out[i]={...x,zh:Z[w]!=null?Z[w]:x.zh,lv:Lo[w]!=null?Lo[w]:x.lv,ed:SQ.has(w)?(Z[w]==null&&Lo[w]==null?2:1):0}}}
-  if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,k0:y.w,w:dw||y.w,lv:Number.isInteger(o.lv)?o.lv:y.lv,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:lvTag(Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags,o.lv)}}
+  const ko=[];if(WOV){for(let i=out.length-1;i>=0;i--){const o=WOV[String(out[i].w).toLowerCase()];if(!o)continue;if(o.disabled){out.splice(i,1);continue}const y=out[i],dw=o.w_display!=null?String(o.w_display).trim():'';out[i]={...y,k0:y.w,w:dw||y.w,lv:Number.isInteger(o.lv)?o.lv:y.lv,pos:o.pos||y.pos,zh:o.zh||y.zh,ex:o.ex||y.ex,exz:o.exz||y.exz,tags:lvTag(Array.isArray(o.tags)&&o.tags.length?o.tags:y.tags,o.lv)};if(o.pos||dw)ko.push({w:out[i].w,k0:y.w,op:o.pos||''})}
   }
+  koSet(ko);
   if(window.HX_WR&&window.HX_WAPI)HX_WR.filter(out,WOV);
   allC=out;allK=[POOL,POOL.length,cu,cu.length,lv,st];return out.slice()};
 const byW=w=>all().find(x=>x.w===w);
@@ -1030,10 +1031,15 @@ function buyV(id){const v=voiceList().find(x=>x.id===id);if(!v)return;if(vOK(id)
   arm='';st.dia-=VPRICE;st.ownV=[...(st.ownV||[]),id];st.voice=id;save();render();toast(`買到「${v.nm}」並換上了！💎 -${VPRICE}`)}
 const KJ=/[\u3400-\u9fff々]/,jaBare=t=>String(t||'').replace(/（.*$/,'').replace(/[（）]/g,'').trim();
 /* 有漢字的字→假名讀音；本來就是假名的字→原字。對戰、關卡、錯題本作答時用，避免看漢字猜意思 */
-function jaKana(w){w=String(w||'');const b0=jaBare(w);if(b0&&!KJ.test(b0))return b0;if(w==='発生）')return 'はっせい';if(w==='賛成')return 'さんせい';const k=jaBare(KANA[w]);return k&&!KJ.test(k)?k:w}
+/* 管理員在後台改過的讀音（word_overrides_ja.pos 的「讀音｜詞性」）；改過寫法但沒改讀音的字，沿用原本的讀音 */
+let KO={};
+function koSet(L){const o={};for(const x of L){const r=x.op.includes('｜')?x.op.split('｜')[0].trim():'',k=/^[ぁ-ゖァ-ヶー・]+$/.test(r)?r:x.w!==x.k0?KANA[x.k0]:'';if(k&&k!==KANA[x.w])o[x.w]=k}KO=o;jaKeyM.clear()}
+function jaKana(w,raw){w=String(w||'');const b0=jaBare(w);if(b0&&!KJ.test(b0))return b0;if(w==='発生）')return 'はっせい';if(w==='賛成')return 'さんせい';const k=jaBare(raw?KANA[w]:KO[w]||KANA[w]);return k&&!KJ.test(k)?k:w}
 function jaSayText(w){return jaKana(w)}
 /* 同音字判斷用的讀音：片假名轉平假名、去掉空白和符號 */
-const jaKeyM=new Map(),jaKey=w=>{let k=jaKeyM.get(w);if(k==null){k=jaKana(w).trim().split(/\s/)[0].normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・~〜\-]/g,'').toLowerCase();jaKeyM.set(w,k)}return k};
+const jaKeyM=new Map(),jaKeyR=new Map(),jaNorm=k=>k.trim().split(/\s/)[0].normalize('NFKC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・~〜\-]/g,'').toLowerCase(),jaKey=w=>{let k=jaKeyM.get(w);if(k==null){k=jaNorm(jaKana(w));jaKeyM.set(w,k)}return k};
+/* 原始字庫的讀音（主線闖關切關卡用）：不受後台修改影響，所有玩家的關卡才會一樣 */
+const jaKey0=w=>{let k=jaKeyR.get(w);if(k==null){k=jaNorm(jaKana(w,1));jaKeyR.set(w,k)}return k};
 /* 從 L 依序取最多 n 個字，讀音不重複；used 可跨多次共用 */
 const jaTake=(L,n,used=new Set())=>{const o=[];for(const x of L){if(o.length>=n)break;const k=jaKey(x.w);if(used.has(k))continue;used.add(k);o.push(x)}return o};
 /* 作答前只給假名；done（已作答）或開了「顯示漢字」才給 漢字＋假名 */
@@ -1084,7 +1090,7 @@ function quests(){const d=day(),qk=[today(),st.xp,Object.keys(st.wrong).length,d
   const qR=[
     {id:'rev',v:'learn',t:'複習 10 個單字',sub:`今天已複習 ${Math.min(d.rev||0,10)} / 10 個${due?`・還有 ${due} 個到期`:''}`,done:(d.rev||0)>=10||(learned&&!due&&(d.rev||0)>=1),paid:(d.rev||0)>=10||(!due&&(d.rev||0)>=1),xp:'每個 +1~2'},
     {id:'new',v:'learn',t:'學 10 個新單字',sub:`今天已學 ${d.new||0} 個・不限量，想多背就繼續`,done:(d.new||0)>=10,paid:(d.new||0)>=10,xp:'每個 +2'},
-    {id:'qz',v:'quiz',t:'通過 1 個生字關卡',sub:`第 ${st.quiz.lv} 關・10 題`,done:(d.qzc||0)>=1,paid:(d.qzc||0)>=1,xp:`+${XP.qzClear} 起`},
+    {id:'qz',v:'quizf',t:'通過 1 個生字關卡',sub:`第 ${st.quiz.lv} 關・10 題`,done:(d.qzc||0)>=1,paid:(d.qzc||0)>=1,xp:`+${XP.qzClear} 起`},
     {id:'wqz',v:'wrong',t:'打 1 次錯題關卡',sub:wn?`${wn} 個錯題待克服`:'目前沒有錯題',done:(d.wqz||0)>=1||!wn,paid:(d.wqz||0)>=1,xp:`每題 +${XP.wq}`},
     {id:'bt',v:'battle',t:'完成 1 次對戰（包含機器人）',sub:(d.battle||0)?`今天打了 ${d.battle} 場`:'隨機配對、跟同學或機器人都可以，輸贏都算',done:(d.battle||0)>=1,paid:(d.battle||0)>=1,xp:'+5 起'}];
   /* 進階：和上面加起來約 1 小時（估算）。數字是今天的總量，基礎做過的也算；闖關沒載入時不出現 */
@@ -1316,7 +1322,7 @@ function heroTap(btn){const now=Date.now();heroTaps=heroTaps.filter(t=>now-t<250
   const talkMs=Math.max(1100,en.length*150);setTimeout(()=>{if(btn.isConnected)btn.classList.remove('talk')},talkMs);
   heroT=setTimeout(()=>{if(btn.isConnected)btn.className='fig herob';if(bub&&bub.isConnected)bub.hidden=true},talkMs+(own&&own.note?4500:2600))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#heroB');if(b)heroTap(b)});
-function go(v){if(window.HX_VN)HX_VN.close();if(v==='kana'){go('quiz');qzTab='kana';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab='free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
+function go(v){if(window.HX_VN)HX_VN.close();if(v==='kana'||v==='quizf'){go('quiz');qzTab=v==='kana'?'kana':'free';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab=qzNew()?'kana':'free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
 /* v2.20：可拖曳的回首頁浮動按鈕；答題與主畫面隱藏，放開後吸附左右邊並記住高度 */
 /* 懸浮鈕看情境：對戰、關卡中和主畫面＝靜音鈴鐺（bgm.js）；其他頁面＝房子，點開選「靜音」或「回主畫面」 */
 function fhSync(){const c=document.body.classList,lv=!!document.querySelector('#main .lvTop'),hide=view==='home'||c.contains('btOn')||lv||!nick(),b=$('floatHome');c.toggle('lvOn',lv);c.toggle('fhOn',!hide);if(b){b.hidden=hide;if(hide)fhMenu(false)}}
@@ -1446,6 +1452,8 @@ function vQuizEnd(){const n=qz.qs.length,r=qz.right,wn=wrongList().length;
   <div class="row" style="justify-content:center"><button type="button" class="pri" data-start="level">${qz.res.pass?'挑戰下一關':'再挑戰一次'}</button>${wn?'<button type="button" data-start="wrong">打錯題關卡</button>':''}<button type="button" id="qx">回關卡選單</button></div></div>`}
 /* 測驗關卡上方三個分頁：假名練習（kana.js）｜劇情闖關（dungeon 頁，跟主畫面入口同一頁）｜自由篩選（原本的關卡） */
 let qzTab='free';
+/* 還沒學過任何單字的新玩家，打開「測驗關卡」先停在「假名」；老玩家維持「自由篩選」。登入中還沒讀完存檔時當成老玩家 */
+const qzNew=()=>!!window.HX_KANA&&!(cloudSession&&!cloudReady)&&!Object.keys(st.cards||{}).length&&!Object.keys(st.wrong||{}).length&&!((st.quiz||{}).clears)&&!(st.btHist||[]).length&&!Object.keys((st.dg&&st.dg.s)||{}).length;
 const qzTabs=on=>`<div class="seg qz3" role="group" aria-label="測驗關卡分頁">${[['kana','あ 假名'],['dg','🗺️ 劇情闖關'],['free','🏷️ 自由篩選']].map(([k,t])=>`<button type="button" data-qzt="${k}" class="${k===on?'on':''}" aria-pressed="${k===on}">${t}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qzt]');if(!b)return;const k=b.dataset.qzt;if(k==='dg'){if(view!=='dungeon')go('dungeon')}else{if(view!=='quiz')go('quiz');qzTab=k;render()}});
 window.HX_KAPI={render:()=>render(),speak:w=>speak(w),top:(t,o)=>lvTopH(t,o),st:()=>st,day,save:()=>{save();header()},pop,ready:()=>!!nick()&&!cloudLoading&&(!cloudSession||cloudReady),suffix:LSKEY==='japub1'?'':'_'+LSKEY};
@@ -3553,7 +3561,7 @@ window.__HXEV=(c)=>eval(c);
     render()}};
  const _sp=sbPaint;sbPaint=function(){_sp();if(window.HX_WR)HX_WR.paint()};render()}
 /* 主線地城（dungeon.js）用的介面 */
-window.HX_DAPI={x:{view:()=>view,xb:()=>XB,lang:'ja',rel:__DATAREL,art:h=>ART('l','atk',HEROES[h][3].bot,h),heal:h=>hheal(h),immortal:h=>undyingOn(h),hero:()=>heroOK(st.eq.h),combo:h=>hType(h)==='combo_awaken'?{v:comboCfg(h,'value',2),max:comboCfg(h,'max_atk',16),n:comboCfg(h,'awaken_combo',4),stun:comboCfg(h,'wrong_self_stun_sec',5)}:null,wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady},st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,ov:()=>WOV,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
+window.HX_DAPI={x:{view:()=>view,xb:()=>XB,lang:'ja',rel:__DATAREL,art:h=>ART('l','atk',HEROES[h][3].bot,h),heal:h=>hheal(h),immortal:h=>undyingOn(h),hero:()=>heroOK(st.eq.h),combo:h=>hType(h)==='combo_awaken'?{v:comboCfg(h,'value',2),max:comboCfg(h,'max_atk',16),n:comboCfg(h,'awaken_combo',4),stun:comboCfg(h,'wrong_self_stun_sec',5)}:null,wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady},st:()=>st,gem,save:()=>{save();header()},render:()=>render(),toast,pop,go:v=>go(v),esc,data:hxData,raw:()=>WORDS_DATA,ov:()=>WOV,key0:jaKey0,allRef:()=>{all();return allC},key:jaKey,word:byW,full:jaFull,pos:jaPos,makeQ,shuffle,speak,elim:btElim,fx:btFx,kjH,wFull,wBlock:wBlockH,heroes:()=>HEROES,hmx:()=>hmx(myH()),mxMe,immune:()=>controlImmune(BT,myH()),bt:()=>BT,start:dgStart,overW:btOverW,leave:()=>{if(BT&&BT.dg)btLeave()}};
 /* 抽獎模組（gacha.js）讀寫存檔用的介面 */
 {window.HX_GAPI={render,home:()=>view==='home',worn:skWorn,skArt:skSvg,skin:{items:skItems,own:skOwn,hero:skHero,svg:skSvg,name:skName,who:h=>HEROES[h][0].split(' ').pop(),cur:()=>heroOK(st.eq.h),need:SKNEED,can:h=>skHero(h)||heroTry(h),wear:skWear,free:()=>SKFREE()?skD():'',grant:id=>{if(!ownK('s').includes(id))st.own={...st.own,s:[...ownK('s'),id]}}},anim:()=>view==='battle'&&BT&&BT.anim||window.__SBA||'idle',bgs:BGS,st:()=>st,save,header,pop,toast,nick,today,day:()=>st.days&&st.days[today()]||{},heroes:()=>HEROES,shop:k=>SHOPK[k][1](),avbuy:AVBUY,fr:FR};const b=$('buildTag');if(b&&STAGE)b.textContent='v2.29 測試'}
 /* 作者測試模式 ?stage=1：管理員登入後，每次打開把鑽石補到 100000（這個模式不寫雲端，存檔只在這台裝置） */

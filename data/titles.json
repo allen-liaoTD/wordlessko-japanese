@@ -39,5 +39,6 @@
   {"id": "dgs_3", "name": "古城滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n3", "label": "N3", "count": 150}},
   {"id": "dgs_4", "name": "熔岩滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n2", "label": "N2", "count": 150}},
   {"id": "dgs_5", "name": "魔城滿星霸主", "tier": 3, "css": "title-t3", "req": {"type": "dg_star", "zone": "n1", "label": "N1", "count": 150}},
-  {"id": "dgd_1", "name": "破霧傳說", "tier": 4, "css": "title-t4", "on": true, "hidden": true, "req": {"type": "dg_perfect", "floors": 50, "count": 250}}
+  {"id": "dgd_1", "name": "破霧傳說", "tier": 4, "css": "title-t4", "on": true, "hidden": true, "req": {"type": "dg_perfect", "floors": 50, "count": 250}},
+  {"id": "rank_1", "name": "天神", "tier": 4, "css": "title-t4", "req": {"type": "rank_god", "count": 1}}
 ]

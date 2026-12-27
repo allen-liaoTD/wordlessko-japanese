@@ -17,7 +17,7 @@ const ctx = () => { if (window.BGM && BGM.ctx) return BGM.ctx(); try { if (!own)
 const got = {};
 const bytes = m => got[m] || (got[m] = fetch(url(m)).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength > 5000 ? b : null).catch(() => { delete got[m]; return null; }));
 /* 接點：結尾淡出的部分和下一輪開頭重疊幾秒，剛好是整數拍，聽起來不會停一下也不會掉拍。換新曲子後不合再改這裡 */
-const LAP = { ominous: 1.02, daily: .48, tension: .98, warm: .69, hope: .67 }, LOUD = .041;   // LOUD＝目標響度，和主畫面音樂一樣
+const LAP = { ominous: 1.02, daily: .48, tension: .98, warm: .69, hope: .67 }, LOUD = .03;   // LOUD＝目標響度，比主畫面音樂（約 .041）小 2.7 dB，不蓋過角色的滴滴聲。要再調大小只改這個數字
 const keep = new Map();   // 最近兩首解碼好的留著，取消靜音、切回來時馬上接上；更多會佔手機記憶體
 function load(m) {
   let f = keep.get(m); keep.delete(m); if (!f) f = decode(m).catch(() => null).then(r => { if (!r) keep.delete(m); return r; });
@@ -80,7 +80,7 @@ const SONG = {
   /* D 大調，往上爬的分散和弦＋行進的低音 */
   hope: { dur: .28, go(k, i, t) { const b = Math.floor(i / 8), C = at([[50, 57, 62, 66], [45, 57, 61, 64], [47, 59, 62, 66], [43, 55, 59, 62]], b), s = i % 8; if (s === 0) { C.forEach((n, j) => k.pad(t, n + (j ? 0 : 12), 2.24, .042, 1700)); } if (s % 2 === 0) k.beat(t, hz(C[0]), s === 0 ? .17 : .1, .3); k.pluck(t, C[1 + s % 3] + (s > 2 ? 12 : 0), .045, .5, 'triangle'); const m = at([[74, 0, 0, 0, 76, 0, 78, 0], [76, 0, 0, 0, 73, 0, 0, 0], [78, 0, 0, 0, 79, 0, 81, 0], [79, 0, 78, 0, 76, 0, 74, 0]], b)[s]; if (m) k.pluck(t, m, .075, 1.1, 'sine'); } }
 };
-const GAIN = { ominous: .3, daily: 1.2, tension: .36, warm: .44, hope: .42 };   // 量過音量：每首都和主畫面音樂差不多大聲
+const GAIN = { ominous: .22, daily: .88, tension: .26, warm: .32, hope: .31 };   // 佔位音，和 MP3 差不多大聲
 function synth(m) {
   const c = ctx(); if (!c) return null; const F = fader(c, GAIN[m]), k = kit(c, F.g), S = SONG[m];
   let i = 0, t = c.currentTime + .08; const run = () => { if (t < c.currentTime) t = c.currentTime + .05; while (t < c.currentTime + .8) { S.go(k, i++, t); t += S.dur; } }, iv = setInterval(run, 200); run();

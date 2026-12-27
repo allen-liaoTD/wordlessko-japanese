@@ -4,6 +4,7 @@
    - 對戰畫面先安靜，等倒數歸零呼叫 BGM.go() 才開始播戰鬥音樂
    - 瀏覽器擋自動播放時，等使用者第一次點畫面再播
    - 右上角鈴鐺開關（一般頁在信箱下面、跟著標題列捲走，不會蓋到內文；對戰時在標題列右邊），狀態存在 localStorage「bgmMute」；也控制倒數提示音
+   - 劇情和新手引導：story-bgm.js 呼叫 BGM.hold(true)，這裡馬上淡出；結束時 hold(false)，再淡回當下畫面該播的音樂
    對外：BGM.go()、BGM.beep(頻率,秒數,音量)、BGM.muted()（倒數只用提示音，不用語音） */
 (function () {
 'use strict';
@@ -12,6 +13,7 @@ const SRC = { home: BASE + 'bgm/bgm_home_xmas.mp3', battle: BASE + 'bgm/bgm_batt
 const VOL = 0.35, KEY = 'bgmMute';
 const tracks = {};            // 只在第一次需要時建立
 let want = '', cur = '', battleGo = false, unlocked = false, btn = null, ac = null;
+let held = false, relT = 0;   // 劇情配樂（story-bgm.js）播放中，主畫面音樂先讓開
 let muted = false; try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
 
 function track(k) {
@@ -19,7 +21,18 @@ function track(k) {
   return tracks[k];
 }
 function stopAll(except) { for (const k in tracks) if (k !== except) { try { tracks[k].pause(); } catch (e) {} } }
+/* 淡入淡出；不能調音量的手機（iPhone）淡出就是直接停 */
+function fade(a, to, ms, end) {
+  clearInterval(a._f); const from = a.volume, t0 = Date.now(); a.volume = from > .1 ? from - .05 : from + .05; const can = a.volume !== from; a.volume = from; if (!can) { if (end) end(); return; }
+  a._f = setInterval(() => { const p = Math.min(1, (Date.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * p)); if (p >= 1) { clearInterval(a._f); if (end) end(); } }, 40);
+}
+function hold(on) {
+  clearTimeout(relT); if (on) { if (held) return; held = true; for (const k in tracks) { const a = tracks[k]; if (!a.paused) fade(a, 0, 600, () => a.pause()); } cur = ''; return; }
+  /* 等一下再放：劇情後面常常直接接對戰或下一段劇情，避免主畫面音樂冒出來一下 */
+  relT = setTimeout(() => { held = false; scene(); if (muted || !want || document.hidden) return; const a = track(want); if (a.paused) a.volume = 0; apply(); fade(a, VOL, 1200); }, 500);
+}
 function apply() {
+  if (held) { stopAll(''); cur = ''; return; }
   if (muted || !want) { stopAll(''); cur = ''; return; }
   stopAll(want);
   const a = track(want);
@@ -31,12 +44,12 @@ function scene() {
   const inBattle = !!document.querySelector('.arena');
   if (!inBattle) battleGo = false;
   const next = inBattle ? (battleGo ? 'battle' : '') : document.querySelector('.jq') ? '' : document.querySelector('.gc') ? 'bonus' : 'home';   // 抽獎／聖誕活動頁（測試版）換活動音樂
-  if (next !== want) { want = next; apply(); }
+  if (next !== want) { want = next; if (!held) { if (want && tracks[want]) { clearInterval(tracks[want]._f); tracks[want].volume = VOL; } apply(); } }
 }
 function onFirstTap() {
   unlocked = true;
   try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
-  if (want && !muted) { const a = track(want); if (a.paused) a.play().catch(() => {}); }
+  if (want && !muted && !held) { const a = track(want); if (a.paused) a.play().catch(() => {}); }
 }
 const BELL = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a1.4 1.4 0 0 1 1.4 1.4v.5A5.6 5.6 0 0 1 17.6 10.6c0 4 1.7 5.6 1.7 5.6H4.700s1.700-1.600 1.700-5.600A5.600 5.600 0 0 1 10.600 5.100v-.5A1.400 1.400 0 0 1 12 3.200z" fill="currentColor"/><path d="M9.800 18.800a2.300 2.300 0 0 0 4.400 0" stroke="currentColor" stroke-width="2"/>';
 const RING = '<path d="M2.600 9.500c.2-2.200 1-4 2.300-5.400M21.400 9.500c-.2-2.200-1-4-2.300-5.400" stroke="currentColor" stroke-width="1.800"/>';
@@ -70,7 +83,8 @@ function audioCtx() {
   return ac;
 }
 const BGM = {
-  muted: () => muted,
+  muted: () => muted, hold, ctx: audioCtx,
+  get now() { return cur; },
   go() { battleGo = true; scene(); if (want === 'battle') apply(); },
   beep(freq, dur, vol) {
     if (muted) return; const c = audioCtx(); if (!c) return;

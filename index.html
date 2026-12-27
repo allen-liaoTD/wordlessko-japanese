@@ -511,6 +511,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <script src="hero-art.js"></script>
 <script src="dungeon-bg.js"></script>
 <script src="vn-blips.js"></script>
+<script src="story-bgm.js"></script>
 <script src="vn-dialogue.js"></script>
 <script src="zh-syn.js"></script>
 <script src="dungeon.js"></script>
@@ -2126,11 +2127,11 @@ function fragBarH(){if(!window.HX_GACHA||!HX_GACHA.frag)return '';const f=HX_GAC
    分類 rar：
      shared 全角色共用＝用鑽石直接買（價錢 SKPR）
      season 季節限定（SKSEA，加上聖誕永久造型）＝不能買、不進拉霸機；聖誕造型在活動期間可以去聖誕轉盤抽
-     legend 傳說專屬＝只能從造型拉霸機（skin-slot.js）抽整套，或集滿 SKNEED 片碎片合成（碎片在 st.gacha.sf）
+     legend 傳說專屬＝只能從幸運拉霸（skin-slot.js）抽整套，或集滿 SKNEED 片碎片合成（碎片在 st.gacha.sf）
    以前買過的（st.own.s）永久保留。
    能穿的條件 skCan：擁有、限免體驗中（SKFREE_TO 當天含以前），或用了 1 日體驗卡（st.sktr，hero-bag.js）；過期自動變回預設造型，不改存檔 */
 const SKPR={ocean:399,star:599,dark:799,gold:999},SKSEA=['h0_matsuri','h3_pumpkin','h6_kimono','h8_dragon'],
-SKNEED=100,SKRN={legend:'傳說',season:'季節限定',shared:'共用'}/* 共用系列：買 1 套（或從造型拉霸抽到）＝全部角色都能穿 */,SKRO={legend:0,season:1,shared:2},SKFREE_TO='2026-12-30',SKFREE=()=>today()<=SKFREE_TO,skD=()=>SKFREE_TO.slice(5).replace('-','/'),skTry=id=>Math.max(0,(Number((st.sktr||{})[id])||0)-Date.now());
+SKNEED=100,SKRN={legend:'傳說',season:'季節限定',shared:'共用'}/* 共用系列：買 1 套（或從幸運拉霸抽到）＝全部角色都能穿 */,SKRO={legend:0,season:1,shared:2},SKFREE_TO='2026-12-30',SKFREE=()=>today()<=SKFREE_TO,skD=()=>SKFREE_TO.slice(5).replace('-','/'),skTry=id=>Math.max(0,(Number((st.sktr||{})[id])||0)-Date.now());
 function skItems(){const S=window.HX_SKIN,o={};if(!S)return o;for(const [k,v] of Object.entries(S.themes))o[k]={name:v.name,sty:'全角色共用',shared:1,rar:'shared',pr:SKPR[k]||999};
   for(const [k,v] of Object.entries(S.skins))o[k]={name:v.name,sty:v.style||'專屬造型',hk:v.hk,rar:SKSEA.includes(k)?'season':'legend'};return o}
 const skX=id=>/^xmas_/.test(id),skOwn=id=>!id||(skX(id)?!!(st.gacha&&(st.gacha.skins||[]).includes(id)):ownK('s').includes(id)),skFit=(hk,id)=>{const x=skItems()[id];return !!x&&(x.shared||x.hk===hk)},
@@ -2149,11 +2150,11 @@ function skBtn(hk,id){const it=skItems()[id],own=skOwn(id),on=skWorn(hk)===id,he
   if(own)return go;
   if(skX(id)&&window.HX_GACHA&&HX_GACHA.xmasOn())return '<span class="skxm">🎄 聖誕活動中（12/30 止）</span><button type="button" class="skb slot" data-gcopen="xmas">🎡 去聖誕轉盤</button>';
   if(r==='season')return go+'<button type="button" class="skb soon" disabled>季節限定・敬請期待</button>';
-  if(r==='shared'){const h=window.HX_SLOT?Math.min(SKNEED,HX_SLOT.have(id)):0;return go+(window.HX_BAG&&HX_BAG.has(id)?'<button type="button" class="skb make" data-v="bag">🎒 在背包，去使用</button>':h>=SKNEED?`<button type="button" class="skb make" data-skmk="${hk}:${id}">✨ 合成（碎片已滿）</button>`:`<button type="button" class="skb slot${arm===ak?' arm':''}" data-skbuy="${hk}:${id}">${arm===ak?`確定 💎${it.pr}？`:`💎 ${it.pr} 買下`}</button>${window.HX_SLOT?`<small class="skor">也能從造型拉霸抽${h?`（碎片 ${h}/${SKNEED}）`:''}</small>`:''}`)}
+  if(r==='shared'){const h=window.HX_SLOT?Math.min(SKNEED,HX_SLOT.have(id)):0;return go+(window.HX_BAG&&HX_BAG.has(id)?'<button type="button" class="skb make" data-v="bag">🎒 在背包，去使用</button>':h>=SKNEED?`<button type="button" class="skb make" data-skmk="${hk}:${id}">✨ 合成（碎片已滿）</button>`:`<button type="button" class="skb slot${arm===ak?' arm':''}" data-skbuy="${hk}:${id}">${arm===ak?`確定 💎${it.pr}？`:`💎 ${it.pr} 買下`}</button>${window.HX_SLOT?`<small class="skor">也能從幸運拉霸抽${h?`（碎片 ${h}/${SKNEED}）`:''}</small>`:''}`)}
   if(!window.HX_SLOT||!window.HX_BAG)return go;
   if(HX_BAG.has(id))return go+'<button type="button" class="skb make" data-v="bag">🎒 在背包，去使用</button>';
   const h=Math.min(SKNEED,HX_SLOT.have(id));
-  return go+`<span class="skfr"><span class="skf"><i style="width:${h/SKNEED*100}%"></i></span><b>🧩 ${h} / ${SKNEED}</b></span>`+(h>=SKNEED?`<button type="button" class="skb make" data-skmk="${hk}:${id}">✨ 合成</button>`:`<button type="button" class="skb slot" data-skslot="${id}">🎰 去造型拉霸</button>`)}
+  return go+`<span class="skfr"><span class="skf"><i style="width:${h/SKNEED*100}%"></i></span><b>🧩 ${h} / ${SKNEED}</b></span>`+(h>=SKNEED?`<button type="button" class="skb make" data-skmk="${hk}:${id}">✨ 合成</button>`:`<button type="button" class="skb slot" data-skslot="${id}">🎰 去幸運拉霸</button>`)}
 /* 共用造型：點兩次才扣鑽石 */
 function skBuy(hk,id){const it=skItems()[id],ak='buys'+hk+id;if(!HEROES[hk]||!it||it.rar!=='shared'||skOwn(id))return;if((st.dia||0)<it.pr){toast(`鑽石不夠，還差 ${it.pr-(st.dia||0)} 顆`);return}
   if(arm!==ak){arm=ak;render();setTimeout(()=>{if(arm===ak){arm='';render()}},4000);return}
@@ -2164,7 +2165,7 @@ function skinsH(){const hk=skSel(),I=skItems(),own=ownK('s').filter(k=>I[k]).len
   return `<p class="note" style="margin:8px 0 6px">先選角色，點圖片看動作和台詞，點角色會說話，連點 3 下會防禦。已擁有 ${own} / ${Object.keys(I).length} 套。</p>${SKFREE()?`<div class="banner" style="margin:0 0 8px">🎁 <b>造型限免體驗到 ${skD()}！</b>沒擁有也能直接穿去對戰。活動結束後，沒擁有的會變回預設造型；已擁有的永久保留。</div>`:''}
   <div class="skhs" role="group" aria-label="選角色">${Object.keys(HEROES).map(k=>`<button type="button" data-skh="${k}" class="${k===hk?'on':''}" aria-pressed="${k===hk}"><span>${HX_ART(HEROES,'a','atk',HEROES[k][3].bot,k)}</span>${esc(HEROES[k][0].split(' ').pop())}</button>`).join('')}</div>
   <div class="goods skg">${ids.map(id=>{const x=I[id];return `<div class="good${skWorn(hk)===id?' on':''}"><button type="button" class="skp" data-skpv="${hk}:${id}" aria-label="預覽 ${esc(skName(id))}"><span class="pv">${bgSvg(st.eq.b)}<span class="hf">${skSvg(hk,id,'idle')}</span></span></button>${skTag(id)}${skRtag(id)}<span class="nm">${esc(skName(id))}</span><span class="htg">${x?esc(x.sty):id?'抽獎限定':'原版'}</span>${x&&x.shared?'<span class="sk1a">🎁 買 1 送全角色</span>':''}${skBtn(hk,id)}</div>`}).join('')}</div>
-  <p class="note"><b>共用</b>造型「買 1 送全角色」：用鑽石買一次（或從造型拉霸抽到、碎片合成），全部角色都能穿。<b>傳說</b>造型從「抽獎 → 造型拉霸」抽整套，或集滿 ${SKNEED} 片碎片合成。已擁有的造型永久保留，隨時免費換，會跟著帳號存檔。</p>${skDet?skDetH():''}`}
+  <p class="note"><b>共用</b>造型「買 1 送全角色」：用鑽石買一次（或從幸運拉霸抽到、碎片合成），全部角色都能穿。<b>傳說</b>造型從「抽獎 → 幸運拉霸」抽整套，或集滿 ${SKNEED} 片碎片合成。已擁有的造型永久保留，隨時免費換，會跟著帳號存檔。</p>${skDet?skDetH():''}`}
 /* 卡片左上角的狀態：已擁有／限免 */
 const skTag=id=>!id||!skItems()[id]?'':skOwn(id)?'<span class="hfree skT own">已擁有</span>':!skX(id)&&SKFREE()?'<span class="hfree skT">限免</span>':skTry(id)?`<span class="hfree skT">剩 ${Math.ceil(skTry(id)/36e5)} 小時</span>`:'';
 function skDetH(){const {hk,id,p}=skDet,x=skItems()[id];return `<div class="hdet skdet" id="skDet" role="dialog" aria-modal="true" aria-label="${esc(skName(id))} 預覽"><div class="hdb"><button type="button" class="hdx" data-skpv="" aria-label="關閉">✕</button>
@@ -2194,7 +2195,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.id
   else if(D.skgo){const [hk,id]=D.skgo.split(':');skGo(hk,id||'')}
   else if(D.skbuy){const [hk,id]=D.skbuy.split(':');skBuy(hk,id)}
   else if(D.skmk){const [hk,id]=D.skmk.split(':');if(window.HX_SLOT&&HX_SLOT.craft(id)){if(!skWear(hk,id))render();pop('👗',`合成「${skName(id)}」`,skItems()[id]&&skItems()[id].shared?`🎁 全部 ${Object.keys(HEROES).length} 隻角色都能穿，已經換上了`:'永久擁有，已經換上了')}}
-  else if(D.skslot&&window.HX_SLOT){HX_SLOT.wish(D.skslot);save();skClose();HX_GACHA.open('skin');go('gacha')}
+  else if(D.skslot&&window.HX_SLOT){skClose();HX_GACHA.open('skin');go('gacha')}
   else if(D.skall){hDet='';skH=D.skall;shopTab='s';go('shop')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&skDet){skClose();arm='';render()}});
 function vShop(){if(shopTab==='t')shopTab='h';const T=shopTab==='v'?null:SHOPK[shopTab][1](),keys=T?Object.keys(T):[];

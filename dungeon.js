@@ -28,7 +28,7 @@ function floors0(id) {
   let q = [...ord(id, raw.slice(0, z.base)), ...ord(id, raw.slice(z.base))];
   while (q.length) {
     const F = [], k = new Set(), rest = [];
-    for (let i = 0; i < q.length; i++) { const w = q[i], y = A().key(w); if (F.length < P && !k.has(y)) { k.add(y); F.push(w); } else { rest.push(w); if (F.length >= P) { for (let j = i + 1; j < q.length; j++) rest.push(q[j]); break; } } }
+    for (let i = 0; i < q.length; i++) { const w = q[i], y = A().key0(w); if (F.length < P && !k.has(y)) { k.add(y); F.push(w); } else { rest.push(w); if (F.length >= P) { for (let j = i + 1; j < q.length; j++) rest.push(q[j]); break; } } }
     out.push(F); q = rest;
   }
   return Z0[id] = out;
@@ -41,7 +41,7 @@ function floors0(id) {
 function floors(id) {
   const V = A().ov(); if (ZV !== V) { ZV = V; Z = {}; }
   if (Z[id]) return Z[id];
-  const c = cfg(), P = c.perFloor, K = A().key, o = w => (V || {})[w.toLowerCase()] || {}, z = zone(id), MAIN = 50;
+  const c = cfg(), P = c.perFloor, K = A().key0, o = w => (V || {})[w.toLowerCase()] || {}, z = zone(id), MAIN = 50;
   const to = (w, lv) => { const l = o(w).lv; return Number.isInteger(l) && c.zones.some(x => x.lv === l) ? l : lv; };   // 這個字現在屬於哪個難度
   const out = floors0(id).map(F => F.map(w => to(w, z.lv) === z.lv ? w : null));
   const gaps = []; out.forEach((F, f) => F.forEach((w, i) => { if (w == null) gaps.push([f, i]); }));

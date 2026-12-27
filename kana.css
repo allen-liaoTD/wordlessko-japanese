@@ -36,3 +36,5 @@
 .knF{min-height:128px;margin-top:10px;text-align:center}.knF p{margin:0;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px}.knF b{font-size:24px}.knF p button{min-width:46px;padding:0;margin-left:6px}
 .knEnd{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0 0}.knEnd .big{font-size:76px;line-height:1.1;color:light-dark(#d69a00,#ffd257)}.knEnd h2{margin:0 0 8px}.knEnd button{width:100%;max-width:320px;min-height:58px;font-size:19px;border-radius:16px}.knEnd .knLk{min-height:46px;font-size:16px;border-color:transparent;background:none;color:var(--rd)}
 .knB{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.knB button{flex:none;width:46px;padding:0}.knB b{font-size:24px;white-space:nowrap}.knB span{font-weight:700;white-space:nowrap}.knB small{margin-left:auto;font-size:14px;color:var(--bad)}
+/* 關卡 ★1～3、還沒解鎖 */
+.knV.ok i{left:0;right:0;font-size:13px;letter-spacing:1px;text-align:center}.knV.lk{opacity:.55;border-style:dashed}.knEnd .big.s3{color:light-dark(#c98a00,#ffd257);letter-spacing:4px}

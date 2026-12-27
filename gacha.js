@@ -253,7 +253,21 @@ function freeUsed(td) { const g = G(); if (!g.free || g.free.d !== td) g.free = 
 function freeGive(n, td) { const g = G(), used = freeUsed(td), give = Math.max(0, Math.min(n, FREE_MAX() - used)); g.free.n += give; g.ticket += give; return give; }
 function giftTicket(n) { const a = API(); if (!a || !a.st()) return 0; return freeGive(Math.max(0, Math.floor(Number(n) || 0)), a.today()); }   // 好友送禮用（HX_GACHA.give）：同樣算進每日免費上限。名字不能叫 give，會蓋掉上面抽獎發獎用的 give()
 function loginTickets(c) { const L = CFG.tickets.login_streak || { odd: 5, even: 10, day7: 20 }; return c === 7 ? L.day7 : c % 2 ? L.odd : L.even; }
+/* ---------- 一次性補發：12/23 13:44～12/25 轉盤只扣券沒發獎（發獎函式被同名函式蓋掉），每抽退 1 張券 ----------
+   g.fixAt＝修好當下累計抽過幾次（G() 第一次載入新版時記下）；g.fixPaid＝已補張數。兩個都跟券一起放在 st.gacha，雲端合併時整份一起走，所以不會重複發。
+   登入中要等雲端存檔讀完；對戰、劇情、新手引導、轉盤轉動中先不跳。補發不算進每日免費 50 張上限 */
+let fixT = 0;
+function payFix() { const a = API(), X = (window.HX_DAPI || {}).x, g0 = a && a.st() && a.st().gacha; if (!X || $('gcFix')) return;
+  if (X.wait() || X.view() === 'battle' || X.xb() || spinning || (window.HX_OB && HX_OB.on) || (window.HX_VN && HX_VN.on) || ($('gcModal') && !$('gcModal').hidden)) {
+    if (g0 && g0.fixPaid == null && (g0.fixAt == null ? g0.pulls : g0.fixAt) > 0 || X.wait()) { clearTimeout(fixT); fixT = setTimeout(payFix, 1500); } return; }   // 還不能跳就等一下再看；雲端讀完不一定會重畫，所以自己檢查
+  const g = G(), n = Math.floor(Number(g.fixAt) || 0); if (g.fixPaid != null || n < 1) return;
+  g.fixPaid = n; g.ticket += n; commit();
+  const m = document.createElement('div'); m.className = 'gc-modal'; m.id = 'gcFix'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'gcFixT');
+  m.innerHTML = `<div class="gc-box epic"><h3 id="gcFixT">抽獎券補發</h3><div class="gc-grid one"><div class="gc-card r-epic"><span class="ic">${tIco()}</span><span class="nm">抽獎券 +${n}</span></div></div><p style="margin:12px 4px 0;font-size:15px;line-height:1.7">12/23～12/25 轉盤出錯，抽了卻沒拿到獎品，很抱歉！<br>你抽過的 <b>${n}</b> 次已全部退回抽獎券，<b>已經放進你的帳號</b>。</p><button type="button" class="gc-ok">收下</button></div>`;
+  const close = () => { m.remove(); document.removeEventListener('keydown', key, true); if (a.render) a.render(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  m.querySelector('.gc-ok').onclick = close; document.addEventListener('keydown', key, true); document.body.append(m); m.querySelector('.gc-ok').focus(); }
 function tick() { const a = API(); if (!a || !a.st()) return; const s = st(); if (!s.nick && !(a.nick && a.nick())) return;
+  payFix();
   const d = a.day() || {}, td = a.today(), g = G(), qd = s.qDia && s.qDia.d === td ? (s.qDia.got || []).length : 0;
   const now = { quest: qd, battle: d.battle || 0, qzc: d.qzc || 0, wqz: d.wqz || 0, w10: Math.floor(((d.new || 0) + (d.rev || 0)) / 10) };
   const first = !g.seen; if (first || g.seen.d !== td) g.seen = { d: td, quest: 0, battle: 0, qzc: 0, wqz: 0, w10: 0, ...(first ? now : {}) };

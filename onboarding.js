@@ -23,7 +23,7 @@ async function start(o) {
   R.addEventListener('click', e => e.stopPropagation()); R.addEventListener('keydown', e => e.stopPropagation());   // 不觸發遊戲本身的按鈕和快捷鍵
   document.documentElement.appendChild(R); document.documentElement.classList.add('vnOn'); document.body.inert = true; go(1);
 }
-function close() { if (!O) return; tk++; clearTimeout(bt); O = null; HX_VN.close(); if (R) R.remove(); R = null; document.documentElement.classList.remove('vnOn'); document.body.inert = false; }
+function close() { if (!O) return; tk++; clearTimeout(bt); O = null; HX_VN.close(); if (window.HX_SBGM) HX_SBGM.stop(); if (R) R.remove(); R = null; document.documentElement.classList.remove('vnOn'); document.body.inert = false; }
 function finish(how) { const o = O; if (!o) return; close(); o.done(how); }
 
 /* 上方列（劇情和操作畫面共用）：進度、聲音、跳過 */

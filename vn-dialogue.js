@@ -16,6 +16,7 @@
      注音：日文台詞在漢字後面寫《讀音》，例如 靴《くつ》ひも，會變成字上方的小假名。HX_VN.plain(台詞) 拿掉注音、HX_VN.ruby(元素, 台詞, 換名字的函式) 自己畫
      道具：劇情寫 prop:'名稱'，選項給 prop(名稱)→SVG，會站在兩個人中間；演出 open＝道具打開、dizzy＝說話的人頭上轉星星（到這一段結束）
      玩家名字：台詞寫 {HERO}，選項給 hero:()=>暱稱、heroDef:'梅拉'。沒取名（空白或 Player1234）用 heroDef，太長自動截短。改名後呼叫 HX_VN.refresh() 立刻更新
+     配樂：劇情寫 bgm:'ominous'（懸疑）／daily（日常）／tension（緊張）／warm（溫馨）／hope（希望），中途換曲寫 {"0":"ominous","8":"tension"}（從第幾句開始）；播放在 story-bgm.js。選項 keepBgm:true＝這段演完先不停
      聲音：有載入 vn-blips.js 就會播角色滴滴聲；muted:()=>true 靜音。voice({id, n, who, lang})→音檔網址或 ''：有 MP3 就播 MP3、不播滴滴聲，播不出來會自動改回滴滴聲
    HX_VN.auto(true)＝自動播放（每句停 1.8～3 秒）；HX_VN.to(n)＝跳到第 n 段。HX_VN.on＝正在播放；HX_VN.close()＝直接關掉，不算看完。
    操作：點畫面＝先補完這一句，再點換下一句；右上角「跳過劇情」；鍵盤 Enter／空白鍵下一句、Esc 跳過。 */
@@ -49,13 +50,14 @@ function scene() {
   const c = S.list[++S.si], r = S.r; S.i = -1; S.L = S.R = S.last = null; clearTimeout(S.tm); clearTimeout(S.am); hush(); S.cardOn = 0;
   for (const x of ['foggy', 'dim', 'lights', 'eyes', 'shake', 'done', 'dusk', 'night', 'open']) r.classList.remove(x); S.dz = ''; if (c.tone) r.classList.add(c.tone); if (c.fog) r.classList.add('foggy'); S.q('.vnFx').className = 'vnFx'; S.q('.vnPetal').className = 'vnPetal'; S.q('.vnC.l').innerHTML = S.q('.vnC.r').innerHTML = '';
   S.q('.vnBg').innerHTML = S.o.bg(c.bg); S.q('.vnProp').innerHTML = c.prop && S.o.prop ? S.o.prop(c.prop) : ''; S.q('.vnCh b').textContent = c.ch || ''; S.q('.vnCh span').textContent = c.title || '';
-  cue('scene'); if (S.o.scene) S.o.scene(S.si); again(r, 'cut'); if (!S.o.card) return line();
+  song(0); cue('scene'); if (S.o.scene) S.o.scene(S.si); again(r, 'cut'); if (!S.o.card) return line();
   /* 段落標題卡：先黑畫面顯示標題，再淡入；點一下可以直接開始 */
   S.q('.vnCard b').textContent = c.ch || ''; S.q('.vnCard span').textContent = c.title || ''; const ms = c.card || S.o.card; r.style.setProperty('--card', ms + 'ms'); again(r, 'card');
   S.q('.vnN').hidden = true; const [a, b] = S.q('.vnT').children; a.textContent = b.textContent = S.q('.vnM').textContent = ''; S.cardOn = 1; S.tm = wait(ms * .8, () => { S.cardOn = 0; line(); });
 }
 /* 計時器：換段、關閉、跳到別段之後，舊的一律不算數；手機切到背景時先等著 */
 function wait(ms, f) { const me = S, n = S.si; return setTimeout(function go() { if (S !== me || S.si !== n) return; if (document.hidden) { me.am = setTimeout(go, 400); return; } f(); }, ms); }
+const song = i => { if (window.HX_SBGM) HX_SBGM.play(HX_SBGM.of(S.list[S.si].bgm, i)); };
 const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 const cue = k => { if (S.o.cue) try { S.o.cue(k); } catch (e) {} };
 const TOG = { fog: 'foggy', dim: 'dim', lights: 'lights', eyes: 'eyes', open: 'open' };
@@ -112,6 +114,7 @@ function say() {
 const base = w => w.replace(/[!?]$/, '');
 function line() {
   const c = S.list[S.si], L = c.lines[++S.i]; if (!L) { if (S.si + 1 < S.list.length) scene(); else end(false); return; }
+  song(S.i);
   clearTimeout(S.am); const [w, t, act, at, ef] = L, [p, ex] = (act || '').split('/'), dark = /!$/.test(w), sil = /\?$/.test(w), k = base(w);
   let side = ''; S.who0 = k;
   if (w) {
@@ -145,7 +148,7 @@ function to(n) { if (!S || !S.list[n]) return; S.si = n - 1; scene(); }
 function next() { if (!S) return; if (S.cardOn) { clearTimeout(S.tm); S.cardOn = 0; S.r.classList.remove('card'); line(); return; } cue('tap'); if (!S.full) S.fill(); else line(); }
 function end(skip) { const s = S; if (!s) return; close(); s.o.done(s.list, !!skip); }
 function close() {
-  if (!S) return; hush(); const s = S; S = null; clearTimeout(s.tm); clearTimeout(s.am); document.removeEventListener('keydown', key, true); s.r.remove(); document.documentElement.classList.remove('vnOn');
+  if (!S) return; hush(); const s = S; S = null; clearTimeout(s.tm); clearTimeout(s.am); document.removeEventListener('keydown', key, true); s.r.remove(); document.documentElement.classList.remove('vnOn'); if (window.HX_SBGM && !s.o.keepBgm && !(window.HX_OB && HX_OB.on)) HX_SBGM.stop();
   if (s.back && s.back.isConnected && s.back.focus) try { s.back.focus({ preventScroll: true }); } catch (e) {}
 }
 window.HX_VN = { play, close, lang, pref, refresh: () => refresh(false), heroName, plain, ruby, get cur() { return S && S.lang; }, auto, to, get at() { return S ? [S.si, S.i] : null; }, get isAuto() { return !!(S && S.auto); }, get on() { return !!S; } };

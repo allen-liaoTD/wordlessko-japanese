@@ -24,7 +24,8 @@ document.head.appendChild(Object.assign(document.createElement('style'), { textC
 .bub .tkT{display:inline-block;margin-bottom:3px;padding:0 9px;border-radius:99px;background:#c2410c;color:#fff;font-size:12px;line-height:20px}.bub .tkN{margin-top:3px;padding-top:3px;border-top:1px dashed #e0c9a0;color:#7c2d12}
 .herob{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.herob.hold{transform:scale(.94);transition:transform .4s;animation:none}
 .hpk{display:block;width:max-content;max-width:100%;min-height:32px;margin:2px auto 0;padding:0 11px;border:0;border-radius:99px;background:rgba(255,255,255,.92);color:#7c2d12;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:auto;position:relative}.hpk::after{content:'';position:absolute;inset:-3px 0}
-@media (max-height:560px){.hpk{min-height:22px;margin-top:0}}
+@media (max-height:700px),(max-width:340px){.hpk{min-height:22px;margin-top:-4px;padding:0 6px;font-size:11px}.hpk::after{inset:-8px 0 -2px}}
+@media (max-height:560px){.hpk{margin-top:-9px}}
 @media (prefers-reduced-motion:reduce){.herob.hold{transform:none}}` }));
 
 /* ---------- 長按主畫面的角色＝換角色 ---------- */

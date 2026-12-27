@@ -236,3 +236,23 @@ body:has(.gc) #buildTag{display:none}
 .gc-modal .gc-tobag{display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fbbf24;color:#451a03;font:inherit;font-weight:800;cursor:pointer}
 /* 造型拉霸：停格的獎等（小獎 1 格／中獎 2 格／大獎 3 格） */
 .gc .sl-tier{margin:6px 0 0;text-align:center;font-size:15px;font-weight:800;color:#334155}.gc .sl-tier.t2{color:#7e22ce}.gc .sl-tier.t3{color:#b45309}
+
+/* 幸運拉霸：金色 Lucky 7（大獎）、史詩／傳說連點開箱 */
+.sl-7 svg{height:70px;width:auto;filter:drop-shadow(0 0 6px rgba(251,191,36,.9))}
+.gc .sl-tier.t3{color:#b45309;text-shadow:0 0 8px rgba(251,191,36,.7)}
+.gc-box.sl-ob{background:transparent;box-shadow:none;border:0;padding:0;max-width:min(360px,92vw)}
+.sl-open{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-height:340px;padding:24px 12px 18px;border:0;border-radius:24px;cursor:pointer;color:#fff;font:inherit;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#4c1d95,#1e1b4b 70%);--oc1:#c084fc;--oc2:#6d28d9;--gl:rgba(192,132,252,.55);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sl-open.r-legend{background:radial-gradient(circle at 50% 40%,#92400e,#1c1917 72%);--oc1:#fde047;--oc2:#d97706;--gl:rgba(253,224,71,.6)}
+.sl-open b{font-size:20px;letter-spacing:.04em;text-shadow:0 2px 6px rgba(0,0,0,.5)}.sl-open em{font-style:normal;font-size:24px;font-weight:900;color:#fef08a;animation:slBlink .9s ease-in-out infinite}.sl-open small{font-size:14px;opacity:.85}
+.sl-glow{position:absolute;left:50%;top:42%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,var(--gl),transparent 70%);transition:transform .25s,opacity .25s;opacity:.6;pointer-events:none}
+.sl-open[data-lv="1"] .sl-glow{transform:scale(1.35);opacity:.7}.sl-open[data-lv="2"] .sl-glow{transform:scale(1.7);opacity:.8}.sl-open[data-lv="3"] .sl-glow{transform:scale(2.05);opacity:.9}.sl-open[data-lv="4"] .sl-glow{transform:scale(2.4);opacity:1}.sl-open[data-lv="5"] .sl-glow{transform:scale(2.8);opacity:1}
+.sl-orb{position:relative;display:block;width:120px;height:120px;margin:40px 0 22px;transform:scale(var(--s,1));transition:transform .18s cubic-bezier(.3,1.6,.5,1);animation:slFloat 1.6s ease-in-out infinite}
+.sl-orb svg{width:100%;height:100%;filter:drop-shadow(0 0 10px var(--gl)) drop-shadow(0 0 22px var(--gl))}
+.sl-orb.hit svg{animation:slHit .32s ease-out}
+.sl-open.boom .sl-orb svg{animation:slBoom .48s ease-in forwards}.sl-open.boom .sl-glow{transform:scale(6);opacity:0;transition:transform .45s,opacity .45s}.sl-open.boom em,.sl-open.boom small{opacity:0}
+@keyframes slHit{0%{transform:rotate(0)}25%{transform:rotate(-14deg) translateX(-5px)}50%{transform:rotate(12deg) translateX(5px)}75%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+@keyframes slBoom{0%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(2.6) rotate(200deg);opacity:0}}
+@keyframes slFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes slBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.sl-orb,.sl-open em{animation:none}}

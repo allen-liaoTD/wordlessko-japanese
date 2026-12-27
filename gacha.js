@@ -195,7 +195,8 @@ function buyTickets(n) { const s = st(), g = G(), c = CFG.tickets.buy_with_diamo
   commit(); draw(); okBox('購買成功', tIco(), `抽獎券 ×${n}（💎 -${c}）`); }
 function view() { return `<div class="gc" id="gc"><div class="gc-snow" aria-hidden="true"></div><div id="gcBody"></div></div><div class="gc-modal" id="gcModal" hidden role="dialog" aria-modal="true" aria-label="抽獎結果"><div class="gc-box" id="gcBox"></div></div>`; }
 function draw() { const g = $('gc'); if (!g) return; g.classList.toggle('gc-xmas', tab === 'xmas'); g.classList.toggle('spinning', spinning);
-  $('gcBody').innerHTML = `<div class="gc-tabs${window.HX_SLOT ? ' four' : ''}" role="tablist">${[['normal', '🎡 一般抽獎'], ...(window.HX_SLOT ? [['skin', '👗 造型拉霸']] : []), ['xmas', '🎄 聖誕限定'], ['shop', '🏪 兌換商店']].map(([k, t]) => `<button type="button" role="tab" class="gc-tab${tab === k ? ' on' : ''}" data-t="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>${tab === 'skin' && window.HX_SLOT ? HX_SLOT.html() : barH() + (tab === 'shop' ? shopH() : poolH(tab === 'skin' ? 'normal' : tab))}`; }
+  if (window.HX_SLOT && tab === 'normal') tab = 'skin';            // 一般轉盤已併進幸運拉霸（skin-slot.js）
+  $('gcBody').innerHTML = `<div class="gc-tabs" role="tablist">${[...(window.HX_SLOT ? [['skin', '🎰 幸運拉霸']] : [['normal', '🎡 一般抽獎']]), ['xmas', '🎄 聖誕限定'], ['shop', '🏪 兌換商店']].map(([k, t]) => `<button type="button" role="tab" class="gc-tab${tab === k ? ' on' : ''}" data-t="${k}" aria-selected="${tab === k}">${t}</button>`).join('')}</div>${tab === 'skin' && window.HX_SLOT ? HX_SLOT.html() : barH() + (tab === 'shop' ? shopH() : poolH(tab === 'skin' ? 'normal' : tab))}`; }
 setInterval(() => { const c = $('gcCd'); if (c) c.textContent = cdText(); }, 1000);
 function commit() { try { API().save(); API().header(); } catch (e) {} }
 
@@ -281,7 +282,7 @@ if (A0 && window.HX_XSKIN) window.HX_ART = function (H, kind, mode, bot, hk, ov)
 
 const setSkip = v => { try { localStorage.setItem('gcSkip', v ? '1' : '0'); } catch (e) {} };
 /* core：給 skin-slot.js、hero-bag.js 共用的零件 */
-window.HX_GACHA = { xmasOn, core: { owns, grant, baseCos, addDup, dupText, heroName, heroArt, skinArt, bagChip, bagBtn, cos: id => { const c = CFG.cosmetics[id]; if (c) return c; const b = baseCos().find(x => x[0] === id); return b ? { name: b[1], icon: b[2] } : null; }, G, commit, draw, skip, setSkip, esc, sfx: SFX, ok: okBox, spin: v => { spinning = v; }, icon: k => k === 'ticket' ? tIco() : fragIco(k) }, give: giftTicket, freeMax: FREE_MAX, free: n => freeGive(Math.max(0, n | 0), API().today()), freeLeft: () => Math.max(0, FREE_MAX() - freeUsed(API().today())), open: t => { tab = t; pick = ''; }, frag: () => G().frag, view, draw, tick, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
+window.HX_GACHA = { xmasOn, core: { owns, grant, baseCos, addDup, dupText, heroName, heroArt, skinArt, bagChip, bagBtn, cos: id => { const c = CFG.cosmetics[id]; if (c) return c; const b = baseCos().find(x => x[0] === id); return b ? { name: b[1], icon: b[2] } : null; }, G, commit, draw, skip, setSkip, esc, sfx: SFX, ok: okBox, spin: v => { spinning = v; }, icon: k => k === 'ticket' ? tIco() : fragIco(k) }, give: giftTicket, freeMax: FREE_MAX, free: n => freeGive(Math.max(0, n | 0), API().today()), freeLeft: () => Math.max(0, FREE_MAX() - freeUsed(API().today())), open: t => { tab = t; pick = ''; }, tier: t => (CFG.heroTier[t] || []).slice(), frag: () => G().frag, view, draw, tick, icon: k => k === 'ticket' ? tIco() : fragIco(k), regCos };
 try { if (API()) { regCos(); if (typeof render === 'function') render(); } } catch (e) {}
 /* 網址的 #xmas 不再自動打開轉盤：一律先進原本的登入／新手／主畫面，要從「抽獎 → 聖誕限定」進去 */
 })();

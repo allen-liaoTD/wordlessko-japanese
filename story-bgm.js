@@ -1,22 +1,36 @@
 /* 故事配樂（劇情對話 vn-dialogue.js 和新手引導 onboarding.js 共用）
    5 種情境：ominous 懸疑陰森、daily 輕鬆日常、tension 緊張危機、warm 溫馨感動、hope 熱血希望
-   - 換成正式音樂：把 MP3 放到 assets/bgm/story-情境.mp3（例如 story-ominous.mp3，直接蓋掉現在的空白檔），不用改程式。
-     空白檔或沒有檔案時，播放這裡用 Web Audio 合成的柔和氛圍音當佔位
+   - 換成正式音樂：把 MP3 放到 assets/bgm/story-情境.mp3（例如 story-ominous.mp3，直接蓋掉舊檔），不用改程式；每首自動調成一樣大聲。
+     檔案載不到或壞掉時，改播這裡用 Web Audio 合成的柔和氛圍音
    - 哪一段用哪一首：寫在劇情資料的 bgm。整段同一首 "bgm":"warm"；中途換 "bgm":{"0":"ominous","8":"tension"}（從第幾句開始，第一句是 0）
    HX_SBGM.play(情境) 開始或換曲（同一首不會重來）、HX_SBGM.stop() 結束；遊戲的主畫面音樂（bgm.js）會自動先淡出、結束後再淡回來
    HX_SBGM.now＝現在的情境、HX_SBGM.src＝mp3／synth（佔位）／''（靜音或還沒開始） */
 (function () {
 'use strict';
-const MOODS = ['ominous', 'daily', 'tension', 'warm', 'hope'], BASE = /測試版/.test(document.title) ? '../' : '', VOL = .35, IN = 1.2, OUT = .9;
+const MOODS = ['ominous', 'daily', 'tension', 'warm', 'hope'], BASE = /測試版/.test(document.title) ? '../' : '', IN = 1.2, OUT = .9;
 const url = m => `${BASE}assets/bgm/story-${m}.mp3`;
 let mood = '', cur = null, tok = 0, timer = 0, quiet = null, own = null;
 const muted = () => { try { return window.HX_BLIP ? !!HX_BLIP.muted() : !!(window.BGM && BGM.muted()); } catch (e) { return false; } };
 const ctx = () => { if (window.BGM && BGM.ctx) return BGM.ctx(); try { if (!own) own = new (window.AudioContext || window.webkitAudioContext)(); if (own.state === 'suspended') own.resume().catch(() => {}); } catch (e) {} return own; };
 
-/* 有沒有正式的 MP3：只問檔案大小，不下載；空白檔算沒有 */
-const has = {};
-const real = m => has[m] || (has[m] = Promise.race([fetch(url(m), { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok && +r.headers.get('content-length') > 5000).catch(() => false), new Promise(f => setTimeout(f, 2500, false))]));
-
+/* 下載 MP3（一首只下載一次）；沒有檔案、空白檔回傳 null，網路失敗下次再試 */
+const got = {};
+const bytes = m => got[m] || (got[m] = fetch(url(m)).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && b.byteLength > 5000 ? b : null).catch(() => { delete got[m]; return null; }));
+/* 接點：結尾淡出的部分和下一輪開頭重疊幾秒，剛好是整數拍，聽起來不會停一下也不會掉拍。換新曲子後不合再改這裡 */
+const LAP = { ominous: 1.02, daily: .48, tension: .98, warm: .69, hope: .67 }, LOUD = .041;   // LOUD＝目標響度，和主畫面音樂一樣
+const keep = new Map();   // 最近兩首解碼好的留著，取消靜音、切回來時馬上接上；更多會佔手機記憶體
+function load(m) {
+  let f = keep.get(m); keep.delete(m); if (!f) f = decode(m).catch(() => null).then(r => { if (!r) keep.delete(m); return r; });
+  keep.set(m, f); while (keep.size > 2) keep.delete(keep.keys().next().value); return f;
+}
+async function decode(m) {
+  const b = await bytes(m), c = ctx(); if (!b || !c) return null; let s; try { s = await c.decodeAudioData(b.slice(0)); } catch (e) { return null; }
+  const sr = s.sampleRate, D = [...Array(s.numberOfChannels)].map((_, i) => s.getChannelData(i)), quietAt = i => D.every(d => Math.abs(d[i]) < .002); let a = 0, z = s.length; while (a < z && quietAt(a)) a++; while (z > a && quietAt(z - 1)) z--;
+  if (z - a < sr * 3) return null; z = Math.min(s.length, Math.max(z, s.length - Math.round(sr * .03))); a = Math.min(a, Math.round(sr * .06));   // 只切掉編碼補的空白，不動曲子本身
+  const lap = Math.round(sr * LAP[m]), n = z - a - lap, o = c.createBuffer(D.length, n, sr); let q = 0;
+  D.forEach((d, j) => { const x = o.getChannelData(j); for (let i = 0; i < n; i++) { let v = d[a + i]; if (i < lap) v = v * Math.min(1, i / (sr * .004)) + d[a + n + i] * Math.min(1, (lap - i) / (sr * .02)); x[i] = v; q += v * v; } });
+  return { buf: o, gain: Math.min(1, LOUD / Math.sqrt(q / n / D.length)) };
+}
 function play(m) {
   if (!MOODS.includes(m)) m = 'daily'; if (window.BGM && BGM.hold) BGM.hold(true); if (m === mood) return;
   mood = m; swap(OUT); if (!timer) timer = setInterval(look, 200);
@@ -27,18 +41,16 @@ function look() { const q = muted() || document.hidden; if (q !== quiet) swap(.1
 document.addEventListener('visibilitychange', () => { if (mood) look(); });
 function swap(out) {
   const t = ++tok, m = mood; if (cur) { cur.stop(out); cur = null; } quiet = muted() || document.hidden; if (!m || quiet) return;
-  real(m).then(ok => { if (t !== tok) return; cur = ok ? file(m) : synth(m); });
+  load(m).then(f => { if (t === tok) cur = f ? file(f) : synth(m); });
 }
-function file(m) {
-  const a = new Audio(url(m)); a.loop = true; a.volume = 0; let v = 0, to = VOL, sp = VOL / IN, dead = false;
-  const f = setInterval(() => { v = to > v ? Math.min(to, v + sp * .05) : Math.max(to, v - sp * .05); a.volume = v; if (dead && v <= 0) { clearInterval(f); a.pause(); a.removeAttribute('src'); a.load(); } }, 50);
-  const go = () => { if (dead || !a.paused) return; const p = a.play(); if (p) p.catch(e => { if (dead || e.name === 'NotAllowedError' || e.name === 'AbortError') return; bad(); }); };
-  const bad = () => { if (dead) return; has[m] = Promise.resolve(false); if (cur === me) swap(.1); };   // 檔案壞掉：改用佔位音
-  const me = { src: 'mp3', a, go, stop(s) { dead = true; to = 0; sp = VOL / s; a.volume = v + .02; if (Math.abs(a.volume - v - .02) > .001) v = 0; } };   // 不能調音量的手機（iPhone）直接停
-  a.onerror = bad; go(); return me;
+/* 淡入、淡出後拆掉 */
+function fader(c, to) { const g = c.createGain(), n = c.currentTime; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(to, n + IN); g.connect(c.destination); return { g, end(s) { const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + s); setTimeout(() => g.disconnect(), s * 1000 + 300); } }; }
+function file(f) {
+  const c = ctx(), F = fader(c, f.gain), s = c.createBufferSource(); s.buffer = f.buf; s.loop = true; s.connect(F.g); s.start();
+  return { src: 'mp3', stop(x) { F.end(x); s.stop(c.currentTime + x + .1); } };
 }
 /* 瀏覽器要先點一下才能出聲 */
-for (const e of ['pointerdown', 'keydown']) document.addEventListener(e, () => { if (!mood) return; ctx(); if (cur && cur.go) cur.go(); }, true);
+for (const e of ['pointerdown', 'keydown']) document.addEventListener(e, () => { if (!mood) return; const c = ctx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }, true);
 
 /* ---------- 佔位氛圍音 ---------- */
 const hz = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -70,13 +82,15 @@ const SONG = {
 };
 const GAIN = { ominous: .3, daily: 1.2, tension: .36, warm: .44, hope: .42 };   // 量過音量：每首都和主畫面音樂差不多大聲
 function synth(m) {
-  const c = ctx(); if (!c) return null; const g = c.createGain(), k = kit(c, g), S = SONG[m]; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(GAIN[m], c.currentTime + IN); g.connect(c.destination);
+  const c = ctx(); if (!c) return null; const F = fader(c, GAIN[m]), k = kit(c, F.g), S = SONG[m];
   let i = 0, t = c.currentTime + .08; const run = () => { if (t < c.currentTime) t = c.currentTime + .05; while (t < c.currentTime + .8) { S.go(k, i++, t); t += S.dur; } }, iv = setInterval(run, 200); run();
-  return { src: 'synth', g, stop(s) { clearInterval(iv); const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + s); setTimeout(() => g.disconnect(), s * 1000 + 300); } };
+  return { src: 'synth', stop(s) { clearInterval(iv); F.end(s); } };
 }
 /* 檢查音量用：把佔位音畫到離線音軌 */
 const draft = (m, c, sec) => { const g = c.createGain(), k = kit(c, g); g.gain.value = GAIN[m]; g.connect(c.destination); for (let i = 0, t = 0; t < sec; i++, t += SONG[m].dur) SONG[m].go(k, i, t); };
 /* 劇情第 i 句該用哪一首；沒標的用 daily */
 const of = (b, i) => { if (!b || typeof b === 'string') return b || 'daily'; let m = 'daily'; for (const n of Object.keys(b).map(Number).sort((x, y) => x - y)) if (n <= i) m = b[n]; return m; };
-window.HX_SBGM = { play, stop, of, moods: MOODS, draft, get now() { return mood; }, get src() { return cur ? cur.src : ''; } };
+/* 先把這段劇情會用到的曲子下載好，換曲時不用等 */
+const ready = b => { for (const m of typeof b === 'object' && b ? Object.values(b) : [b]) if (MOODS.includes(m)) bytes(m); };
+window.HX_SBGM = { play, stop, of, ready, load, moods: MOODS, draft, get now() { return mood; }, get src() { return cur ? cur.src : ''; } };
 })();

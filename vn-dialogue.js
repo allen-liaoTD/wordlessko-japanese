@@ -50,7 +50,7 @@ function scene() {
   const c = S.list[++S.si], r = S.r; S.i = -1; S.L = S.R = S.last = null; clearTimeout(S.tm); clearTimeout(S.am); hush(); S.cardOn = 0;
   for (const x of ['foggy', 'dim', 'lights', 'eyes', 'shake', 'done', 'dusk', 'night', 'open']) r.classList.remove(x); S.dz = ''; if (c.tone) r.classList.add(c.tone); if (c.fog) r.classList.add('foggy'); S.q('.vnFx').className = 'vnFx'; S.q('.vnPetal').className = 'vnPetal'; S.q('.vnC.l').innerHTML = S.q('.vnC.r').innerHTML = '';
   S.q('.vnBg').innerHTML = S.o.bg(c.bg); S.q('.vnProp').innerHTML = c.prop && S.o.prop ? S.o.prop(c.prop) : ''; S.q('.vnCh b').textContent = c.ch || ''; S.q('.vnCh span').textContent = c.title || '';
-  song(0); cue('scene'); if (S.o.scene) S.o.scene(S.si); again(r, 'cut'); if (!S.o.card) return line();
+  song(0); if (window.HX_SBGM) HX_SBGM.ready(c.bgm); cue('scene'); if (S.o.scene) S.o.scene(S.si); again(r, 'cut'); if (!S.o.card) return line();
   /* 段落標題卡：先黑畫面顯示標題，再淡入；點一下可以直接開始 */
   S.q('.vnCard b').textContent = c.ch || ''; S.q('.vnCard span').textContent = c.title || ''; const ms = c.card || S.o.card; r.style.setProperty('--card', ms + 'ms'); again(r, 'card');
   S.q('.vnN').hidden = true; const [a, b] = S.q('.vnT').children; a.textContent = b.textContent = S.q('.vnM').textContent = ''; S.cardOn = 1; S.tm = wait(ms * .8, () => { S.cardOn = 0; line(); });

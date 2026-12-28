@@ -81,6 +81,7 @@ a.seal{text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transpare
 .rng input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--shu);border:3px solid var(--ai);cursor:grab}
 .rng input:focus{outline:none}.rng input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ai);outline-offset:2px}
 .rngl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:12px;line-height:1.3}.rngl b{display:block;font-size:13px}.rngl span{opacity:.5}.rngl .in{opacity:1}
+.ltB{display:grid;gap:8px;margin:10px 0}.ltB>div{display:grid;grid-template-columns:52px 1fr 76px;gap:10px;align-items:center}.ltB .goal{margin:0}
 .rngbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:12px 0}
 .xpbar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin-top:6px}
 .xpbar i{display:block;height:100%;background:var(--shu);border-radius:4px;transition:width .4s}
@@ -1132,7 +1133,7 @@ function render(){document.body.classList.toggle('btOn',view==='battle'&&(!!BT&&
   setTimeout(()=>paintMe($('pvPic')),0);
   document.body.classList.toggle('stg',true);$('homeBtn').hidden=false;document.querySelector('nav').hidden=!nick()||view==='home';document.body.classList.toggle('homev',view==='home');fhSync();
   if(XB&&view!=='battle')xbClose();if(XB&&m.contains(XBE)){fhSync();return}/* 跨服對戰中：保留它的畫面，不重畫 */
-  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='bag'&&window.HX_BAG?HX_BAG.html():view==='dungeon'?(window.HX_DG?qzTabs('dg')+HX_DG.view():''):view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?vToday():view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe();if(XB&&$('xbBox'))$('xbBox').replaceChildren(XBE);fhSync()}
+  m.innerHTML=view==='home'?vHome():view==='jpsync'&&STAGE?vJpSync():view==='admin'&&isOwner&&STAGE?vAdmin():view==='profile'?vProfile():view==='ach'?vAch():view==='study'?vStudy():view==='gacha'?vGacha():view==='bag'&&window.HX_BAG?HX_BAG.html():view==='dungeon'?(window.HX_DG?qzTabs('dg')+HX_DG.view():''):view==='shop'?vShop():view==='friends'?vFriends():view==='world'?vWorld():view==='today'?(LT?vLT():vToday()):view==='learn'?vLearn():view==='quiz'?vQuiz():view==='exam'?vExam():view==='wrong'?vWrong():view==='list'?vList():view==='add'?vAdd():view==='daily'?vDaily():view==='report'?vReport():view==='mail'?vMail():view==='battle'?vBattle():vMe();if(XB&&$('xbBox'))$('xbBox').replaceChildren(XBE);fhSync()}
 /* 電腦版左右捲動：會超出畫面的橫列（上方分頁列、考卷原圖）加上 ◀ ▶ 按鈕、滑鼠滾輪和拖曳 */
 const HS_SEL='#nav,.pimg,.hs';
 function hsUpd(el){const w=el.parentNode;if(!w||!w.classList.contains('hsw'))return;const m=el.scrollWidth-el.clientWidth;w.classList.toggle('cl',m>4&&el.scrollLeft>4);w.classList.toggle('cr',m>4&&el.scrollLeft<m-4)}
@@ -1333,7 +1334,7 @@ function heroTap(btn){const now=Date.now();heroTaps=heroTaps.filter(t=>now-t<250
   const talkMs=Math.max(1100,en.length*150);setTimeout(()=>{if(btn.isConnected)btn.classList.remove('talk')},talkMs);
   heroT=setTimeout(()=>{if(btn.isConnected)btn.className='fig herob';if(bub&&bub.isConnected)bub.hidden=true},talkMs+(own&&own.note?4500:2600))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#heroB');if(b)heroTap(b)});
-function go(v){if(v==='hero'){shopTab='h';hDet='';v='shop'}if(window.HX_VN)HX_VN.close();if(v==='kana'||v==='quizf'){go('quiz');qzTab=v==='kana'?'kana':'free';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab=qzNew()?'kana':'free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
+function go(v){LT=null;if(v==='lvtest'){go('today');ltStart();return}if(v==='hero'){shopTab='h';hDet='';v='shop'}if(window.HX_VN)HX_VN.close();if(v==='kana'||v==='quizf'){go('quiz');qzTab=v==='kana'?'kana':'free';render();return}if(v==='admin'&&!STAGE){location.href=hxRel('admin.html');return}if(v!=='exam'&&v!=='wrong')JP.leave();if(BT&&BT.dg&&BT.over)BT=null;if(v!==view){qzTab=qzNew()?'kana':'free';if(window.HX_KANA)HX_KANA.leave()}skClose();if(window.HX_BAG)HX_BAG.leave();view=v;window.scrollTo(0,0);render()}
 /* v2.20：可拖曳的回首頁浮動按鈕；答題與主畫面隱藏，放開後吸附左右邊並記住高度 */
 /* 懸浮鈕看情境：對戰、關卡中和主畫面＝靜音鈴鐺（bgm.js）；其他頁面＝房子，點開選「靜音」或「回主畫面」 */
 function fhSync(){const c=document.body.classList,lv=!!document.querySelector('#main .lvTop'),hide=view==='home'||c.contains('btOn')||lv||!nick(),b=$('floatHome');c.toggle('lvOn',lv);c.toggle('fhOn',!hide);if(b){b.hidden=hide;if(hide)fhMenu(false)}}
@@ -1376,9 +1377,48 @@ function setRng(lo,hi,full){if(lo>hi){if(document.activeElement&&document.active
 document.addEventListener('input',e=>{if(e.target.id==='rLo'||e.target.id==='rHi')setRng(+$('rLo').value,+$('rHi').value,false)});
 document.addEventListener('change',e=>{if(e.target.id==='rLo'||e.target.id==='rHi')setRng(+$('rLo').value,+$('rHi').value,false)});
 document.addEventListener('change',e=>{if(e.target.id==='fastMode'){st.fast=e.target.checked?1:0;save()}});
+/* ---------- 個人難度測試：5 個難度各 5 題，由易到難；只用來判斷難度，不加經驗、不進錯題本、不動熟練度 ----------
+   st.lt＝最近一次結果「日期|各難度答對數」，例如 2026-12-28|54210（用字串存，雲端合併才不會把數字混在一起） */
+let LT=null;
+const LTN=5,LTP=4;   /* 每個難度幾題、答對幾題算通過 */
+let ltHC=null;       /* 正式的「地獄」字不夠時的候補名單（data/hell-candidates.json，只有測試會用，不會改字庫） */
+/* 推薦：從最簡單往上看，第一個沒通過的難度＝挑戰難度 L，範圍是「L 的前一級～L」；
+   只差 1 題（答對 3）但下一級有通過，當成失誤，繼續往上。全部通過＝最高兩級 */
+function ltRec(a){let L=0;while(L<5&&(a[L]>=LTP||(a[L]===LTP-1&&L<4&&a[L+1]>=LTP)))L++;return L>4?[3,4]:[Math.max(0,L-1),L]}
+const ltLast=()=>{const m=/^(\d{4}-\d\d-\d\d)\|([0-5]{5})$/.exec(String(st.lt||''));return m?{d:m[1],a:[...m[2]].map(Number)}:null},ltR=([a,b])=>a===b?LV[a]:`${LV[a]} ～ ${LV[b]}`;
+/* 出題：整份 25 題不會有同一個字，也沒有同音字。某個難度不夠 5 個時，先用候補名單，再用相鄰難度補滿 */
+function ltPick(){const used=new Set(),kf=x=>jaKey(x.w),G=[[],[],[],[],[]],out=[];for(const x of all())if(!x.own&&x.zh)G[lvOf(x)].push(x);
+  const take=(L,n,o)=>{for(const x of L){if(o.length>=n)break;const k=kf(x);if(used.has(k))continue;used.add(k);o.push(x)}};
+  const S=G.map(()=>[]);let sub=0;for(let l=0;l<5;l++)take(shuffle(G[l].slice()),LTN,S[l]);
+  if(S[4].length<LTN&&ltHC&&ltHC.length){const n=S[4].length,ok=new Map(G[3].map(x=>[String(x.w).toLowerCase(),x]));take(shuffle(ltHC.map(w=>ok.get(w)).filter(Boolean).slice(0,120)),LTN,S[4]);sub=S[4].length-n}
+  for(let l=0;l<5;l++)for(let d=1;d<5&&S[l].length<LTN;d++)for(const k of [l-d,l+d])if(G[k])take(shuffle(G[k].slice()),LTN,S[l]);
+  S.forEach((L,l)=>L.forEach(x=>out.push({...makeQ(x,all()),l,y:x})));return {qs:out,sub}}
+async function ltStart(){if(waitCloud())return;if(LT&&LT.load)return;const me=LT={load:1};render();
+  try{if(!ltHC&&all().filter(x=>!x.own&&lvOf(x)===4).length<LTN){const r=await fetch(hxRel('data/hell-candidates.json'));if(r.ok)ltHC=((await r.json()).words||[]).filter(x=>x&&x.w&&!(WOV&&WOV[String(x.w).toLowerCase()]&&WOV[String(x.w).toLowerCase()].lv===3)/* 作者審過「維持極難」的不用 */).map(x=>String(x.w).toLowerCase())}}catch(e){}
+  if(LT!==me)return;const P=ltPick();if(P.qs.length<25){LT=null;render();toast('單字還沒載入好，請等一下再試');return}
+  LT={qs:P.qs,sub:P.sub,i:0,p:null};window.scrollTo(0,0);render();speak(P.qs[0].w)}
+/* oi＝-1 是「不知道」 */
+function ltAns(oi){if(!LT||!LT.qs||LT.done||LT.p!=null)return;const g=LT,q=g.qs[g.i];g.p=oi;q.ok=oi===q.ans;render();setTimeout(()=>{if(LT!==g)return;g.p=null;if(g.i<g.qs.length-1){g.i++;render();speak(g.qs[g.i].w)}else ltDone()},q.ok?450:1100)}
+function ltDone(){const g=LT,a=[0,0,0,0,0];for(const q of g.qs)if(q.ok)a[q.l]++;g.done=1;g.a=a;g.r=ltRec(a);st.lt=today()+'|'+a.join('');st.nb={...(st.nb||{}),rg:1};save();window.scrollTo(0,0);render();if(!nbGot('rng'))nbClaim('rng')}
+const ltBar=a=>`<div class="ltB">${a.map((n,l)=>`<div><b>${LV[l]}</b><span class="goal"><i style="width:${n/LTN*100}%"></i></span><span>${n} / ${LTN}${n>=LTP?' ✅':''}</span></div>`).join('')}</div>`;
+function ltCardH(){const o=ltLast();return `<div class="rngbox"><b>🎯 個人難度測試</b><p class="note" style="margin:4px 0 8px">${o?`上次 ${o.d.slice(5).replace('-','/')}：推薦 <b>${ltR(ltRec(o.a))}</b>。`:'不知道該選哪個難度？'}共 25 題，約 3 分鐘，測完可以一鍵套用。${nbGot('rng')?'':'第一次完成送 💎10。'}</p><button type="button" class="pri" data-lt="go" style="width:100%;min-height:52px">${o?'再測一次':'開始測試'}</button></div>`}
+function vLT(){if(LT.load)return ldH('正在準備題目…');
+  if(LT.done){const [lo,hi]=LT.r,c=rng(),same=c[0]===lo&&c[1]===hi;return `<h2>🎯 測試結果</h2><div class="empty" style="padding-bottom:8px"><p class="note">推薦難度</p><div class="big">${ltR(LT.r)}</div><p>25 題答對 ${LT.a.reduce((x,y)=>x+y,0)} 題</p></div>${ltBar(LT.a)}
+    <p class="note">每個難度答對 ${LTP} 題以上算通過。推薦範圍會包含你剛好開始覺得難的難度。${LT.sub?`<br>「${LV[4]}」的正式單字還在整理，這次有 ${LT.sub} 題用罕見的${LV[3]}單字代替。`:''}</p>
+    <button type="button" class="pri" data-lt="set"${same?' disabled':''} style="width:100%;min-height:56px;font-size:18px">${same?`✓ 已經是 ${ltR(LT.r)}`:`套用 ${ltR(LT.r)}`}</button>
+    <div class="row" style="margin-top:8px"><button type="button" data-lt="x" style="flex:1;min-height:48px">${same?'回任務':`維持目前的 ${ltR(c)}`}</button><button type="button" data-lt="go" style="flex:1;min-height:48px">再測一次</button></div>
+    <details class="mbox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">查看 25 題的答案</summary><div class="list">${LT.qs.map(q=>{const y=q.y;return `<div class="it"><span style="color:${q.ok?'#1a9b3c':'#d23'}">${q.ok?'✓':'✗'}</span> <b>${esc(jaHd(y))}</b> <span class="note">${esc(jaNt(y))}</span> ${esc(y.zh)} <span class="note">${LV[q.l]}</span></div>`}).join('')}</div></details>`}
+  const q=LT.qs[LT.i],x=q.y,p=LT.p;
+  return `${lvTopH('個人難度測試','data-lt="x"')}<div class="goal"><i style="width:${Math.round((LT.i+(p!=null?1:0))/LT.qs.length*100)}%"></i></div>
+  <div class="deck"><div class="card" style="min-height:150px"><span class="ring"></span><span class="hole"></span><span class="kind">${LT.i+1} / ${LT.qs.length}</span><div class="term">${jaTerm(x.w,LT.p!=null)}</div><div class="pos">${esc(jaPos(x.pos))}</div><div style="margin-top:8px"><button type="button" data-say="${esc(x.w)}">▶ 發音</button></div></div></div>
+  <div class="opts">${q.opts.map((o,oi)=>`<button type="button" data-lto="${oi}" class="${p!=null?(oi===q.ans?'right':oi===p?'wrong':''):''}"${p!=null?' disabled':''}><b>${oi+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <button type="button" data-lto="-1"${p!=null?' disabled':''} style="width:100%;min-height:48px;margin-top:10px">不知道（不要用猜的，結果才準）</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lt],[data-lto]');if(!b||b.disabled)return;if(b.dataset.lto!=null){ltAns(+b.dataset.lto);return}
+  const k=b.dataset.lt;if(k==='go'){LT=null;ltStart()}else if(k==='x'){LT=null;window.scrollTo(0,0);render()}else if(k==='set'&&LT&&LT.r){setRng(LT.r[0],LT.r[1],true);toast(`難度已改成 ${ltR(LT.r)}`)}});
+document.addEventListener('keydown',e=>{if(LT&&LT.qs&&!LT.done&&view==='today'&&/^[1-4]$/.test(e.key)&&+e.key<=LT.qs[LT.i].opts.length)ltAns(+e.key-1)});
 function vToday(){const d=day(),g=growGain(d.xp),q=quests(),pn=POOL.filter(x=>x.src===today()).length;
   return `
-  ${pn?`<div class="banner">🌙 系統今天凌晨新增了 <b>${pn}</b> 個生字，已經混進新單字和生字關卡裡（單字本可以篩「每日新增」）。</div>`:''}<h2>今日任務</h2>${loginH()}${rngH()}<p class="note">今日 ${Math.min(d.xp,GOAL)} / ${GOAL} XP</p><div class="goal"><i style="width:${Math.min(100,d.xp/GOAL*100)}%"></i></div>
+  ${pn?`<div class="banner">🌙 系統今天凌晨新增了 <b>${pn}</b> 個生字，已經混進新單字和生字關卡裡（單字本可以篩「每日新增」）。</div>`:''}<h2>今日任務</h2>${loginH()}${ltCardH()}${rngH()}<p class="note">今日 ${Math.min(d.xp,GOAL)} / ${GOAL} XP</p><div class="goal"><i style="width:${Math.min(100,d.xp/GOAL*100)}%"></i></div>
   ${[['基礎','約 10 分鐘',q.filter(x=>!x.adv&&!x.opt)],['進階','再約 50 分鐘',q.filter(x=>x.adv)],['選做','想學五十音再做・不影響全勤寶箱',q.filter(x=>x.opt)]].map(([h,tm,L])=>`<div class="qH"><b>${h}</b><span class="note">${tm}・完成 ${L.filter(x=>x.done).length} / ${L.length}</span></div><div class="quest">${L.map(x=>`<button type="button" class="q${x.done?' done':''}" data-go="${x.v}"><span class="ck">${x.done?'✓':''}</span><span class="tt">${x.t}<br><span class="note">${esc(x.sub)}</span>${x.n&&!x.done?`<span class="nbP"><i style="width:${Math.round(x.c/x.n*100)}%"></i></span><span class="note">${x.c} / ${x.n}</span>`:''}</span><span class="xp">${x.xp}<br><span class="note">${qGot(x.id)?`🎟️${TK_QUEST} 已領`:`完成送 🎟️${TK_QUEST}`}</span></span></button>`).join('')}</div>`).join('')}
   <div class="stat"><div><b>${d.new||0}</b>今天新學</div><div><b>${d.rev||0}</b>今天複習</div><div><b>${all().filter(x=>stOf(x.w)).length}</b>已學／字庫 ${all().length}</div><div><b>${Object.keys(st.wrong).length}</b>錯題</div></div>
   <p class="note">建議順序：背單字（先複習再學新字）→ 測驗關卡 → 主線闖關 → 對戰 → 錯題關卡。時間不夠，先做基礎就好；今天做過的都會累積。背單字和關卡都不限次數。</p>
@@ -3444,13 +3484,13 @@ const nbSk=()=>Number((st.nb||{}).sk)||0,nbWin=()=>{const A=st.ach||{};return A.
 const nbFn=()=>{st.nb={...(st.nb||{}),fx:1,fn:Math.max(Number((st.nb||{}).fn)||0,(Number(st.wfixed)||0)*2)+1}};
 const NBQ=[
   {id:'name',day:0,t:'替自己取一個名字',sub:'把 PlayerXXXX 改成你的名字（個人造型 → 名稱）',go:'profile',dia:30,ok:()=>!!nick()&&!/^Player\d{4}$/.test(nick())},
-  {id:'rng',day:0,t:'調整單字難度',sub:'到「任務 → 每日任務」拖兩個圓點，選你想背的難度範圍',qt:'day',dia:10,ok:()=>!!(st.nb&&st.nb.rg)},
+  {id:'rng',day:0,t:'個人難度測試',sub:'25 題，約 3 分鐘，找出適合你的難度',go:'lvtest',dia:10,ok:()=>!!(st.nb&&st.nb.rg)},
   {id:'bt',day:0,t:'完成 1 場單字對戰',sub:'機器人、同學都可以，勝敗皆算',go:'battle',tk:2,ok:()=>nbDays('battle')>=1||(st.btHist||[]).length>0},
   {id:'w10',day:0,t:'背完 10 個單字',sub:()=>`已背 ${Math.min(10,Object.values(st.cards||{}).filter(c=>c&&c.b).length)} / 10 個`,go:'learn',tk:2,ok:()=>Object.values(st.cards||{}).filter(c=>c&&c.b).length>=10},
   {id:'mail',day:0,t:'綁定 Email 帳號',sub:'需綁定 Email 才能在雲端永久保存與跨裝置保護資料（我的資料 → 登入）',go:'me',dia:50,tk:5,ok:nbMail},
   {id:'gc',day:0,t:'體驗 1 次抽獎',sub:'到「抽獎」轉一次轉盤',go:'gacha',tk:3,ok:()=>{const g=st.gacha||{},P=g.pity||{};return (Number(g.pulls)||0)>0||['normal','xmas'].some(k=>P[k]&&(P[k].soft>0||P[k].hard>0))}},
   {id:'fix',day:0,t:'在錯題本訂正 1 題（或完成 1 關測驗）',sub:'錯題答對 1 次，或通過 1 個生字關卡',go:'wrong',dia:50,ok:()=>!!(st.nb&&st.nb.fx)||(st.wfixed||0)>0||((st.quiz||{}).clears||0)>0},
-  {id:'grad',day:0,t:'新手基礎完成禮',sub:'領完名字、難度、首戰、10 字、抽獎、訂正、綁定 Email 這 7 項',go:'',tk:10,ok:()=>NB0.every(nbGot)},
+  {id:'grad',day:0,t:'新手基礎完成禮',sub:'領完名字、難度測試、首戰、10 字、抽獎、訂正、綁定 Email 這 7 項',go:'',tk:10,ok:()=>NB0.every(nbGot)},
   ...[[40,0,40,3],[80,30,90,7],[120,70,150,12],[160,120,210,17],[200,180,270,23],[250,240,330,30],[300,300,400,40]].flatMap(([w,rv,q,b],i,A)=>{const d=i+1,P=A[i-1]||[0,0,0,0],x=(n,k)=>`今天約 ${n-P[k]} `;return [
     {id:'dw'+d,day:d,t:`累積背 ${w} 個單字`,sub:x(w,0)+'個新字（背單字或生字關卡都算）',go:'learn',tk:2,n:w,cur:nbW},
     ...(rv?[{id:d===2?'rv20':'dr'+d,day:d,t:`累積複習 ${rv} 個單字`,sub:x(rv,1)+'個，到「背單字」複習到期的字',go:'learn',dia:10,n:rv,cur:()=>nbDays('rev')}]:[]),
@@ -3568,7 +3608,6 @@ if(V29){
   const _hi=homeItems;homeItems=function(){return _hi().map(x=>x[0]==='today'?[x[0],x[1],'任務',...x.slice(3)]:x)};
   const _vh=vHome;vHome=function(){let h=_vh().replace('點「今日任務」看全部','點「任務」看全部');if(nbLeft()){const n=nbReady();h=h.replace('<div class="ring">',`<button type="button" class="nbB" data-nbopen aria-label="新手福利${n?`（${n} 項可領）`:''}"><span class="e">🎁</span>新手福利${n?`<span class="n">${n}</span>`:''}</button><div class="ring">`)}return h};
   const _vt=vToday;vToday=function(){if(qTab==='nb')return `<h2>任務</h2>${qTabsH()}${nbH()}${nbPickH()}`;return _vt().replace('<h2>今日任務</h2>','<h2>任務</h2>'+qTabsH())};
-  const _sr=setRng;setRng=function(lo,hi,full){if(!(st.nb&&st.nb.rg))st.nb={...(st.nb||{}),rg:1};return _sr(lo,hi,full)};
   const _g=grade;grade=function(ok){if(sess&&sess.cur)sbSay(!!ok);return _g(ok)};
   const _gw=gradeWC;gradeWC=function(ok){if(wc&&wc.cur){sbSay(!!ok);if(ok)nbFn()}return _gw(ok)};
   const _pq=pickQ;pickQ=function(oi){if(qz&&qz.picked==null&&!qz.done){const q=qz.qs[qz.i],ok=oi===q.ans;sbSay(ok);if(!st.sbQ&&!(ok&&st.fast)){const t=hxTalk(ok?'correct':'wrong',{cut:true});if(t)SB.s=t}if(ok&&qz.mode==='wrong')nbFn()}return _pq(oi)};
@@ -3578,7 +3617,7 @@ if(V29){const _cu=cloudUi;cloudUi=function(){const h=_cu();if(cloudSession||!clo
     return `<div class="banner" style="text-align:left;margin-bottom:8px">🔐 <b>需綁定 Email 才能在雲端永久保存與跨裝置保護資料。</b>${Number(st.guest)===1?'<br>・全新 Email：目前的訪客進度會保留並存到雲端。<br>・已有存檔的 Email：<b>將載入此帳號存檔，目前的訪客進度不會合併。</b>':''}</div>`+h};
   /* 歡迎畫面：拿掉取暱稱和難度設定（改到新手任務），只留「直接開始玩」 */
   const _vw=vWelcome;vWelcome=function(){let h=_vw();const a=h.indexOf('<div style="text-align:left;margin-top:14px"><p class="note">第一次使用或想先試玩'),z=h.indexOf('建立新玩家並開始</button></div>',a);
-    if(!welcomeAuthOpen&&a>=0&&z>a)h=h.slice(0,a)+`<button type="button" data-nbguest class="pri" style="width:100%;min-height:52px;margin-top:4px">直接開始玩</button><p class="note" style="margin-top:6px">會先用 PlayerXXXX 當名字，之後在新手任務改名、調整難度。</p>`+h.slice(z+'建立新玩家並開始</button></div>'.length);return h};
+    if(!welcomeAuthOpen&&a>=0&&z>a)h=h.slice(0,a)+`<button type="button" data-nbguest class="pri" style="width:100%;min-height:52px;margin-top:4px">直接開始玩</button><p class="note" style="margin-top:6px">會先用 PlayerXXXX 當名字，之後在新手任務改名、測試難度。</p>`+h.slice(z+'建立新玩家並開始</button></div>'.length);return h};
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-nbguest]')){delete st.noAuto;welcomeAuthOpen=false;autoGuest();view='home';render()}});
   /* 登出：先把進度同步上雲端，登出成功後清掉本機遊戲資料與畫面暫存，立刻回到歡迎／登入畫面（不會自動變成新訪客） */
   const _so=cloudSignOut;cloudSignOut=async function(){if(!cloudClient)return;clearTimeout(cloudTimer);try{if(cloudReady&&!cloudBusy)await cloudSaveNow()}catch(e){}

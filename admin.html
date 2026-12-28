@@ -187,7 +187,7 @@ const FILES=['words_n5.json','words_n4.json','words_n3.json','words_n2.json','wo
 async function loadWords(){if(ST.words){woSearch();renderTab();return}ST.wordErr='';const out=[],seen=new Set();
   for(const f of FILES){try{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();for(const w of j.words||[]){const k=String(w.w).toLowerCase();if(!k||seen.has(k))continue;seen.add(k);out.push(w)}}catch(e){}}
   ST.words=out;if(!out.length)ST.wordErr='讀不到 data/*.json 字庫';await woLoadOv();woSearch();renderTab()}
-async function woLoadOv(){const {data,error}=await sb.from('word_overrides_ja').select('*').limit(5000);if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
+async function woLoadOv(){let data=[],error=null;for(let i=0;i<20000;i+=1000){/* 資料庫一次最多回 1000 筆 */const r=await sb.from('word_overrides_ja').select('*').order('w').range(i,i+999);if(r.error){error=r.error;break}data.push(...(r.data||[]));if((r.data||[]).length<1000)break}if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
 function woSearch(){const q=ST.woQ.trim().toLowerCase();if(!q){WIDX=[];return}
   const a=[];for(const w of ST.words){if(a.length>=30)break;if(String(w.w).toLowerCase().includes(q)||String(w.zh||'').includes(ST.woQ.trim()))a.push(w)}WIDX=a}
 function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeout(()=>{loadWords.on=0;loadWords()},0)}

@@ -81,6 +81,8 @@ a.seal{text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transpare
 .rng input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--shu);border:3px solid var(--ai);cursor:grab}
 .rng input:focus{outline:none}.rng input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ai);outline-offset:2px}
 .rngl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;font-size:12px;line-height:1.3}.rngl b{display:block;font-size:13px}.rngl span{opacity:.5}.rngl .in{opacity:1}
+.ltT{display:grid;gap:4px;margin:8px 0 14px}.ltT>div{display:grid;grid-template-columns:112px 48px 1fr;gap:8px;align-items:center;padding:5px 10px;border-radius:9px;border:1px solid var(--line);font-size:14px}.ltT>div.on{border:2px solid var(--shu,currentColor);font-weight:800}
+.ttlL{display:grid;gap:10px;margin:14px 0;max-height:46vh;overflow:auto}.ttlL>div{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;justify-items:center;text-align:center}.ttlL .ttl{font-size:17px}
 .ltB{display:grid;gap:8px;margin:10px 0}.ltB>div{display:grid;grid-template-columns:52px 1fr 76px;gap:10px;align-items:center}.ltB .goal{margin:0}
 .rngbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:12px 0}
 .xpbar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin-top:6px}
@@ -985,7 +987,7 @@ const waitCloud=()=>false;
 
 /* ---------- XP ---------- */
 function gain(n,kind){const d=day(),l0=level(st.xp);st.xp+=n;d.xp+=n;if(kind)d[kind]=(d[kind]||0)+1;
-  const l1=level(st.xp);if(l1>l0){const a=nick()?payLv():0;setTimeout(()=>{pop('🎉',`升到 Lv ${l1}！`,`「${titleOf(l1)}」${a?`・💎 +${a}`:''}`);header()},700)}
+  const l1=level(st.xp);if(l1>l0){if(nick()&&titleOf(l1)!==titleOf(l0))ttlLv.push(l1);const a=nick()?payLv():0;setTimeout(()=>{pop('🎉',`升到 Lv ${l1}！`,`「${titleOf(l1)}」${a?`・💎 +${a}`:''}`);header()},700)}
   if(d.xp>=GOAL&&d.xp-n<GOAL)setTimeout(()=>toast(`今日目標 ${GOAL} XP 達成！`),1600);save()}
 let sayW='',sayT=0,sayN=0,saySt=0,ttsHook=0;
 function sayUI(w){sayW=w;document.querySelectorAll('[data-rp],.x-say').forEach(b=>b.classList.toggle('playing',!!w));document.querySelectorAll('[data-say]').forEach(b=>{const on=!!w&&sayKey(b)===w;b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML=on?'<i class="pz" aria-hidden="true"></i>播放中':(b.dataset.slow?'🐢 ':'▶ ')+esc(b.dataset.lab||'發音')})}
@@ -1380,11 +1382,15 @@ document.addEventListener('change',e=>{if(e.target.id==='fastMode'){st.fast=e.ta
 /* ---------- 個人難度測試：5 個難度各 5 題，由易到難；只用來判斷難度，不加經驗、不進錯題本、不動熟練度 ----------
    st.lt＝最近一次結果「日期|各難度答對數」，例如 2026-12-28|54210（用字串存，雲端合併才不會把數字混在一起） */
 let LT=null;
-const LTN=5,LTP=4;   /* 每個難度幾題、答對幾題算通過 */
+const LTN=5;   /* 每個難度幾題 */
+/* 推薦難度只看「總答對題數」：每列是 [最少, 最多]，順序＝簡單～地獄（N5～N1） */
+const LTG=[[0,6],[7,13],[14,18],[19,21],[22,25]];
 let ltHC=null;       /* 正式的「地獄」字不夠時的候補名單（data/hell-candidates.json，只有測試會用，不會改字庫） */
-/* 推薦：從最簡單往上看，第一個沒通過的難度＝挑戰難度 L，範圍是「L 的前一級～L」；
-   只差 1 題（答對 3）但下一級有通過，當成失誤，繼續往上。全部通過＝最高兩級 */
-function ltRec(a){let L=0;while(L<5&&(a[L]>=LTP||(a[L]===LTP-1&&L<4&&a[L+1]>=LTP)))L++;return L>4?[3,4]:[Math.max(0,L-1),L]}
+const ltSum=a=>a.reduce((x,y)=>x+y,0),ltRec=n=>LTG.findIndex(g=>n<=g[1]);
+/* 套用時就只選推薦的那個難度；那個難度的正式單字不到 10 個時，連下一級一起選，不然會沒有題目 */
+const ltSet=l=>l>0&&all().filter(x=>!x.own&&lvOf(x)===l).length<10?[l-1,l]:[l,l];
+const ltTbl=n=>`<div class="ltT" role="table" aria-label="推薦難度門檻">${LTG.map(([a,b],l)=>`<div role="row" class="${n!=null&&ltRec(n)===l?'on':''}"><span role="cell">答對 ${a}～${b} 題</span><b role="cell">${LV[l]}</b><span role="cell">${n!=null&&ltRec(n)===l?'← 你答對 '+n+' 題':''}</span></div>`).join('')}</div>`;
+const ltTT=()=>ACHT.test_1?`25 題全對，送鑽石稱號 <span class="ttl ${titleCss('test_1')}">${esc(ACHT.test_1.name)}</span>`:'';
 const ltLast=()=>{const m=/^(\d{4}-\d\d-\d\d)\|([0-5]{5})$/.exec(String(st.lt||''));return m?{d:m[1],a:[...m[2]].map(Number)}:null},ltR=([a,b])=>a===b?LV[a]:`${LV[a]} ～ ${LV[b]}`;
 /* 出題：整份 25 題不會有同一個字，也沒有同音字。某個難度不夠 5 個時，先用候補名單，再用相鄰難度補滿 */
 function ltPick(){const used=new Set(),kf=x=>jaKey(x.w),G=[[],[],[],[],[]],out=[];for(const x of all())if(!x.own&&x.zh)G[lvOf(x)].push(x);
@@ -1399,12 +1405,12 @@ async function ltStart(){if(waitCloud())return;if(LT&&LT.load)return;const me=LT
   LT={qs:P.qs,sub:P.sub,i:0,p:null};window.scrollTo(0,0);render();speak(P.qs[0].w)}
 /* oi＝-1 是「不知道」 */
 function ltAns(oi){if(!LT||!LT.qs||LT.done||LT.p!=null)return;const g=LT,q=g.qs[g.i];g.p=oi;q.ok=oi===q.ans;render();setTimeout(()=>{if(LT!==g)return;g.p=null;if(g.i<g.qs.length-1){g.i++;render();speak(g.qs[g.i].w)}else ltDone()},q.ok?450:1100)}
-function ltDone(){const g=LT,a=[0,0,0,0,0];for(const q of g.qs)if(q.ok)a[q.l]++;g.done=1;g.a=a;g.r=ltRec(a);st.lt=today()+'|'+a.join('');st.nb={...(st.nb||{}),rg:1};save();window.scrollTo(0,0);render();if(!nbGot('rng'))nbClaim('rng')}
-const ltBar=a=>`<div class="ltB">${a.map((n,l)=>`<div><b>${LV[l]}</b><span class="goal"><i style="width:${n/LTN*100}%"></i></span><span>${n} / ${LTN}${n>=LTP?' ✅':''}</span></div>`).join('')}</div>`;
-function ltCardH(){const o=ltLast();return `<div class="rngbox"><b>🎯 個人難度測試</b><p class="note" style="margin:4px 0 8px">${o?`上次 ${o.d.slice(5).replace('-','/')}：推薦 <b>${ltR(ltRec(o.a))}</b>。`:'不知道該選哪個難度？'}共 25 題，約 3 分鐘，測完可以一鍵套用。${nbGot('rng')?'':'第一次完成送 💎10。'}</p><button type="button" class="pri" data-lt="go" style="width:100%;min-height:52px">${o?'再測一次':'開始測試'}</button></div>`}
+function ltDone(){const g=LT,a=[0,0,0,0,0];for(const q of g.qs)if(q.ok)a[q.l]++;g.done=1;g.a=a;g.n=ltSum(a);g.l=ltRec(g.n);g.r=ltSet(g.l);st.lt=today()+'|'+a.join('');if(g.n===25)st.ach={...(st.ach||{}),lt:1};st.nb={...(st.nb||{}),rg:1};save();window.scrollTo(0,0);render();if(!nbGot('rng'))nbClaim('rng');achCheck()}
+const ltBar=a=>`<div class="ltB">${a.map((n,l)=>`<div><b>${LV[l]}</b><span class="goal"><i style="width:${n/LTN*100}%"></i></span><span>${n} / ${LTN}</span></div>`).join('')}</div>`;
+function ltCardH(){const o=ltLast();return `<div class="rngbox"><b>🎯 個人難度測試</b><p class="note" style="margin:4px 0 8px">${o?`上次 ${o.d.slice(5).replace('-','/')}：答對 ${ltSum(o.a)} 題，推薦 <b>${LV[ltRec(ltSum(o.a))]}</b>。`:'不知道該選哪個難度？'}共 25 題，約 3 分鐘，測完可以一鍵套用。${nbGot('rng')?'':'第一次完成送 💎10。'}</p>${ltTbl(o?ltSum(o.a):null)}<p class="note" style="margin:0 0 8px">${ltTT()}</p><button type="button" class="pri" data-lt="go" style="width:100%;min-height:52px">${o?'再測一次':'開始測試'}</button></div>`}
 function vLT(){if(LT.load)return ldH('正在準備題目…');
-  if(LT.done){const [lo,hi]=LT.r,c=rng(),same=c[0]===lo&&c[1]===hi;return `<h2>🎯 測試結果</h2><div class="empty" style="padding-bottom:8px"><p class="note">推薦難度</p><div class="big">${ltR(LT.r)}</div><p>25 題答對 ${LT.a.reduce((x,y)=>x+y,0)} 題</p></div>${ltBar(LT.a)}
-    <p class="note">每個難度答對 ${LTP} 題以上算通過。推薦範圍會包含你剛好開始覺得難的難度。${LT.sub?`<br>「${LV[4]}」的正式單字還在整理，這次有 ${LT.sub} 題用罕見的${LV[3]}單字代替。`:''}</p>
+  if(LT.done){const [lo,hi]=LT.r,c=rng(),same=c[0]===lo&&c[1]===hi;return `<h2>🎯 測試結果</h2><div class="empty" style="padding-bottom:8px"><p class="note">推薦難度</p><div class="big">${LV[LT.l]}</div><p>25 題答對 <b>${LT.n}</b> 題</p>${LT.n===25&&ACHT.test_1?`<p>💠 全對！獲得鑽石稱號 <span class="ttl ${titleCss('test_1')}">${esc(ACHT.test_1.name)}</span></p>`:''}</div><b>推薦門檻（看總答對題數）</b>${ltTbl(LT.n)}<b>各難度答對數</b>${ltBar(LT.a)}
+    <p class="note">${LT.r[0]!==LT.r[1]?`「${LV[LT.l]}」的正式單字還不夠，套用時會連「${LV[LT.r[0]]}」一起選，才有題目。`:''}${LT.sub?`「${LV[4]}」的正式單字還在整理，這次有 ${LT.sub} 題用罕見的${LV[3]}單字代替。`:''}</p>
     <button type="button" class="pri" data-lt="set"${same?' disabled':''} style="width:100%;min-height:56px;font-size:18px">${same?`✓ 已經是 ${ltR(LT.r)}`:`套用 ${ltR(LT.r)}`}</button>
     <div class="row" style="margin-top:8px"><button type="button" data-lt="x" style="flex:1;min-height:48px">${same?'回任務':`維持目前的 ${ltR(c)}`}</button><button type="button" data-lt="go" style="flex:1;min-height:48px">再測一次</button></div>
     <details class="mbox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">查看 25 題的答案</summary><div class="list">${LT.qs.map(q=>{const y=q.y;return `<div class="it"><span style="color:${q.ok?'#1a9b3c':'#d23'}">${q.ok?'✓':'✗'}</span> <b>${esc(jaHd(y))}</b> <span class="note">${esc(jaNt(y))}</span> ${esc(y.zh)} <span class="note">${LV[q.l]}</span></div>`}).join('')}</div></details>`}
@@ -2100,19 +2106,32 @@ const TT={auto:['依等級自動',0],t1:['單字獵人',20],t2:['錯題終結者
 const frCls=f=>FR[f]?f:'fr0';
 /* 成就稱號（data/titles.json）：完成任務解鎖、不販售；銅 title-t1／銀 title-t2／金 title-t3。和商店稱號（TT）分開，st.achU 記錄已解鎖的 id */
 const ACHL=(()=>{const x=hxData('titles.json');return Array.isArray(x)?x.filter(t=>t&&t.id&&t.name&&t.req&&t.on!==false&&!TT[t.id]):[]})(),ACHT=Object.fromEntries(ACHL.map(t=>[t.id,t]));
-const ACHD={mastered:['📚 單字累積','熟練 {n} 個單字'],wrong_cleared:['📕 錯題克服','克服 {n} 個錯題'],login_streak:['🌙 作息堅持','連續學習 {n} 天（看最高紀錄）'],battle_wins:['⚔️ 對戰逆襲','對戰累計勝 {n} 場'],hard_clear:['🔥 難度挑戰','測驗關卡過關 {n} 次（一半以上是困難以上的字）'],hell_clear:['🔥 難度挑戰','測驗關卡過關 {n} 次（一半以上是地獄字）'],hell_perfect:['🔥 難度挑戰','測驗關卡全對 {n} 次（一半以上是地獄字）'],tag_pct:['🎯 檢定目標','「{t}」單字熟練 {n}%'],prof_stage:['🌱 熟練度','累計 {n} 個單字達到「{s}」'],nb_grad:['🎓 新手任務','完成 7 天新手任務（領取畢業大禮）'],dg_clear:['🏰 闖關通關','打贏「{z}」第 50 關'],dg_star:['⭐ 闖關滿星','「{z}」前 50 關全部三星（{n}★）'],rank_god:['🏆 排位積分賽','排位達到「天神」（大師排行前 10 名），換季後再保留 2 個賽季'],dg_perfect:['💠 隱藏稱號','前 50 關全部三星，共 {n} 關']};
+const ACHD={mastered:['📚 單字累積','熟練 {n} 個單字'],wrong_cleared:['📕 錯題克服','克服 {n} 個錯題'],login_streak:['🌙 作息堅持','連續學習 {n} 天（看最高紀錄）'],battle_wins:['⚔️ 對戰逆襲','對戰累計勝 {n} 場'],hard_clear:['🔥 難度挑戰','測驗關卡過關 {n} 次（一半以上是困難以上的字）'],hell_clear:['🔥 難度挑戰','測驗關卡過關 {n} 次（一半以上是地獄字）'],hell_perfect:['🔥 難度挑戰','測驗關卡全對 {n} 次（一半以上是地獄字）'],tag_pct:['🎯 檢定目標','「{t}」單字熟練 {n}%'],prof_stage:['🌱 熟練度','累計 {n} 個單字達到「{s}」'],nb_grad:['🎓 新手任務','完成 7 天新手任務（領取畢業大禮）'],dg_clear:['🏰 闖關通關','打贏「{z}」第 50 關'],dg_star:['⭐ 闖關滿星','「{z}」前 50 關全部三星（{n}★）'],rank_god:['🏆 排位積分賽','排位達到「天神」（大師排行前 10 名），換季後再保留 2 個賽季'],lt_perfect:['🎯 個人難度測試','個人難度測試 25 題全對'],dg_perfect:['💠 隱藏稱號','前 50 關全部三星，共 {n} 關']};
 const titleCss=t=>ACHT[t]&&/^title-t[1-4]$/.test(ACHT[t].css||'')?ACHT[t].css:'';
 const dgStr=(z,n)=>String(((st.dg||{}).s||{})[z]||'').slice(0,n||50);
 function achStat(){const A=st.ach||{},W=all(),tg={};
-  return {mastered:W.filter(x=>stOf(x.w)===2).length,wrong_cleared:st.wfixed||0,login_streak:Math.max(A.bestSk||0,streak()),battle_wins:A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length,hard_clear:A.hard||0,hell_clear:A.hell||0,hell_perfect:A.hellP||0,prof:(()=>{const M=new Set(Array.isArray(st.mset)?st.mset:[]),n=[0,0,0,0];for(const w in st.cards){const r=pfR(w,st.cards[w],M);for(let k=1;k<=r;k++)n[k]++}return n})(),
+  return {mastered:W.filter(x=>stOf(x.w)===2).length,wrong_cleared:st.wfixed||0,login_streak:Math.max(A.bestSk||0,streak()),battle_wins:A.bw!=null?A.bw:(st.btHist||[]).filter(x=>x.r==='win').length,hard_clear:A.hard||0,hell_clear:A.hell||0,hell_perfect:A.hellP||0,lt_perfect:A.lt||+/\|55555$/.test(String(st.lt||'')),prof:(()=>{const M=new Set(Array.isArray(st.mset)?st.mset:[]),n=[0,0,0,0];for(const w in st.cards){const r=pfR(w,st.cards[w],M);for(let k=1;k<=r;k++)n[k]++}return n})(),
     tag:t=>{if(tg[t]==null){const T=W.filter(x=>Array.isArray(x.tags)&&x.tags.includes(t));tg[t]=T.length?Math.floor(T.filter(x=>stOf(x.w)===2).length*100/T.length):0}return tg[t]}}}
 const achVal=(S,t)=>t.req.type==='tag_pct'?S.tag(t.req.tag):t.req.type==='prof_stage'?(S.prof[Math.max(1,Math.min(3,+t.req.stage||1))]||0):t.req.type==='nb_grad'?+nbGot('grad7'):t.req.type==='rank_god'?+!!(window.HX_RK&&HX_RK.godOk()):t.req.type==='dg_clear'?+(+dgStr(t.req.zone,50)[49]>0):t.req.type==='dg_star'?[...dgStr(t.req.zone,50)].reduce((a,x)=>a+(+x||0),0):t.req.type==='dg_perfect'?Object.keys((st.dg||{}).s||{}).reduce((a,z)=>a+[...dgStr(z,t.req.floors)].filter(x=>x==='3').length,0):(S[t.req.type]||0);
-function achCheck(quiet){if(!ACHL.length||!nick()||TESTQ)return;
-  if((st.achU||[]).includes('rank_1')&&window.HX_RK&&!HX_RK.godOk()){st.achU=st.achU.filter(x=>x!=='rank_1');if(st.eq.t==='rank_1')st.eq={...st.eq,t:'auto'};save();toast('「天神」稱號保留期已滿，再打進大師前 10 名就能拿回來')}
+function achCheck(){if(!ACHL.length||!nick()||TESTQ)return;if(!Array.isArray(st.achN))st.achN=[...(st.achU||[])];/* 加通知功能以前就有的稱號，不補跳 */
+  if((st.achU||[]).includes('rank_1')&&window.HX_RK&&!HX_RK.godOk()){st.achU=st.achU.filter(x=>x!=='rank_1');st.achN=st.achN.filter(x=>x!=='rank_1');if(st.eq.t==='rank_1')st.eq={...st.eq,t:'auto'};save();toast('「天神」稱號保留期已滿，再打進大師前 10 名就能拿回來')}
   const S=achStat(),U=new Set(st.achU||[]),A={...(st.ach||{})},nw=[];A.bestSk=Math.max(A.bestSk||0,S.login_streak);
   for(const t of ACHL)if(!U.has(t.id)&&achVal(S,t)>=t.req.count){U.add(t.id);nw.push(t)}
-  if(!nw.length&&A.bestSk===(st.ach||{}).bestSk)return;st.ach=A;st.achU=[...U];save();if(!quiet&&nw.length){toast(`🏅 解鎖稱號${nw.map(t=>`「${t.name}」`).join('')}！到「我的資料」換上`);for(const t of nw)if(t.tier>=4)pop('💠',`解鎖${t.hidden?'隱藏':'鑽石'}稱號「${t.name}」`,'最高榮譽！到「我的資料」換上')}}
-function achH(){if(!ACHL.length)return '';achCheck(true);const S=achStat(),U=new Set(st.achU||[]),G={};for(const t of ACHL){const g=(ACHD[t.req.type]||['🏅 其他'])[0];(G[g]=G[g]||[]).push(t)}
+  if(!nw.length&&A.bestSk===(st.ach||{}).bestSk)return;st.ach=A;st.achU=[...U];save();if(nw.length)ttlShow()}
+/* 稱號通知：任何途徑拿到的稱號都跳一次彈窗。st.achN＝已通知過的 id，st.achU 有、achN 沒有的就是還沒通知；
+   沒關掉彈窗就重新整理，下次會再跳。對戰、答題、劇情或其他視窗開著時先等，結束後才跳。等級稱號（TITLES）升級時放進 ttlLv */
+let ttlLv=[];
+const ttlTier={1:'🥉 銅牌稱號',2:'🥈 銀牌稱號',3:'🥇 金牌稱號',4:'💠 鑽石稱號'},ttlNew=()=>Array.isArray(st.achN)?ACHL.filter(t=>(st.achU||[]).includes(t.id)&&!st.achN.includes(t.id)):[];
+const achD=t=>(ACHD[t.req.type]||['','{n}'])[1].replace('{n}',t.req.count).replace('{t}',t.req.tag||'').replace('{z}',t.req.label||'').replace('{s}',PFN[+t.req.stage||1]||'');
+const ttlWait=()=>document.hidden||popOn||popHold()||(view==='battle'&&!!XB)||cloudLoading||!!cloudSession&&!cloudReady||!!document.querySelector('#main .lvTop')||[...document.querySelectorAll('[role=dialog],.cropbox')].some(e=>!e.hidden&&e.getClientRects().length);
+function ttlShow(){const L=ttlNew();if(!nick()||!L.length&&!ttlLv.length||$('ttlD')||ttlWait())return;const lv=ttlLv,on=L.map(t=>t.id),d=document.createElement('div');d.id='ttlD';d.className='hdet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','獲得新稱號');
+  const row=(k,n,css,tag,sub)=>`<div><span class="note">${tag}</span><span class="ttl ${css}">${esc(n)}</span><span class="note">${esc(sub)}</span><button type="button" data-ttlon="${esc(k)}" style="min-height:44px">換上這個稱號</button></div>`;
+  d.innerHTML=`<div class="hdb"><div style="text-align:center;font-size:52px;line-height:1.1" aria-hidden="true">🏅</div><h3 style="text-align:center;margin:6px 0 0">恭喜獲得新稱號！</h3><div class="ttlL">${L.map(t=>row(t.id,t.name,titleCss(t.id),ttlTier[t.tier]||'🏅 稱號',achD(t))).join('')}${lv.map(l=>row('auto',titleOf(l),'','🎉 等級稱號',`升到 Lv ${l}`)).join('')}</div><button type="button" class="pri" data-ttlok style="width:100%;min-height:52px">知道了</button></div>`;
+  const shut=()=>{removeEventListener('keydown',key,true);d.remove();ttlLv=ttlLv.filter(x=>!lv.includes(x));st.achN=[...new Set([...(st.achN||[]),...on])];save();render()},key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();shut()}else if(e.key!=='Tab'&&e.key!=='Enter')e.stopImmediatePropagation()};
+  d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ttlon],[data-ttlok]');if(!b)return;if(b.dataset.ttlon!=null){st.eq={...st.eq,t:b.dataset.ttlon};d.querySelectorAll('[data-ttlon]').forEach(x=>{x.disabled=x===b;x.textContent=x===b?'✓ 已換上':'換上這個稱號'});save();header();return}shut()});
+  addEventListener('keydown',key,true);document.body.appendChild(d);d.querySelector('[data-ttlok]').focus()}
+setInterval(ttlShow,1000);
+function achH(){if(!ACHL.length)return '';achCheck();const S=achStat(),U=new Set(st.achU||[]),G={};for(const t of ACHL){const g=(ACHD[t.req.type]||['🏅 其他'])[0];(G[g]=G[g]||[]).push(t)}
   return `<h3>🏅 成就稱號 <span class="note">已解鎖 ${ACHL.filter(t=>U.has(t.id)).length} / ${ACHL.length}・完成任務解鎖，不能用鑽石買</span></h3>${Object.entries(G).map(([g,L])=>`<div class="it" style="margin-bottom:8px"><b>${esc(g)}</b>${L.map(t=>{const v=achVal(S,t),ok=U.has(t.id);if(t.hidden&&!ok)return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)"><span class="ttl ${titleCss(t.id)}" style="filter:grayscale(1);opacity:.6">？？？</span><span class="note">❓ 最高榮譽，達成後才會揭曉</span></div>`;const on=st.eq.t===t.id,unit=t.req.type==='tag_pct'?'%':'',d=(ACHD[t.req.type]||['','{n}'])[1].replace('{n}',t.req.count).replace('{t}',t.req.tag||'').replace('{z}',t.req.label||'').replace('{s}',PFN[+t.req.stage||1]||''),pct=Math.min(100,Math.round(v*100/t.req.count));
     return `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px dashed rgba(0,0,0,.12)"><span style="min-width:0;flex:1"><span class="ttl ${titleCss(t.id)}"${ok?'':' style="filter:grayscale(1);opacity:.55"'}>${esc(t.name)}</span> <span class="note">${esc(d)}・${ok?'✅ 已解鎖':`${Math.min(v,t.req.count)}${unit} / ${t.req.count}${unit}`}</span>${ok?'':`<span style="display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.1);margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:#1976d2"></i></span>`}</span>${ok?`<button type="button" data-acht="${esc(t.id)}"${on?' class="on"':''}>${on?'卸下':'換上'}</button>`:''}</div>`}).join('')}</div>`).join('')}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-acht]');if(!b)return;const t=ACHT[b.dataset.acht];if(!t||!(st.achU||[]).includes(t.id))return;const off=st.eq.t===t.id;st.eq={...st.eq,t:off?'auto':t.id};save();render();toast(off?'已卸下稱號，改回依等級自動':`已換上稱號「${t.name}」`)});
@@ -2631,8 +2650,10 @@ function cloudMergeState(remote,local,options={}){
   /* 收禮紀錄依禮物 id 合併；任一台裝置發過（paid）就算發過，不會重複發 */
   if(r.fgIn||l.fgIn){const M=new Map();for(const x of [...(r.fgIn||[]),...(l.fgIn||[])]){if(!x||x.id==null)continue;const o=M.get(x.id);M.set(x.id,o?{...o,...x,paid:o.paid!==false||x.paid!==false}:{...x})}m.fgIn=fgTrim([...M.values()].sort((x,y)=>(Number(y.id)||0)-(Number(x.id)||0)))}
   if((r.dg||l.dg)&&window.HX_DG)m.dg=HX_DG.merge(r.dg,l.dg);
+  /* 稱號通知：還沒有 achN 的舊存檔，已解鎖的都當成通知過 */
+  {const N=x=>Array.isArray(x.achN)?x.achN:x.achU||[];m.achN=[...new Set([...N(r),...N(l)])]}
   if((r.rk||l.rk)&&window.HX_RK)m.rk=HX_RK.merge(r.rk,l.rk);/* 排位積分會加會減，取最後打的那一邊 */
-  if(window.HX_RK&&Array.isArray(m.achU)&&m.achU.includes('rank_1')&&!HX_RK.godOk(m.ach||{})){m.achU=m.achU.filter(x=>x!=='rank_1');if(m.eq&&m.eq.t==='rank_1')m.eq={...m.eq,t:'auto'}}/* 天神到期：另一台還沒收回也不會加回來 */
+  if(window.HX_RK&&Array.isArray(m.achU)&&m.achU.includes('rank_1')&&!HX_RK.godOk(m.ach||{})){m.achU=m.achU.filter(x=>x!=='rank_1');m.achN=m.achN.filter(x=>x!=='rank_1');if(m.eq&&m.eq.t==='rank_1')m.eq={...m.eq,t:'auto'}}/* 天神到期：另一台還沒收回也不會加回來 */
   /* 每日任務已領取：不同天只留較新的那一天，昨天領過的才不會算進今天；對戰紀錄：新的排前面，留 10 場 */
   if(r.qDia&&l.qDia&&r.qDia.d!==l.qDia.d)m.qDia=clone(r.qDia.d>l.qDia.d?r.qDia:l.qDia);
   if(Array.isArray(m.btHist))m.btHist=m.btHist.filter(x=>x&&x.t).sort((x,y)=>String(y.t).localeCompare(String(x.t))).slice(0,10);

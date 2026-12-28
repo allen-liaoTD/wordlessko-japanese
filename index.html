@@ -1390,8 +1390,6 @@ const LTN=5;   /* 每個難度幾題 */
 const LTG=[[0,6],[7,13],[14,18],[19,21],[22,25]];
 let ltHC=null;       /* 正式的「地獄」字不夠時的候補名單（data/hell-candidates.json，只有測試會用，不會改字庫） */
 const ltSum=a=>a.reduce((x,y)=>x+y,0),ltRec=n=>LTG.findIndex(g=>n<=g[1]);
-/* 套用時就只選推薦的那個難度；那個難度的正式單字不到 10 個時，連下一級一起選，不然會沒有題目 */
-const ltSet=l=>l>0&&all().filter(x=>!x.own&&lvOf(x)===l).length<10?[l-1,l]:[l,l];
 const ltTbl=n=>`<div class="ltT" role="table" aria-label="推薦難度門檻">${LTG.map(([a,b],l)=>`<div role="row" class="${n!=null&&ltRec(n)===l?'on':''}"><span role="cell">答對 ${a}～${b} 題</span><b role="cell">${LV[l]}</b><span role="cell">${n!=null&&ltRec(n)===l?'← 你答對 '+n+' 題':''}</span></div>`).join('')}</div>`;
 const ltTT=()=>ACHT.test_1?`25 題全對，送鑽石稱號 <span class="ttl ${titleCss('test_1')}">${esc(ACHT.test_1.name)}</span>`:'';
 const ltLast=()=>{const m=/^(\d{4}-\d\d-\d\d)\|([0-5]{5})$/.exec(String(st.lt||''));return m?{d:m[1],a:[...m[2]].map(Number)}:null},ltR=([a,b])=>a===b?LV[a]:`${LV[a]} ～ ${LV[b]}`;
@@ -1408,12 +1406,12 @@ async function ltStart(){if(waitCloud())return;if(LT&&LT.load)return;const me=LT
   LT={qs:P.qs,sub:P.sub,i:0,p:null};window.scrollTo(0,0);render();speak(P.qs[0].w)}
 /* oi＝-1 是「不知道」 */
 function ltAns(oi){if(!LT||!LT.qs||LT.done||LT.p!=null)return;const g=LT,q=g.qs[g.i];g.p=oi;q.ok=oi===q.ans;render();setTimeout(()=>{if(LT!==g)return;g.p=null;if(g.i<g.qs.length-1){g.i++;render();speak(g.qs[g.i].w)}else ltDone()},q.ok?450:1100)}
-function ltDone(){const g=LT,a=[0,0,0,0,0];for(const q of g.qs)if(q.ok)a[q.l]++;g.done=1;g.a=a;g.n=ltSum(a);g.l=ltRec(g.n);g.r=ltSet(g.l);st.lt=today()+'|'+a.join('');if(g.n===25)st.ach={...(st.ach||{}),lt:1};st.nb={...(st.nb||{}),rg:1};save();window.scrollTo(0,0);render();if(!nbGot('rng'))nbClaim('rng');achCheck()}
+function ltDone(){const g=LT,a=[0,0,0,0,0];for(const q of g.qs)if(q.ok)a[q.l]++;g.done=1;g.a=a;g.n=ltSum(a);g.l=ltRec(g.n);g.r=[g.l,g.l];/* 套用時只選推薦的那一個難度 */st.lt=today()+'|'+a.join('');if(g.n===25)st.ach={...(st.ach||{}),lt:1};st.nb={...(st.nb||{}),rg:1};save();window.scrollTo(0,0);render();if(!nbGot('rng'))nbClaim('rng');achCheck()}
 const ltBar=a=>`<div class="ltB">${a.map((n,l)=>`<div><b>${LV[l]}</b><span class="goal"><i style="width:${n/LTN*100}%"></i></span><span>${n} / ${LTN}</span></div>`).join('')}</div>`;
 function ltCardH(){const o=ltLast();return `<div class="rngbox"><b>🎯 個人難度測試</b><p class="note" style="margin:4px 0 8px">${o?`上次 ${o.d.slice(5).replace('-','/')}：答對 ${ltSum(o.a)} 題，推薦 <b>${LV[ltRec(ltSum(o.a))]}</b>。`:'不知道該選哪個難度？'}共 25 題，約 3 分鐘，測完可以一鍵套用。${nbGot('rng')?'':'第一次完成送 💎10。'}</p>${ltTbl(o?ltSum(o.a):null)}<p class="note" style="margin:0 0 8px">${ltTT()}</p><button type="button" class="pri" data-lt="go" style="width:100%;min-height:52px">${o?'再測一次':'開始測試'}</button></div>`}
 function vLT(){if(LT.load)return ldH('正在準備題目…');
   if(LT.done){const [lo,hi]=LT.r,c=rng(),same=c[0]===lo&&c[1]===hi;return `<h2>🎯 測試結果</h2><div class="empty" style="padding-bottom:8px"><p class="note">推薦難度</p><div class="big">${LV[LT.l]}</div><p>25 題答對 <b>${LT.n}</b> 題</p>${LT.n===25&&ACHT.test_1?`<p>💠 全對！獲得鑽石稱號 <span class="ttl ${titleCss('test_1')}">${esc(ACHT.test_1.name)}</span></p>`:''}</div><b>推薦門檻（看總答對題數）</b>${ltTbl(LT.n)}<b>各難度答對數</b>${ltBar(LT.a)}
-    <p class="note">${LT.r[0]!==LT.r[1]?`「${LV[LT.l]}」的正式單字還不夠，套用時會連「${LV[LT.r[0]]}」一起選，才有題目。`:''}${LT.sub?`「${LV[4]}」的正式單字還在整理，這次有 ${LT.sub} 題用罕見的${LV[3]}單字代替。`:''}</p>
+    <p class="note">${LT.sub?`「${LV[4]}」的單字還沒載入完成，這次有 ${LT.sub} 題用罕見的${LV[3]}單字代替。`:''}</p>
     <button type="button" class="pri" data-lt="set"${same?' disabled':''} style="width:100%;min-height:56px;font-size:18px">${same?`✓ 已經是 ${ltR(LT.r)}`:`套用 ${ltR(LT.r)}`}</button>
     <div class="row" style="margin-top:8px"><button type="button" data-lt="x" style="flex:1;min-height:48px">${same?'回任務':`維持目前的 ${ltR(c)}`}</button><button type="button" data-lt="go" style="flex:1;min-height:48px">再測一次</button></div>
     <details class="mbox" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">查看 25 題的答案</summary><div class="list">${LT.qs.map(q=>{const y=q.y;return `<div class="it"><span style="color:${q.ok?'#1a9b3c':'#d23'}">${q.ok?'✓':'✗'}</span> <b>${esc(jaHd(y))}</b> <span class="note">${esc(jaNt(y))}</span> ${esc(y.zh)} <span class="note">${LV[q.l]}</span></div>`}).join('')}</div></details>`}

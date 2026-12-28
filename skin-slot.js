@@ -19,7 +19,7 @@ const CFG = {
     { id: 'ehero', p: 15, rar: 'epic', name: '史詩角色（優先未擁有）' },
     { id: 'e5', p: 50, rar: 'epic', name: '史詩體驗卡／造型碎片 ×5' },
     { id: 'sf', p: 293, rar: 'common', name: '造型碎片 ×2／×1' },
-    { id: 'rv', p: 30, rar: 'rare', name: '復活卡（排位賽輸了免扣分）' },   // 3.0% 從造型碎片扣；發卡交給排位那邊（REVIVE），還沒接上時改發造型碎片
+    { id: 'rv', p: 30, rar: 'rare', name: '復活卡（排位賽輸了免扣分）' },   // 3.0% 從造型碎片扣；發卡交給排位那邊（HX_RK.addCard）
     { id: 'hf', p: 120, rar: 'rare', name: '角色碎片（傳說 ×3／史詩 ×5）' },
     { id: 'ticket', p: 150, rar: 'common', name: '抽獎券 ×1～×2' },
     { id: 'pack', p: 150, rar: 'rare', name: 'PvE 補給包（經驗／藥水）' },
@@ -46,8 +46,8 @@ const has = id => (/^h\d+$/.test(id) ? C().owns(id) : K().own(id)) || B().has(id
 const heroes = t => (HX_GACHA.tier(t) || []).filter(h => C().heroName(h) !== h);
 const face = (id, s) => K().svg(K().items()[id].hk || K().cur(), id, s || 'idle');
 const addDia = n => { const s = A().st(); s.dia = (s.dia || 0) + n; };
-/* 復活卡：存檔欄位由排位賽（ranked.js）決定，這裡只呼叫它的發卡函式；還沒有這個函式時，這一列改發造型碎片 */
-const REVIVE = () => window.HX_RK && typeof HX_RK.addRevive === 'function' ? HX_RK.addRevive : null;
+/* 復活卡：存在排位賽的 st.rv = { g 累計獲得, u 累計用掉 }（ranked.js），這裡只呼叫它的 HX_RK.addCard(張數)，之後照平常存檔 */
+const REVIVE = () => window.HX_RK && typeof HX_RK.addCard === 'function' ? HX_RK.addCard : null;
 
 /* 發 n 片碎片：放進還沒集滿的造型，滿了換下一套；都沒地方放才換鑽石 */
 function shards(n) { const got = {}; let d = 0;
@@ -165,7 +165,7 @@ function html() {
     return `<button type="button" class="sl-c" ${ok ? `data-slc="${k}"` : b ? 'data-v="bag"' : 'aria-disabled="true"'}${o ? ' disabled' : ''}><span class="ic">${face(k)}</span><b>${e(I[k].name)}</b><small>${I[k].shared ? '🎁 買 1 送全角色' : e(K().who(I[k].hk)) + (K().hero(I[k].hk) ? '' : '（未擁有）')}</small>${o ? '<em class="own">✓ 已擁有</em>' : b ? '<em class="ok">🎒 在背包，去使用</em>' : ok ? '<em class="ok">✨ 點我合成</em>' : `<span class="skf"><i style="width:${h / need() * 100}%"></i></span><em>${h} / ${need()}</em>`}</button>`; }).join('')}</div>
   <p class="gc-sub" style="opacity:1">專屬造型要先擁有那隻角色才能穿。</p>
   <details class="gc-rates"><summary>機率與規則 ▾</summary><table>${CFG.items.map(x => `<tr><td>${e(x.name)}</td><td>${(x.p / 10).toFixed(1)}%</td></tr>`).join('')}<tr><td><b>總和</b></td><td><b>${(tot / 10).toFixed(1)}%</b></td></tr></table>
-  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分${REVIVE() ? '' : '（排位還沒開放使用前，這一列先改發造型碎片）'}<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：大獎（傳說）金色 Lucky 7 三連線、中獎（史詩、稀有）左邊 2 格相同、小獎 3 格不同<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
+  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：大獎（傳說）金色 Lucky 7 三連線、中獎（史詩、稀有）左邊 2 格相同、小獎 3 格不同<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
 
 document.addEventListener('click', ev => { if (op && ev.target.closest && ev.target.closest('#gcModal')) { tap(); return; }
   const t = ev.target.closest && ev.target.closest('[data-sl],[data-slp],[data-slc],#slot.go'); if (!t || !C()) return; const D = t.dataset;

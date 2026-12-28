@@ -28,6 +28,9 @@ button{font:inherit;cursor:pointer}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
 .btn.bad{color:var(--bad);border-color:#f3c7c7}
 .btn:disabled{opacity:.5}
+.lvR{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.lvR .btn{padding:6px 2px;min-width:0;line-height:1.2}.lvR .btn small{display:block;font-size:12px;font-weight:400}
+.lvR .btn[aria-pressed=true]{border:2px solid var(--pri);color:var(--pri);font-weight:700}
+#tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:12px;background:#1f2937;color:#fff;box-shadow:0 4px 16px #0005}#tip.no{background:#991b1b}#tip .btn{min-height:40px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:700;margin:10px 0 0}
 .chk input{width:20px;min-height:20px;flex:0 0 auto}
@@ -113,6 +116,7 @@ function bind(){
   on('woDel','click',()=>woDelete());
   document.querySelectorAll('[data-wrf]').forEach(b=>b.onclick=()=>wrFix(b.dataset.wrf));
   document.querySelectorAll('[data-wrr]').forEach(b=>b.onclick=()=>wrResolve(b.dataset.wrr,'removed'));
+  document.querySelectorAll('[data-wrl]').forEach(b=>b.onclick=()=>wrSetLv(b.dataset.w,+b.dataset.wrl));
   document.querySelectorAll('[data-wrn]').forEach(b=>b.onclick=()=>wrResolve(b.dataset.wrn,'dismissed'));
   on('wrReload','click',()=>{WR=null;renderTab()});
   document.querySelectorAll('[data-wo-pick]').forEach(b=>b.onclick=()=>{ST.woEdit={w:b.dataset.woPick};renderTab()});
@@ -187,7 +191,7 @@ const FILES=['words_n5.json','words_n4.json','words_n3.json','words_n2.json','wo
 async function loadWords(){if(ST.words){woSearch();renderTab();return}ST.wordErr='';const out=[],seen=new Set();
   for(const f of FILES){try{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)continue;const j=await r.json();for(const w of j.words||[]){const k=String(w.w).toLowerCase();if(!k||seen.has(k))continue;seen.add(k);out.push(w)}}catch(e){}}
   ST.words=out;if(!out.length)ST.wordErr='讀不到 data/*.json 字庫';await woLoadOv();woSearch();renderTab()}
-async function woLoadOv(){const {data,error}=await sb.from('word_overrides_ja').select('*').limit(5000);if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
+async function woLoadOv(){let data=[],error=null;for(let i=0;i<20000;i+=1000){/* 資料庫一次最多回 1000 筆 */const r=await sb.from('word_overrides_ja').select('*').order('w').range(i,i+999);if(r.error){error=r.error;break}data.push(...(r.data||[]));if((r.data||[]).length<1000)break}if(error){ST.wordErr='讀取覆寫失敗：'+error.message;return}WO_CACHE={};WO_DIS={};for(const o of data||[]){WO_CACHE[String(o.w).toLowerCase()]=o;WO_DIS[String(o.w).toLowerCase()]=o.disabled}}
 function woSearch(){const q=ST.woQ.trim().toLowerCase();if(!q){WIDX=[];return}
   const a=[];for(const w of ST.words){if(a.length>=30)break;if(String(w.w).toLowerCase().includes(q)||String(w.zh||'').includes(ST.woQ.trim()))a.push(w)}WIDX=a}
 function woH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeout(()=>{loadWords.on=0;loadWords()},0)}
@@ -252,6 +256,11 @@ function wrTab(){if(WR&&!WR.err)PEND.wo=wrGroups().length;pendPaint();if(ST.tab=
 function wrGroups(){const m=new Map();for(const r of WR?WR.rows:[]){if(!m.has(r.w))m.set(r.w,[]);m.get(r.w).push(r)}return [...m].map(([w,L])=>({w,L})).sort((a,b)=>b.L.length-a.L.length)}
 const wrWord=w=>(ST.words||[]).find(x=>String(x.w).toLowerCase()===String(w).toLowerCase());
 function wrOrig(w){const x=wrWord(w);return x?`<p class="note">原字庫：${esc(x.pos||'')} ${esc(x.zh||'')}・${WLV[x.lv]||'未分級'}${x.ex?`<br>${esc(x.ex)}${x.exz?`<br>${esc(x.exz)}`:''}`:''}</p>`:''}
+/* 5 個難度按鈕（回報、地獄候選共用）：框起來的是目前難度；at 是點下去要用的 data 屬性名 */
+const lvBtns=(at,w,cur,off,mark)=>`<div class="lvR" role="group" aria-label="把 ${esc(w)} 改成哪個難度">${WLV.map((n,i)=>`<button class="btn" type="button" data-${at}="${i}" data-w="${esc(w)}" aria-pressed="${i===cur}"${off?' disabled':''}>${n}${i===cur?`<small>${mark||'目前'}</small>`:''}</button>`).join('')}</div>`;
+/* 畫面下方的短訊息：處理一長串時不用捲回最上面看結果；undo 給了就多一顆「復原」 */
+function tip(m,undo){let t=$('tip');if(!t){t=document.createElement('div');t.id='tip';t.setAttribute('role','status');document.body.append(t)}clearTimeout(tip.t);t.className=m[0]==='✗'?'no':'';t.textContent=m;
+  if(undo){const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='復原';b.onclick=()=>{t.remove();undo()};t.append(b)}tip.t=setTimeout(()=>t.remove(),undo||t.className?8000:4000)}
 function wrH(){if(!WR&&!wrLoad.on){wrLoad.on=1;setTimeout(()=>{wrLoad.on=0;wrLoad()},0)}
   const head=n=>`<div class="card"><h3>🚩 待審單字回報${n}</h3>`;
   if(!WR)return head('')+'<p class="note">讀取中…</p></div>';
@@ -262,21 +271,30 @@ function wrH(){if(!WR&&!wrLoad.on){wrLoad.on=1;setTimeout(()=>{wrLoad.on=0;wrLoa
     return `<div class="it"><b style="font-size:18px">${esc(r.w_show||w)}</b> <span class="note">${esc(r.pos||'')} ${esc(r.zh||'')}${r.lv!=null?'・'+WLV[r.lv]:''}</span>${o&&o.disabled?' <span class="pill new">已下架</span>':''}${ST.words&&!x?' <span class="pill">字庫沒有這個字</span>':''}
     <div style="margin-top:4px">${Object.keys(WRK).filter(k=>c[k]).map(k=>`<span class="pill new">${WRK[k]} ${c[k]}</span>`).join(' ')} <span class="note">最近 ${esc(new Date(r.created_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span></div>
     ${notes.map(y=>`<p class="note">「${esc(y.note)}」</p>`).join('')}
-    <div class="row"><button class="btn pri" type="button" data-wrf="${esc(w)}"${x||!ST.words?'':' disabled'}>修改並結案</button><button class="btn bad" type="button" data-wrr="${esc(w)}"${x||!ST.words?'':' disabled'}>全服下架</button><button class="btn" type="button" data-wrn="${esc(w)}">不處理，結案</button></div></div>`}).join('')}${G.length>60?`<p class="note">先顯示回報最多的 60 個字，處理完會接著出現。</p>`:''}</div>`}
+    ${c.level?`<p class="note" style="margin:8px 0 0">點一個難度就直接改好並結案：</p>`+lvBtns('wrl',w,o?.lv??x?.lv,!x):''}
+    <div class="row"><button class="btn${c.level?'':' pri'}" type="button" data-wrf="${esc(w)}"${x||!ST.words?'':' disabled'}>修改並結案</button><button class="btn bad" type="button" data-wrr="${esc(w)}"${x||!ST.words?'':' disabled'}>全服下架</button><button class="btn" type="button" data-wrn="${esc(w)}">不處理，結案</button></div></div>`}).join('')}${G.length>60?`<p class="note">先顯示回報最多的 60 個字，處理完會接著出現。</p>`:''}</div>`}
 function wrFix(w){const o=WO_CACHE[w]||{},x=wrWord(w),r=[...WR.rows].reverse().find(y=>y.w===w)||{};
   ST.woEdit={w:x?x.w:w,wDisp:o.w_display||(x?x.w:w),pos:o.pos??x?.pos??'',zh:o.zh??x?.zh??r.zh??'',ex:o.ex??x?.ex??'',exz:o.exz??x?.exz??'',tags:(o.tags||[]).join('，'),disabled:!!o.disabled,lv:o.lv??'',has:!!o.w,rep:1};ST.msg='';renderTab();
   const f=$('woForm');if(f)f.scrollIntoView({block:'start'})}
 const wrErr=m=>/does not exist|schema cache|PGRST20|column/i.test(m)?'請先在 Supabase SQL Editor 執行 supabase-word-reports.sql（'+m+'）':m;
 async function wrClose(w,act){const {data,error}=await sb.rpc('admin_resolve_word_report',{p_lang:WR_LANG,p_w:w,p_action:act});if(error)throw new Error((act==='fixed'?'單字已存好，但回報沒有結案：':'')+wrErr(error.message));WR=null;return data}
 async function wrLevel(w,lv){const {data,error}=await sb.from('word_overrides_ja').update({lv,updated_at:new Date().toISOString()}).eq('w',w).select('lv').maybeSingle();if(error)throw new Error('難度沒有存到：'+wrErr(error.message));if(!data)throw new Error('難度沒有存到（可能沒有管理員權限）');return data.lv}
+/* 難度問題：點一下就改難度＋結案；只寫難度，不碰中文、例句。資料庫是整個字一起結案，所以還有別類回報時先問 */
+async function wrSetLv(w,lv){if(ST.busy)return;const L=WR.rows.filter(y=>y.w===w),n=L.filter(y=>y.kind!=='level').length,cur=WO_CACHE[w]?.lv??wrWord(w)?.lv,nm=L.at(-1)?.w_show||w;
+  if(n&&!confirm(`「${nm}」還有 ${n} 筆其他問題的回報，改難度會一起結案。確定？`))return;
+  ST.busy=true;ST.msg='';let m;document.querySelectorAll('[data-wrl]').forEach(b=>b.disabled=true);
+  try{if(lv!==cur){const {data,error}=await sb.from('word_overrides_ja').upsert([{w,lv,updated_at:new Date().toISOString()}],{onConflict:'w'}).select('*');if(error)throw new Error('難度沒有存到：'+wrErr(error.message));if(!data||!data.length)throw new Error('難度沒有存到（請確認用管理員帳號登入）');WO_CACHE[w]=data[0];WO_DIS[w]=data[0].disabled}
+    const keep=WR.rows.filter(y=>y.w!==w);await wrClose(w,lv===cur?'dismissed':'fixed');WR={err:'',rows:keep}/* 不重讀整張表，畫面才不會跳回最上面 */;m=lv===cur?`✓ 「${nm}」維持${WLV[lv]}，已結案`:`✓ 「${nm}」${WLV[cur]||'未分級'} → ${WLV[lv]}，已結案`}
+  catch(e){m='✗ '+(e.message||e)}
+  ST.busy=false;const y=scrollY;wrTab();scrollTo(0,y);tip(m)}
 async function wrResolve(w,act){if(ST.busy)return;if(act==='removed'&&!confirm(`確定把「${w}」全服下架？所有玩家重整後都不會再抽到。`))return;
   ST.busy=true;try{await wrClose(w,act);ST.msg=act==='removed'?`✓ 已全服下架「${w}」並結案（要恢復：搜尋這個字，取消勾選「停用」）`:`✓ 「${w}」已結案，單字沒有改`}catch(e){ST.msg='✗ '+(e.message||e)}
   ST.busy=false;await woLoadOv();wrTab()}
 
 /* ---------- 角色上／下架（hero_overrides：所有人可讀、僅 admin 可寫；走 SECURITY DEFINER 函式） ---------- */
 let HERO=null;
-const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:2,max_atk:16,awaken_combo:4,wrong_self_stun_sec:5}};
-const HERO_BUILTIN={h12:{name:'洛倫',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
+const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:4,max_atk:16,awaken_combo:3,wrong_self_stun_sec:3}};
+const HERO_BUILTIN={h12:{name:'洛倫',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。被動「連擊」：連續答對，傷害 4 → 8 → 16；連對 3 題就覺醒，免疫控制（冰凍、封印、櫻花遮眼），受到的傷害減 20%；答錯傷害重置並定身 3 秒，定身期間也減傷 20%。藥水：回血後立刻覺醒',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
 async function heroLoad(){const out={list:[],err:''};
   try{const r=await fetch('data/heroes.json',{cache:'no-cache'});const j=r.ok?await r.json():{};for(const [id,v] of Object.entries(j||{}))out.list.push({id,name:(v&&v.name)||id,json:v})}catch(e){out.err='讀不到 data/heroes.json：'+e.message}
   if(!out.list.some(x=>x.id==='h12'))out.list.push({id:'h12',name:'洛倫',json:null,builtin:1});

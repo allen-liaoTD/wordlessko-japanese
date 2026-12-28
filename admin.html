@@ -275,8 +275,8 @@ async function wrResolve(w,act){if(ST.busy)return;if(act==='removed'&&!confirm(`
 
 /* ---------- 角色上／下架（hero_overrides：所有人可讀、僅 admin 可寫；走 SECURITY DEFINER 函式） ---------- */
 let HERO=null;
-const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:2,max_atk:16,awaken_combo:4,wrong_self_stun_sec:5}};
-const HERO_BUILTIN={h12:{name:'洛倫',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。覺醒：免疫控制（冰凍、封印、櫻花遮眼）',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
+const HERO_SKILL_DEF={h12:{type:'combo_awaken',value:4,max_atk:16,awaken_combo:3,wrong_self_stun_sec:3}};
+const HERO_BUILTIN={h12:{name:'洛倫',desc:'穿酒紅禮服的玫瑰劍士，手拿金色護手細劍。被動「連擊」：連續答對，傷害 4 → 8 → 16；連對 3 題就覺醒，免疫控制（冰凍、封印、櫻花遮眼），受到的傷害減 20%；答錯傷害重置並定身 3 秒，定身期間也減傷 20%。藥水：回血後立刻覺醒',price:220,style:{c1:'#be123c',c2:'#fde68a',hair:'#2b1a2f',cape:'#7f1d1d',em:'#fbbf24',acc:'rose'}}};
 async function heroLoad(){const out={list:[],err:''};
   try{const r=await fetch('data/heroes.json',{cache:'no-cache'});const j=r.ok?await r.json():{};for(const [id,v] of Object.entries(j||{}))out.list.push({id,name:(v&&v.name)||id,json:v})}catch(e){out.err='讀不到 data/heroes.json：'+e.message}
   if(!out.list.some(x=>x.id==='h12'))out.list.push({id:'h12',name:'洛倫',json:null,builtin:1});

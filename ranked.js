@@ -73,9 +73,9 @@ function card() {
   <div class="rkP"><b>${r.p}</b> 分<span class="note">${r.w + r.l ? `${r.w} 勝 ${r.l} 敗` : '本季還沒打過'}${nx ? `・再 ${nx.min - r.p} 分升${nx.n}` : ''}</span></div>
   <div class="rkBar" aria-hidden="true"><i style="width:${pc}%"></i></div>
   <p class="note">🛡️ 復活卡 <b>${cards()}</b> 張・本賽季到 ${seasonEnd(r.s)}${r.last ? `<br>上一季結束時 ${r.last.p} 分` : ''}</p>
-  <button type="button" class="pri" data-rk="go">開始排位</button><p class="note">這個段位出「${rgT(t)}」的題目，不用自己調難度。${t.ai ? '先找真人，18 秒沒有人就跟電腦打。' : '大師段位只能跟真人打。'}中途離開算輸。</p>
+  <button type="button" class="pri" data-rk="go">開始排位</button><p class="note">這個段位出「${rgT(t)}」的題目，每個難度機率一樣，不用自己調。${t.ai ? '先找真人，18 秒沒有人就跟電腦打。' : '大師段位只能跟真人打。'}中途離開算輸。</p>
   <details><summary>段位、加減分和復活卡 ▾</summary><table>${TIERS.map((x, k) => `<tr><td>${badge(x.min)}</td><td>${x.min}${TIERS[k + 1] ? '–' + (TIERS[k + 1].min - 1) : '+'}</td><td>${x.ai ? '出「' + rgT(x) + '」' : '只限真人'}</td></tr>`).join('')}
-  <tr><td>${badge(HONOR, 100)}</td><td colspan="2">大師排行前 100 名</td></tr><tr><td>${badge(HONOR, 1)}</td><td colspan="2">大師排行前 10 名，送鑽石稱號</td></tr></table>
+  <tr><td>${badge(HONOR, 100)}</td><td colspan="2">大師排行前 100 名</td></tr><tr><td>${badge(HONOR, 1)}</td><td colspan="2">大師排行前 10 名，送鑽石稱號（換季後再保留 2 季）</td></tr></table>
   <p class="note">贏 +10、輸 −9。對手分數比你高：贏多 1 分、輸少 1 分；對手段位比你高：贏多 2 分、輸少 2 分。<br>升上新段位就保底，不會再掉回去。<br>🛡️ 復活卡：輸的時候可以用 1 張，這場不扣分。每提升 100 分送 1 張（同一季每一檔送一次）。<br>賽季：每 2 個月一季，新賽季從 1000 分重新開始，復活卡會保留。</p></details></section>`;
 }
 /* 電腦對手：強度照段位，分數在你上下 60 分 */
@@ -136,13 +136,16 @@ function resume() {
   const r = write(false, x.foe, rec()); o.save(); o.render(); o.toast(`上一場排位沒打完，算輸：${r.d ? '−' + -r.d + ' 分，' : ''}現在 ${r.p} 分`); setTimeout(() => ask(r), 500);
 }
 /* 以前就超過 1100 分的人，補送這一季的復活卡 */
-function boot() { if (o.wait()) { setTimeout(boot, 2500); return; } resume(); const n = claim(); if (n) { o.save(); o.toast(`🛡️ 排位積分獎勵：得到 ${n} 張復活卡`); } }
+function boot() { if (o.wait()) { setTimeout(boot, 2500); return; } resume(); o.ach(); const n = claim(); if (n) { o.save(); o.toast(`🛡️ 排位積分獎勵：得到 ${n} 張復活卡`); } }
 
 /* ---------- 大師排行名次（榮耀、天神） ---------- */
-/* 名次由伺服器算；前 10 名解鎖鑽石稱號「天神」，拿到後不會收回 */
+/* 名次由伺服器算；前 10 名解鎖鑽石稱號「天神」，保留期見 godOk */
+const sIdx = s => Math.floor(s / 100) * 6 + s % 100 / 2;
+/* st.ach.god＝最近一次打進前 10 名的賽季；那一季結束後再保留 2 個賽季 */
+const godOk = a => { if (!a && !o) return false; const g = +(a || o.st().ach || {}).god || 0; return !!g && sIdx(season()) - sIdx(g > 1 ? g : FIRST) <= 2; };
 function rank(n) {
-  honor = n > 0 && pts() >= HONOR ? n : 0; if (!honor || honor > GOD || (o.st().ach || {}).god) return;
-  o.st().ach = { ...o.st().ach, god: 1 }; o.save(); o.ach();
+  honor = n > 0 && pts() >= HONOR ? n : 0; if (!honor || honor > GOD || (o.st().ach || {}).god === season()) return;
+  o.st().ach = { ...o.st().ach, god: season() }; o.save(); o.ach();
 }
 async function check() {
   const c = o.cloud(); if (!c || pts() < HONOR || Date.now() - asked < 5000) return; asked = Date.now();
@@ -159,5 +162,5 @@ const cols = () => colOk() ? { rank_season: played() ? season() : null, rank_pts
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rk]'); if (!b || !o) return; o.go(); });
 function init(x) { o = x; setTimeout(boot, 1500); setTimeout(function f() { if (o.wait()) setTimeout(f, 4000); else check(); }, 6000); }
-window.HX_RK = { init, TIERS, tier, idx, delta, next, pts, merge, stars, badge, card, range, season, seasonOf, seasonEnd, cards, addCard, foe, settle, resH, drop, rank, cols, colNo, colYes, mine: k => k === 'stars' ? '⭐ ' + stars(o.st()) : badge(pts(), honor) + ' ' + pts() + ' 分', human: () => !tier(pts()).ai };
+window.HX_RK = { init, TIERS, tier, idx, delta, next, pts, merge, stars, badge, card, godOk, range, season, seasonOf, seasonEnd, cards, addCard, foe, settle, resH, drop, rank, cols, colNo, colYes, mine: k => k === 'stars' ? '⭐ ' + stars(o.st()) : badge(pts(), honor) + ' ' + pts() + ' 分', human: () => !tier(pts()).ai };
 })();

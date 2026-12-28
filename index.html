@@ -298,6 +298,8 @@ body.homev .home .ic{width:13%;width:var(--icw,13cqw);z-index:2}body.homev .home
 .home .hero .bub small{display:block;font-size:13px;font-weight:600;color:#7a6253}.home .hero .bub.pop1{animation:bpop .25s ease-out}
 @keyframes bpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.herob,.herob svg[class*="a-"]{animation:none!important}}
+#lbTip{position:absolute;z-index:3;left:10px;right:10px;bottom:calc(112px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;padding:4px 6px 4px 12px;border-radius:12px;background:rgba(0,0,0,.62);color:#fff;font-size:12.5px;line-height:1.35;display:flex;align-items:center;gap:4px;text-shadow:none}#lbTip button{flex:none;min-height:40px;padding:4px 8px;border:0;background:none;color:#fff;font-size:12.5px;text-decoration:underline}
+@media (max-height:720px){#lbTip{bottom:calc(3px + env(safe-area-inset-bottom));right:66px;z-index:9;padding:0 4px 0 10px;font-size:12px;line-height:1.25;background:#1f2937}#lbTip button{font-size:12px;padding:4px 6px}}/* 矮螢幕：暫時蓋在最下面那行任務提示上，不擋圖示 */
 body.homev .home .tip{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));font-size:13px;line-height:1.4;background:linear-gradient(transparent,rgba(0,0,0,.35))}
 /* 商店 */
 .stabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px;padding-bottom:2px}.stabs button{flex:none;min-height:42px;padding:6px 14px;border-radius:999px}.stabs button.on{background:var(--ai);border-color:var(--ai);color:#fff}
@@ -1313,7 +1315,7 @@ function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.d
   const ic=L.map(([v,e,t,b,done],i)=>{const a=-Math.PI/2+i*2*Math.PI/N,x=50+43*Math.cos(a),y=50+43*Math.sin(a);
     return `<button type="button" class="ic${done?' done':''}" data-v="${v}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" aria-label="${t}${b?`（${b}）`:''}"><span class="o">${e}${b?`<span class="b">${esc(b)}</span>`:''}</span><span class="t">${t}</span></button>`}).join('');
   return `${browserEscapeH()}<div class="home" style="--icw:${icw}cqw;--frb:${esc(frb)};--frs:${esc(frs)}">${bgSvg(st.eq.b).replace('<svg class="bg"','<svg class="bg" id="homeBg"')}${annBoxH()}<div class="ring"><div class="hero"><div class="bub" id="heroBub" hidden></div><button type="button" class="fig herob" id="heroB" aria-label="點主角跟你說話，長按換角色">${ART('l','atk',HEROES[hk][3].bot,hk)}</button>${window.HX_TALK?HX_TALK.btn():`<span class="hn">${esc(nick())}</span><span class="hl">Lv${level(st.xp)}・${esc(myTitle())}</span>`}</div>${ic}</div>${window.HX_DG&&window.HX_DAPI?HX_DG.entry():''}
-   <p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p></div>`}
+   ${lbTipH()}<p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p></div>`}
 /* ---------- 點主角：張嘴說一句日常日文（有中文），換表情、做動作，會依你的進度說不同的話 ---------- */
 let heroLast=-1,heroTaps=[],heroT=0;
 function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=Math.min(dueList().length,capLeft()),sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done&&!x.box&&!x.opt).length,
@@ -1977,7 +1979,7 @@ function vAdminRep(){const L=ADM.rows.filter(x=>ADM.filter==='all'||!x.done),ope
    <div class="row" style="align-items:center;margin-top:8px"><label for="ag_${r.row}" class="note" style="font-weight:700">附送鑽石</label><input id="ag_${r.row}" type="number" min="0" max="1000" step="1" value="0" inputmode="numeric" style="width:90px"${r.uid?'':' disabled'}></div>
    <div class="row" style="margin-top:8px"><button type="button" class="pri" data-arep="${r.row}"${ADM.busy||(!r.uid&&!r.email)?' disabled':''}>送出回覆</button></div></div>`).join('')}
   <p class="note">回覆會出現在同學單字本「回報與建議」最上面的「作者回覆」${'，'}有填 Email 的同學也會收到你 Gmail 寄出的信。回覆和狀態也會寫回試算表。</p>`}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ast)admSetStatus(+t.dataset.ast,t.value);if(t&&t.id==='lbOpt'){st.lbOff=!t.checked;st.lbJoin=t.checked?1:0;if(t.checked&&!st.lbGift){st.lbGift=1;gem(50);setTimeout(()=>pop('💎','參加世界排行 +50 鑽石','謝謝你加入！'),300)}save();lbPush(true);render();toast(st.lbOff?'已退出世界排行':'已加入世界排行')}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ast)admSetStatus(+t.dataset.ast,t.value);if(t&&t.id==='lbOpt'){lbSet(t.checked);save();lbPush(true);render();toast(st.lbOff?'已退出世界排行':'已加入世界排行')}});
 /* ---------- 作者回覆信箱（db: mail/<玩家ID>，只有作者能寫） ---------- */
 let MAIL=null,NEWM=0;
 const myMail=()=>MAIL&&Array.isArray(MAIL.items)?MAIL.items.filter(x=>x&&typeof x.text==='string').map(x=>({text:String(x.text).slice(0,1000),re:String(x.re||'').slice(0,120),at:String(x.at||'').slice(0,20),gn:x.gift&&Number.isInteger(x.gift.n)&&x.gift.n>0&&x.gift.n<=1000?x.gift.n:0,gid:x.gift?String(x.gift.id||'').slice(0,20):''})):[];
@@ -2017,29 +2019,47 @@ function findH(){if(!lbOn)setTimeout(lbWatch,0);if(LBW===null)return ldH('讀取
 /* 同學改的中文／難度，跟著排行成績卡一起送出（作者在測試版的「同學加的」審核） */
 const sugOut=()=>(st.sugQ||[]).slice(-30).map(x=>[String(x.w).slice(0,40),String(x.p||'').slice(0,10),String(x.z).slice(0,40),Number.isInteger(x.l)?x.l:1,String(x.t||'').slice(0,10)]);
 const sugClean=a=>(Array.isArray(a)?a:[]).slice(-30).filter(r=>Array.isArray(r)&&typeof r[0]==='string'&&typeof r[2]==='string').map(r=>[r[0].slice(0,40),String(r[1]||'').slice(0,10),r[2].slice(0,40),Number.isInteger(r[3])&&r[3]>=0&&r[3]<5?r[3]:1,String(r[4]||'').slice(0,10)]);
+/* 世界排行預設參加（訪客也是）：lbIn＝有沒有參加；lbGo＝可以上傳了（自己勾過，或主畫面的小提示已經看過）。取消勾選記在 lbOff */
+const lbIn=()=>!st.lbOff,lbGo=()=>!st.lbOff&&!!(st.lbJoin||st.lbSeen);
 let LBW=null,lbOn=false,lbErr='',lbUid='',lbLast='',lbT=0,lbNo=false,lbChannel=null;
 /* v2.22：排行多存外框 frame_key、稱號 title_key（需執行 supabase-leaderboard-v2.22.sql）；還沒執行時自動退回舊欄位 */
 let lbX=true;
 /* 英日跨服排行榜（cross-leaderboard.js）：三個分頁、金銀銅稱號、即時更新；檔案沒載到時退回下面的舊排行 */
 const XLB=window.HX_XLB?HX_XLB({lang:'ja',client:()=>cloudClient,visible:()=>view==='world'||view==='friends'&&lbMode==='world',level,titleCss:t=>titleCss(t),titleName:(t,xp)=>titleName(t,xp),frame:f=>frCls(f),
-  avatar:(k,n)=>{const pic=avInner(k),bg=avBg(k);return `<span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...n][0]||'？')}</span>`},joined:()=>!st.lbOff&&!!st.lbJoin,
-  rank:n=>window.HX_RK&&HX_RK.rank(n),me:()=>STAGE||TESTQ||!lbUid||st.lbOff||!st.lbJoin?null:lbLook()}):null;
+  avatar:(k,n)=>{const pic=avInner(k),bg=avBg(k);return `<span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...n][0]||'？')}</span>`},joined:()=>lbIn(),hint:()=>cloudSession?'':lbGOn?(Number(st.xp)>0?'你正用訪客身分參加，名次可以在列表裡找自己的名字。':'答對題目拿到經驗值後就會上榜。'):'已參加；綁定 Email 後就會上榜。',
+  rank:n=>window.HX_RK&&HX_RK.rank(n),me:()=>STAGE||TESTQ||!lbUid||!lbGo()?null:lbLook()}):null;
 const lbTtl=(t,xp)=>XLB?XLB.title(t,xp):`<span class="${titleCss(t)||'title-t1'}">${esc(titleName(t,xp))}</span>`;
 let lbLooked='';
 function lbLook(){const a=st.eq.a||'a0',t=st.eq.t;return {n:String(nick()).slice(0,12),avatar_key:/^(a0|av\d{1,2}|ahh\d{1,2})$/.test(a)&&a!=='a0'&&ownK('a').includes(a)?a:'a0',f:FR[st.eq.f]&&ownK('f').includes(st.eq.f)?st.eq.f:'fr0',t:t&&(TT[t]&&ownK('t').includes(t)||ACHT[t]&&(st.achU||[]).includes(t))?t:'auto'}}
 async function lbLoad(){if(!cloudClient)return;const q=c=>cloudClient.from('hero_leaderboard_public_ja').select(c).order('score',{ascending:false}).limit(200);let {data,error}=lbX?await q('nickname,avatar_key,score,frame_key,title_key'):{error:{message:'column'}};if(error&&/column|frame_key|title_key|42703/i.test(String(error.message||error.code||''))){lbX=false;({data,error}=await q('nickname,avatar_key,score'))}if(error)throw error;LBW=(data||[]).map(r=>({id:'',key:'',n:String(r.nickname||'玩家').slice(0,12),xp:Math.max(0,Number(r.score)||0),f:FR[r.frame_key]?r.frame_key:'fr0',t:(TT[r.title_key]||ACHT[r.title_key])?r.title_key:'auto',avatar_key:String(r.avatar_key||'a0')}));lbErr='';if(view==='world'||view==='friends'&&lbMode==='world')render()}
 function lbWatch(){if(lbOn||!cloudClient)return;lbOn=true;lbLoad().catch(e=>{lbErr='讀不到雲端排行：'+(e.message||'請檢查排行榜 SQL');if(view==='friends')render()})}
-function lbPush(now){clearTimeout(lbT);if(TESTQ)return;if(STAGE||!cloudClient||!cloudSession||!lbUid||!nick()||lbNo)return;if(!now){lbT=setTimeout(()=>lbPush(true),lbLooked&&lbLooked!==JSON.stringify(lbLook())?300:4000);return}
-  if(st.lbOff||!st.lbJoin){lbLast='';cloudClient.from('hero_leaderboard_ja').delete().eq('user_id',lbUid).then(({error})=>{if(error)lbErr='退出排行失敗：'+error.message;else if(XLB)XLB.reload()});return}
+function lbPush(now){clearTimeout(lbT);if(TESTQ)return;if(!cloudSession){lbGuest();return}if(STAGE||!cloudClient||!lbUid||!nick()||lbNo)return;if(cloudReady)lbGDrop();if(!now){lbT=setTimeout(()=>lbPush(true),lbLooked&&lbLooked!==JSON.stringify(lbLook())?300:4000);return}
+  if(!lbGo()&&!st.lbOff)return;if(st.lbOff){lbLast='';cloudClient.from('hero_leaderboard_ja').delete().eq('user_id',lbUid).then(({error})=>{if(error)lbErr='退出排行失敗：'+error.message;else if(XLB)XLB.reload()});return}
   const m=lbLook(),c={user_id:lbUid,nickname:m.n,avatar_key:m.avatar_key,score:Math.max(0,Math.floor(Number(st.xp)||0))},rk=lbX&&window.HX_RK?HX_RK.cols():null,cx=lbX?{...c,frame_key:m.f,title_key:m.t,...rk}:c,k=JSON.stringify(cx);if(k===lbLast)return;lbLast=k;lbLooked=JSON.stringify(m);
   const up=o=>cloudClient.from('hero_leaderboard_ja').upsert(o,{onConflict:'user_id'});up(cx).then(r=>{if(!rk)return r;const no=r.error&&/rank_pts|total_stars|rank_season/i.test(String(r.error.message||''));if(no){HX_RK.colNo();const {rank_pts,total_stars,rank_season,...y}=cx;return up(y)}return r}).then(r=>r.error&&cx!==c&&/column|frame_key|title_key|42703|PGRST204/i.test(String(r.error.message||r.error.code||''))?(lbX=false,up(c)):r).then(({error})=>{if(!error){lbErr='';if(XLB)XLB.reload()}if(error){lbLast='';lbNo=true;setTimeout(()=>{lbNo=false;lbPush()},30000);lbErr='排行榜上傳失敗：'+error.message;if(view==='world'||view==='friends'&&lbMode==='world')render()}})}
+/* 主畫面的小提示：第一次自動參加時顯示，10 秒後才開始上傳，先給人看到和取消的機會 */
+let lbTipOn=0,lbTipT=0;
+function lbSet(on){st.lbOff=!on;st.lbJoin=on?1:0;st.lbAt=Date.now()}
+function lbTipH(){if(STAGE||TESTQ||!st.xp/* 還沒開始玩的人先不吵 */||st.lbOff||st.lbJoin||st.lbSeen&&!lbTipOn)return '';lbTipOn=1;if(!st.lbSeen&&!lbTipT)lbTipT=setTimeout(()=>{lbTipT=0;if(document.getElementById('lbTip')&&!document.querySelector('.annW,dialog[open]')/* 被公告蓋住不算看過 */){st.lbSeen=1;save()}},10000);
+  return `<p id="lbTip">🌍 已自動參加世界排行榜，會公開名字和分數<button type="button" data-lbt="0">不要參加</button><button type="button" data-lbt="1">知道了</button></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lbt]');if(!b)return;clearTimeout(lbTipT);lbTipT=lbTipOn=0;lbSet(b.dataset.lbt==='1');save();render();if(st.lbOff)toast('好，不會上榜。想參加時到「排行榜」打勾')});
+/* 訪客上榜：用免登入對戰那個匿名連線寫自己一列，遊戲的帳號狀態不變。Supabase 要開匿名登入，並執行 supabase-guest-leaderboard.sql；沒開就什麼都不做 */
+let lbGOn=0,lbGT=0,lbGBusy=0,lbGNo=0,lbGLast='',lbGChk=null;const LBGK='wko-guest-lb';
+const lbGFlag=()=>{try{return localStorage.getItem(LBGK)}catch(e){return ''}};
+const lbGAsk=()=>lbGChk||(lbGChk=fetch(CLOUD_URL+'/auth/v1/settings',{headers:{apikey:CLOUD_KEY}}).then(r=>r.json()).then(j=>!!(j&&j.external&&j.external.anonymous_users)).catch(()=>false));
+async function lbGCl(){const c=await HX_GB.client(CLOUD_URL,CLOUD_KEY);if(!c)return null;const {data}=await c.auth.getSession();return data&&data.session?{c,id:data.session.user.id}:null}
+function lbGuest(){if(STAGE||!window.HX_GB||!cloudClient||cloudLoading||lbGNo||lbGT||lbGBusy||!nick())return;if(st.lbOff){lbGDrop();return}if(!lbGo()||!(Number(st.xp)>0))return;
+  lbGT=setTimeout(async()=>{lbGT=0;if(cloudSession||!lbGo())return;lbGBusy=1;try{if(!await lbGAsk()){lbGNo=1;return}const m=lbLook(),y={nickname:m.n,avatar_key:m.avatar_key,score:Math.max(0,Math.floor(Number(st.xp)||0)),frame_key:m.f,title_key:m.t},k=JSON.stringify(y);if(k===lbGLast)return;
+    const g=await lbGCl();if(!g||cloudSession||!lbGo())return;const {error}=await g.c.from('hero_leaderboard_ja').upsert({user_id:g.id,...y},{onConflict:'user_id'});if(error){lbGNo=1;console.info('[排行榜] 訪客還不能上榜：'+error.message);return}lbGLast=k;lbGOn=1;try{localStorage.setItem(LBGK,'1')}catch(e){}if(XLB)XLB.reload()}catch(e){}finally{lbGBusy=0}},lbGOn?20000:3000)}
+/* 取消參加或登入帳號後，把訪客那一列刪掉，同一個人才不會佔兩個名次 */
+async function lbGDrop(){if(lbGBusy||!window.HX_GB||!lbGFlag())return;lbGBusy=1;try{const g=await lbGCl();if(!g)return;const {error}=await g.c.from('hero_leaderboard_ja').delete().eq('user_id',g.id);if(!error){localStorage.removeItem(LBGK);lbGOn=0;lbGLast='';if(XLB)XLB.reload()}}catch(e){}finally{lbGBusy=0}}
 function lbAdd(i){const f=(LBW||[])[i];if(!f||f.id===st.uid)return;return sendReq(f);const had=!!st.friends[f.id];const {key,...c}=f;st.friends={...st.friends,[f.id]:{...c,added:(st.friends[f.id]||{}).added||today()}};save();render();toast(had?`已更新 ${f.n} 的成績`:`已加 ${f.n} 為好友！`)}
 async function lbDel(i){const f=(LBW||[])[i];if(!f||!isOwner)return;const ak='lbd'+f.key;if(arm!==ak){arm=ak;render();setTimeout(()=>{if(arm===ak){arm='';render()}},4000);return}arm='';
   try{await db.doc('lb/'+f.key).delete();toast('已從世界排行移除 '+f.n)}catch(e){toast('移除失敗：'+((e&&(e.code||e.message))||''))}}
 function vWorld(){if(!cloudClient)return `<div class="banner">排行榜服務尚未初始化，請重新載入頁面。</div>`;if(!XLB&&!lbOn)setTimeout(lbWatch,0);
-  const opt=STAGE?`<div class="banner">🧪 測試版顯示的是<b>公開版</b>的世界排行，每天 00:00 更新一次；你在測試版的成績不會上榜。</div>`:`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="lbOpt" style="width:20px;height:20px;flex:none"${(st.lbOff||!st.lbJoin)?'':' checked'}><span>參加世界排行${st.lbGift?'':'（第一次勾選送 💎50）'}</span></label>`;
+  const opt=STAGE?`<div class="banner">🧪 測試版顯示的是<b>公開版</b>的世界排行，每天 00:00 更新一次；你在測試版的成績不會上榜。</div>`:`<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="lbOpt" style="width:20px;height:20px;flex:none"${lbIn()?' checked':''}><span>參加世界排行榜<br><small class="note">會公開顯示名字、頭像和分數；不想上榜就取消勾選。</small></span></label>`;
   if(XLB)return lbBackH()+opt+(lbErr?`<div class="banner">${esc(lbErr)}</div>`:'')+XLB.html()+'<p class="note">休閒排行榜，分數由遊戲端上傳，可能被修改；不具防作弊或競賽驗證效力。請勿使用真名。</p>';
-  if(lbNo&&!(st.lbOff||!st.lbJoin))return opt+(lbErr?`<div class="banner">${esc(lbErr)}</div>`:'')+vWorldList();
+  if(lbNo&&lbIn())return opt+(lbErr?`<div class="banner">${esc(lbErr)}</div>`:'')+vWorldList();
   if(lbErr)return lbBackH()+opt+`<div class="banner">${esc(lbErr)}</div>`;return lbBackH()+opt+vWorldList()}
 /* 世界排行的 NPC：200 位電腦角色，等級不高、每天慢慢成長，用角色當頭像，名字旁標示「NPC」，不能加好友 */
 let NPCL=null,NPCD='';
@@ -2052,7 +2072,7 @@ function npcList(){const t=today();if(NPCL&&NPCD===t)return NPCL;NPCD=t;
 function lbBackH(){return `<h2>🏆 排行榜</h2><div class="row" style="margin-top:0"><button type="button" data-go="home">← 返回主畫面</button><button type="button" data-go="friends">🤝 好友</button></div>`}
 function vWorldList(){if(LBW===null)return lbErr?`<p class="note">${esc(lbErr)}</p>`:ldH('讀取雲端排行中…',1);
   const L=LBW.slice().sort((a,b)=>b.xp-a.xp).slice(0,250),mi=L.findIndex(f=>f.id===lbUid);
-  return `<p class="note">${(st.lbOff||!st.lbJoin)?'你目前沒有參加。':mi>=0?`你是第 <b>${mi+1}</b> 名。`:'登入並勾選參加排行即可上榜。'}頭像、暱稱與分數會公開顯示。</p><div class="banner">休閒排行榜，分數由遊戲端上傳，可能被修改；不具防作弊或競賽驗證效力。請勿使用真名。</div>
+  return `<p class="note">${!lbIn()?'你目前沒有參加。':mi>=0?`你是第 <b>${mi+1}</b> 名。`:'登入並勾選參加排行即可上榜。'}頭像、暱稱與分數會公開顯示。</p><div class="banner">休閒排行榜，分數由遊戲端上傳，可能被修改；不具防作弊或競賽驗證效力。請勿使用真名。</div>
   ${L.length?'':'<p class="note">還沒有人上榜，背幾個字你就是第一名！</p>'}
   <table>${L.map((f,i)=>{const me=f.id===lbUid,k=f.avatar_key||(f.npc?'ah'+f.h:'a0'),pic=avInner(k),bg=avBg(k);return `<tr${me?' class="meRow"':''}><td style="width:2.4em;font-weight:800">${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td style="width:52px"><span class="mini ${frCls(f.f)}"><span class="pic" style="${bg?`background:${bg}`:''}">${pic||esc([...f.n][0]||'？')}</span></span></td><td style="min-width:0"><b>${esc(f.n)}</b>${me?'（我）':''}<span class="lbm"><span class="lbl">Lv.${level(f.xp)}</span>${lbTtl(f.t,f.xp)}</span></td><td class="n">${f.xp} XP</td></tr>`}).join('')}</table>`}
 function vFriends(){const ws=weekStart(),me={...myCard(),me:1},W=new Map((LBW||[]).map(f=>[f.id,f])),L0=[me,...Object.values(st.friends).map(f=>{const w=W.get(f.id);return w&&(w.at||'')>=(f.at||'')?{...f,...w}:f})];
@@ -2498,7 +2518,7 @@ async function contribute(words,src){if(STAGE||!words.length)return;
   catch(e){shareSt.err=(e&&e.code)||'error';try{localStorage.setItem('jaPend',JSON.stringify(rows))}catch(x){}}
   try{localStorage.setItem('jaShare',JSON.stringify(shareSt))}catch(e){}}
 let rkLast='',rkAt=0,rkRow=0,rkT=null;
-function rkPush(){if(TESTQ||STAGE||shNo||!st.uid||!nick()||(st.lbOff||!st.lbJoin))return;const c=myCard(),k=JSON.stringify({...c,at:''});if(k===rkLast)return;
+function rkPush(){if(TESTQ||STAGE||shNo||!st.uid||!nick()||!lbGo())return;const c=myCard(),k=JSON.stringify({...c,at:''});if(k===rkLast)return;
   const w=120000-(Date.now()-rkAt);if(w>0){clearTimeout(rkT);rkT=setTimeout(rkPush,w+500);return}rkAt=Date.now();rkLast=k;
   (async()=>{try{const m=await shUse();
     if(!rkRow){const V=getV(await m.callTool(SHEETS,'get_values',{spreadsheetId:SH,range:RKTAB+'!A1:A2000'}));const i=V.findIndex(r=>r&&r[0]==='u'+st.uid);rkRow=i>=0?i+1:0}
@@ -2671,6 +2691,8 @@ function cloudMergeState(remote,local,options={}){
   if(r.fg&&l.fg&&r.fg.d!==l.fg.d)m.fg=clone(r.fg.d>l.fg.d?r.fg:l.fg);
   /* 收禮紀錄依禮物 id 合併；任一台裝置發過（paid）就算發過，不會重複發 */
   if(r.fgIn||l.fgIn){const M=new Map();for(const x of [...(r.fgIn||[]),...(l.fgIn||[])]){if(!x||x.id==null)continue;const o=M.get(x.id);M.set(x.id,o?{...o,...x,paid:o.paid!==false||x.paid!==false}:{...x})}m.fgIn=fgTrim([...M.values()].sort((x,y)=>(Number(y.id)||0)-(Number(x.id)||0)))}
+  /* 要不要上排行榜：用最後一次自己選的；分不出先後時，有取消過就算取消 */
+  {const ra=+r.lbAt||0,la=+l.lbAt||0,o=ra!==la?(ra>la?r:l):r.lbOff?r:l;m.lbOff=!!o.lbOff;m.lbJoin=o.lbJoin||(o.lbOff?0:Math.max(+r.lbJoin||0,+l.lbJoin||0));m.lbAt=Math.max(ra,la)}
   if((r.dg||l.dg)&&window.HX_DG)m.dg=HX_DG.merge(r.dg,l.dg);
   /* 稱號通知：還沒有 achN 的舊存檔，已解鎖的都當成通知過 */
   {const N=x=>Array.isArray(x.achN)?x.achN:x.achU||[];m.achN=[...new Set([...N(r),...N(l)])]}
@@ -2749,7 +2771,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let room=null,PEERS=[],relayDone={},lobbyT=null;
 const pState=p=>{const s=p&&(p.presence??p.state??p.data);return s&&typeof s==='object'?s:null};
 const pYou=p=>!!(p&&(p.you||p.self||p.me||p.isYou||p.isSelf));
-function lobbyPush(){if(!room||STAGE||!nick())return;clearTimeout(lobbyT);lobbyT=setTimeout(()=>{try{room.presence({v:1,k:lbUid||'',card:(st.lbOff||!st.lbJoin)?null:{...myCard(),d:0},mm:MM?1:0,fc:Object.keys(st.friends||{}).length?{...myCard(),d:0}:null,sug:sugOut(),rq:(st.rqQ||[]).slice(-20),ac:(st.acQ||[]).slice(-20)})}catch(e){}},800)}
+function lobbyPush(){if(!room||STAGE||!nick())return;clearTimeout(lobbyT);lobbyT=setTimeout(()=>{try{room.presence({v:1,k:lbUid||'',card:!lbGo()?null:{...myCard(),d:0},mm:MM?1:0,fc:Object.keys(st.friends||{}).length?{...myCard(),d:0}:null,sug:sugOut(),rq:(st.rqQ||[]).slice(-20),ac:(st.acQ||[]).slice(-20)})}catch(e){}},800)}
 function lobbyPeers(L){PEERS=(Array.isArray(L)?L:[]).filter(p=>!pYou(p)).map(pState).filter(Boolean);try{const w=!MM&&!BT&&PEERS.some(p=>p.mm===1);let nb=document.getElementById('mmNote');if(w&&!nb){nb=document.createElement('div');nb.id='mmNote';nb.style.cssText='position:fixed;left:12px;right:12px;bottom:16px;z-index:60;background:#e6f3ff;border:2px solid #2f8fdd;border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:0 6px 20px rgba(0,0,0,.2);color:#333';nb.innerHTML='<span>⚔️ <b>有同學正在找對手！</b></span><button type="button" class="pri" id="mmGo">迎戰</button>';document.body.appendChild(nb)}else if(!w&&nb)nb.remove()}catch(e){}
   try{let ch=0;for(const p of PEERS){const pc=p.fc||p.card,c=cleanCard(pc&&{...pc,v:1});const o=c&&st.friends[c.id];if(o&&((c.at||'')>(o.at||'')||c.xp>o.xp)){st.friends={...st.friends,[c.id]:{...o,...c}};ch=1}}if(ch)save()}catch(e){}if(isOwner&&!STAGE)relay();if(view==='friends'&&!document.activeElement?.closest?.('#fFind'))render()}
 async function relay(){if(!db||!isOwner||STAGE)return;
@@ -2948,7 +2970,7 @@ function rkAi(msg){if(BT)btLeave();mmStop();if(HX_RK.human()){toast('目前連�
 /* 真人對手不見了：還沒開打就換電腦；開打了就直接結算 */
 function rkOut(){if(!BT.roomStarted){rkAi('對手沒有連上，改跟電腦打排位');return}const r=HX_RK.drop(BT);toast(r==='win'?'對手離開了，這場排位算你贏':'你的連線中斷，這場排位算輸');btEnd(r);if(view==='battle')render()}
 if(window.HX_RK)HX_RK.init({lang:'ja',key:LSKEY,st:()=>st,bt:()=>BT,save:()=>save(),render:()=>{if(view==='battle'&&!BT)render()},toast:m=>toast(m),pop:(a,b,c)=>pop(a,b,c),lv:()=>LV,paint:()=>render(),push:()=>{lbLast='';lbPush(true)},go:()=>rkGo(),ach:()=>achCheck(),
-  wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady,cloud:()=>!STAGE&&!TESTQ&&cloudSession&&st.lbJoin&&!st.lbOff?cloudClient:null});
+  wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady,cloud:()=>!STAGE&&!TESTQ&&cloudSession&&lbGo()?cloudClient:null});
 function btAiMatch(k0){if(!k0&&BT&&BT.rk&&!BT.over){rkOut();return}if(MM)mmStop();const ks=['easy','easy','hard','hard','xhard','hell'],k=k0||ks[Math.floor(Math.random()*ks.length)],hs=Object.keys(HEROES).filter(h=>h!=='h7'),h=hs[Math.floor(Math.random()*hs.length)];
   const lv={easy:[2,6],normal:[3,8],hard:[5,10],xhard:[8,13],hell:[11,16]}[k];btBot(k);if(!BT)return;BT.opp={...BT.opp,n:AIN[Math.floor(Math.random()*AIN.length)],h,ai:1,diff:({easy:0,normal:1,hard:2,xhard:3,hell:4}[k]??0),lv:lv[0]+Math.floor(Math.random()*(lv[1]-lv[0]+1)),f:['fr0','fr0','fr1','fr2'][Math.floor(Math.random()*4)]};BT.opp.hp=hmx(h);render()}
 function btBot(k){if(!BOT[k])return;if(BT)btLeave();const [nm,ms]=BOT[k];BT=btNew('AI');BT.bot=k;BT.opp={n:'🤖 '+nm+'機器人',f:k==='hell'?'fr2':k==='hard'?'fr1':'fr0',lv:k==='hell'?30:k==='hard'?15:5,diff:({easy:0,normal:1,hard:2,xhard:3,hell:4}[k]??0),hp:BMAX,mode:'atk',ef:{}};BT.sa=Date.now()+3000;BT.started=true;botLoop();go('battle')}

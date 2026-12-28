@@ -83,7 +83,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { shut('bx
 function skills(h) {
   const H = A().heroes()[h]; if (!H) return ['', '']; const d = String(H[2] || ''), i = d.search(/被動|覺醒/), P = [], Q = []; let act = false;
   for (let t of (i < 0 ? d : d.slice(i)).split(/[；。]/)) { t = t.trim().replace(/^被動[：:]/, ''); if (!t) continue; if (/^(喝|藥水[：:]|被動「[^」]*」[：:]喝)/.test(t)) act = true; else if (/^被動/.test(t)) act = false; (act ? Q : P).push(t.replace(/^被動(?=「)/, '').replace(/^藥水[：:]/, '喝藥水')); }
-  const cb = X().combo(h); if (cb) { P.unshift(`連續答對，傷害加倍：${cb.v} 起跳，最多 ${cb.max}；連對 ${cb.n} 題就覺醒；答錯傷害重置，並暫停 ${cb.stun} 秒`); Q.push(`喝藥水補 ${X().heal(h)} 血，並立刻覺醒`); }
+  const cb = X().combo(h); if (cb && !/被動/.test(d)) { P.unshift(`連續答對，傷害加倍：${cb.v} 起跳，最多 ${cb.max}；連對 ${cb.n} 題就覺醒；答錯傷害重置，並定身 ${cb.stun} 秒`); Q.push(`喝藥水補 ${X().heal(h)} 血，並立刻覺醒`); }
   const base = X().immortal(h) ? '免死時按藥水鈕，可以延長免死時間' : Q.length ? '' : `按「回血」喝藥水，每瓶補 ${X().heal(h)} 血`;
   return [P.join('；') || '沒有常駐效果，技能在喝藥水時發動', [...Q, base].filter(Boolean).join('；')];
 }

@@ -12,13 +12,14 @@
 (function () {
 'use strict';
 const BASE = 1000, HONOR = 3000, GOD = 10, GLORY = 100;
-/* hi：出題最高難度（0～4，一律從 0 開始）；ai：沒有真人時的電腦強度，null＝只能跟真人打 */
+/* hi：出題最高難度（0～4，一律從 0 開始）；ai：1＝沒有真人時換電腦（難度在 0～hi 隨機），null＝只能跟真人打 */
+const AIK = ['easy', 'normal', 'hard', 'xhard', 'hell'];
 const TIERS = [
-  { n: '青銅', min: 1000, hi: 0, ai: 'easy', c: '#8a5a34' },
-  { n: '白銀', min: 1200, hi: 1, ai: 'hard', c: '#5f6b7a' },
-  { n: '黃金', min: 1500, hi: 2, ai: 'hard', c: '#8f6500' },
-  { n: '鉑金', min: 2000, hi: 3, ai: 'xhard', c: '#0f6f78' },
-  { n: '鑽石', min: 2500, hi: 4, ai: 'hell', c: '#1f5fb8' },
+  { n: '青銅', min: 1000, hi: 0, ai: 1, c: '#8a5a34' },
+  { n: '白銀', min: 1200, hi: 1, ai: 1, c: '#5f6b7a' },
+  { n: '黃金', min: 1500, hi: 2, ai: 1, c: '#8f6500' },
+  { n: '鉑金', min: 2000, hi: 3, ai: 1, c: '#0f6f78' },
+  { n: '鑽石', min: 2500, hi: 4, ai: 1, c: '#1f5fb8' },
   { n: '大師', min: 3000, hi: 4, ai: null, c: '#7a35a8' }];
 const ICON = ['🥉', '🥈', '🥇', '🔷', '💎', '👑'];
 let o = null, honor = 0, asked = 0, waitTm = 0;
@@ -73,13 +74,13 @@ function card() {
   <div class="rkP"><b>${r.p}</b> 分<span class="note">${r.w + r.l ? `${r.w} 勝 ${r.l} 敗` : '本季還沒打過'}${nx ? `・再 ${nx.min - r.p} 分升${nx.n}` : ''}</span></div>
   <div class="rkBar" aria-hidden="true"><i style="width:${pc}%"></i></div>
   <p class="note">🛡️ 復活卡 <b>${cards()}</b> 張・本賽季到 ${seasonEnd(r.s)}${r.last ? `<br>上一季結束時 ${r.last.p} 分` : ''}</p>
-  <button type="button" class="pri" data-rk="go">開始排位</button><p class="note">這個段位出「${rgT(t)}」的題目，每個難度機率一樣，不用自己調。${t.ai ? '先找真人，18 秒沒有人就跟電腦打。' : '大師段位只能跟真人打。'}中途離開算輸。</p>
+  <button type="button" class="pri" data-rk="go">開始排位</button><p class="note">這個段位出「${rgT(t)}」的題目，每個難度機率一樣，不用自己調。${t.ai ? '先找真人，18 秒沒有人就跟電腦打，電腦的難度也在這個範圍內隨機。' : '大師段位只能跟真人打。'}中途離開算輸。</p>
   <details><summary>段位、加減分和復活卡 ▾</summary><table>${TIERS.map((x, k) => `<tr><td>${badge(x.min)}</td><td>${x.min}${TIERS[k + 1] ? '–' + (TIERS[k + 1].min - 1) : '+'}</td><td>${x.ai ? '出「' + rgT(x) + '」' : '只限真人'}</td></tr>`).join('')}
   <tr><td>${badge(HONOR, 100)}</td><td colspan="2">大師排行前 100 名</td></tr><tr><td>${badge(HONOR, 1)}</td><td colspan="2">大師排行前 10 名，送鑽石稱號（換季後再保留 2 季）</td></tr></table>
   <p class="note">贏 +10、輸 −9。對手分數比你高：贏多 1 分、輸少 1 分；對手段位比你高：贏多 2 分、輸少 2 分。<br>升上新段位就保底，不會再掉回去。<br>🛡️ 復活卡：輸的時候可以用 1 張，這場不扣分。每提升 100 分送 1 張（同一季每一檔送一次）。<br>賽季：每 2 個月一季，新賽季從 1000 分重新開始，復活卡會保留。</p></details></section>`;
 }
-/* 電腦對手：強度照段位，分數在你上下 60 分 */
-function foe() { const p = pts(); return { k: tier(p).ai, p: clean(p - 60 + Math.floor(Math.random() * 121)) }; }
+/* 電腦對手：難度在段位開放的範圍內隨機（每個機率一樣），分數在你上下 60 分 */
+function foe() { const p = pts(); return { k: AIK[Math.floor(Math.random() * (tier(p).hi + 1))], p: clean(p - 60 + Math.floor(Math.random() * 121)) }; }
 
 /* ---------- 結算 ---------- */
 const KEY = () => o.key + '_rk';

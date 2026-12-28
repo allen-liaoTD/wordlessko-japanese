@@ -2882,7 +2882,9 @@ async function btJoin(code,options={}){const mm=!!options.matchmaking;code=Strin
 function btLeave(){if(BT&&BT.rk&&BT.roomStarted&&!BT.over){HX_RK.settle(BT,'lose');toast(`中途離開，這場排位算輸，現在 ${HX_RK.pts()} 分`)}if(!(GBL&&GBL.hold))gbStop();mmStop();if(BT){stopRoomPoll(BT);if(BT.mmFallbackTimer)clearTimeout(BT.mmFallbackTimer)}if(BT&&BT.r){const game=BT,ch=game.r.ch;let p=Promise.resolve();if((game.roomId||game.pub)&&game.c){p=p.then(()=>ch.send({type:'broadcast',event:'leave',payload:{role:game.role,again:game.again?1:0}})).catch(()=>{});if(game.roomId)p=p.then(()=>game.c.rpc('battle_room_close',{p_room_id:game.roomId})).catch(()=>{})}battleClosePromise=Promise.all([battleClosePromise.catch(()=>{}),p]).finally(()=>{try{game.r.leave&&game.r.leave()}catch(e){}})}if(BT&&BT.tm)clearTimeout(BT.tm);BT=null;render()}
 addEventListener('pagehide',()=>{const g=BT;if(g&&g.pub&&g.r&&!g.over)try{g.r.ch.send({type:'broadcast',event:'leave',payload:{role:g.role}})}catch(e){}});
 function btRealtimeLost(game){if(BT!==game||!game||game.bot||game.over)return;game.connected=false;game.log.unshift('連線暫時中斷，對局仍保留；恢復後會同步目前狀態。');game.log=game.log.slice(0,6);if(view==='battle')render()}
-const BOT={easy:['簡單',6000,10],hard:['困難',3500,15],xhard:['極難',2500,20],hell:['地獄',1800,25]},BOTACC=.8;
+const BOT={easy:['簡單',6000,10],normal:['普通',4700,12],hard:['困難',3500,15],xhard:['極難',2500,20],hell:['地獄',1800,25]},BOTACC=.8;
+/* 電腦每題的思考時間：平均剛好 1 倍，範圍 0.5～2 倍，多半落在 0.7～1.3 倍、偶爾想比較久（5 個亂數取第二小） */
+const botWait=()=>.5+1.5*Array.from({length:5},Math.random).sort((a,b)=>a-b)[1];
 /* 隨機配對由資料庫 RPC 原子加入等待房間；逾時則轉由 AI 對手接手。 */
 const AIN=['小安','阿哲','Mina','柏宇','子晴','Kevin','品妤','冠廷','Yuki','宥辰','思妤','承恩','Amy','家豪','欣怡','Leo','詠晴','睿哲','Ruby','奕廷','佳穎','Ken','雅筑','宇翔','Nina','俊傑','芷晴','Ian','于婷','昱翔'];
 let MM=null;
@@ -2899,15 +2901,15 @@ function rkGo(){if(wFull()){toast(`錯題本滿了（${wCnt()} / ${wCap()}），
   MM={t0:Date.now(),sec:0,rk:1};MM.tk=setInterval(()=>{if(!MM)return;MM.sec=Math.floor((Date.now()-MM.t0)/1000);const e=document.getElementById('mmSec');if(e)e.textContent=MM.sec},1000);
   gbStart('',true,1);const hold=btNew('');hold.mm=true;hold.rk={my:HX_RK.pts()};BT=hold;render()}
 function rkAi(msg){if(BT)btLeave();mmStop();if(HX_RK.human()){toast('目前連不到真人對手。大師段位只能跟真人打，請稍後再試');render();return}
-  if(msg)toast(msg);const f=HX_RK.foe();btAiMatch(f.k);if(BT&&BT.bot){BT.rk={ai:1,my:HX_RK.pts(),foe:f.p};BT.opp.diff=btRg(BT)[1];BT.log.unshift(`🏆 排位：你 ${BT.rk.my} 分，對手 ${f.p} 分`);render()}}
+  if(msg)toast(msg);const f=HX_RK.foe();btAiMatch(f.k);if(BT&&BT.bot){BT.rk={ai:1,my:HX_RK.pts(),foe:f.p};BT.log.unshift(`🏆 排位：你 ${BT.rk.my} 分，對手 ${f.p} 分`);render()}}
 /* 真人對手不見了：還沒開打就換電腦；開打了就直接結算 */
 function rkOut(){if(!BT.roomStarted){rkAi('對手沒有連上，改跟電腦打排位');return}const r=HX_RK.drop(BT);toast(r==='win'?'對手離開了，這場排位算你贏':'你的連線中斷，這場排位算輸');btEnd(r);if(view==='battle')render()}
 if(window.HX_RK)HX_RK.init({lang:'ja',key:LSKEY,st:()=>st,bt:()=>BT,save:()=>save(),render:()=>{if(view==='battle'&&!BT)render()},toast:m=>toast(m),pop:(a,b,c)=>pop(a,b,c),lv:()=>LV,paint:()=>render(),push:()=>{lbLast='';lbPush(true)},go:()=>rkGo(),ach:()=>achCheck(),
   wait:()=>!nick()||cloudLoading||!!cloudSession&&!cloudReady,cloud:()=>!STAGE&&!TESTQ&&cloudSession&&st.lbJoin&&!st.lbOff?cloudClient:null});
 function btAiMatch(k0){if(!k0&&BT&&BT.rk&&!BT.over){rkOut();return}if(MM)mmStop();const ks=['easy','easy','hard','hard','xhard','hell'],k=k0||ks[Math.floor(Math.random()*ks.length)],hs=Object.keys(HEROES).filter(h=>h!=='h7'),h=hs[Math.floor(Math.random()*hs.length)];
-  const lv={easy:[2,6],hard:[5,10],xhard:[8,13],hell:[11,16]}[k];btBot(k);if(!BT)return;BT.opp={...BT.opp,n:AIN[Math.floor(Math.random()*AIN.length)],h,ai:1,diff:({easy:0,hard:2,xhard:3,hell:4}[k]??0),lv:lv[0]+Math.floor(Math.random()*(lv[1]-lv[0]+1)),f:['fr0','fr0','fr1','fr2'][Math.floor(Math.random()*4)]};BT.opp.hp=hmx(h);render()}
-function btBot(k){if(!BOT[k])return;if(BT)btLeave();const [nm,ms]=BOT[k];BT=btNew('AI');BT.bot=k;BT.opp={n:'🤖 '+nm+'機器人',f:k==='hell'?'fr2':k==='hard'?'fr1':'fr0',lv:k==='hell'?30:k==='hard'?15:5,diff:({easy:0,hard:2,xhard:3,hell:4}[k]??0),hp:BMAX,mode:'atk',ef:{}};BT.sa=Date.now()+3000;BT.started=true;botLoop();go('battle')}
-function botLoop(){if(!BT||!BT.bot||BT.over)return;const ms=BT.dg?BT.dg.ms:BT.wb?BT.wb.ms:BOT[BT.bot][1];BT.tm=setTimeout(()=>{botAct();botLoop()},ms*(.8+Math.random()*.4))}
+  const lv={easy:[2,6],normal:[3,8],hard:[5,10],xhard:[8,13],hell:[11,16]}[k];btBot(k);if(!BT)return;BT.opp={...BT.opp,n:AIN[Math.floor(Math.random()*AIN.length)],h,ai:1,diff:({easy:0,normal:1,hard:2,xhard:3,hell:4}[k]??0),lv:lv[0]+Math.floor(Math.random()*(lv[1]-lv[0]+1)),f:['fr0','fr0','fr1','fr2'][Math.floor(Math.random()*4)]};BT.opp.hp=hmx(h);render()}
+function btBot(k){if(!BOT[k])return;if(BT)btLeave();const [nm,ms]=BOT[k];BT=btNew('AI');BT.bot=k;BT.opp={n:'🤖 '+nm+'機器人',f:k==='hell'?'fr2':k==='hard'?'fr1':'fr0',lv:k==='hell'?30:k==='hard'?15:5,diff:({easy:0,normal:1,hard:2,xhard:3,hell:4}[k]??0),hp:BMAX,mode:'atk',ef:{}};BT.sa=Date.now()+3000;BT.started=true;botLoop();go('battle')}
+function botLoop(){if(!BT||!BT.bot||BT.over)return;const ms=BT.dg?BT.dg.ms:BT.wb?BT.wb.ms:BOT[BT.bot][1];BT.tm=setTimeout(()=>{botAct();botLoop()},ms*botWait())}
 function botAct(){if(!BT||!BT.bot||BT.over||!BT.q)return;const o=BT.opp,oh=oppH(),E=o.ef||(o.ef={}),now=Date.now();
   if(E.freezeUntil){if(E.freezeUntil>now)return;E.freezeUntil=0;E.frz=0}if(E.cov>now)return;const stn=comboStunned(o,oh);let drank=0;
   if(o.nimm>0)o.nimm--;
@@ -3168,7 +3170,7 @@ function vBattle(){if(XB)return '<div id="xbBox"></div>';btAuto();if(BT&&BT.dg&&
   <p class="note">把代碼用 LINE 傳給同學，兩個人都按「進入」就會開始，不用登入。勝利 +15 XP，輸了也有 +5 XP。題目從你設定的難度範圍出。</p>
   ${btHistH()}
   <h3>🤖 跟機器人對戰</h3><p class="note">一個人也能玩。題目難度一樣，差在機器人的手速；機器人大約答對 8 成。</p>
-  <div class="row">${Object.entries(BOT).map(([k,[nm,ms,x]])=>`<button type="button" data-bot="${k}"${k==='hell'?' class="pri"':''}>${nm}（約 ${(ms/1000).toFixed(ms<2000?1:0)} 秒答一題・勝 +${x} XP）</button>`).join('')}</div>`;
+  <div class="row">${Object.entries(BOT).filter(([k])=>k!=='normal'/* 普通只給排位用 */).map(([k,[nm,ms,x]])=>`<button type="button" data-bot="${k}"${k==='hell'?' class="pri"':''}>${nm}（約 ${(ms/1000).toFixed(ms<2000?1:0)} 秒答一題・勝 +${x} XP）</button>`).join('')}</div>`;
   const o=BT.opp,q=BT.q;
   if(!o&&!BT.over)return `<h2 class="btTop">${btQuitH()}⚔️ 單字對戰</h2>${ldH(BT.mm?'正在配對同學…':'等對手進來…')}<div style="text-align:center">${BT.mm?'':`<p style="margin:6px 0">把代碼 <b style="font-size:22px">${esc(BT.code)}</b> 傳給同學</p>`}<p class="note">對手進來後就會出題。${BT.mm?'最多等 18 秒，沒人就先跟電腦打。':'18 秒內沒人來，會先跟電腦暖身，房間繼續開著。'}</p></div>${btRouteH()}`;
   return `<h2${BT.over?'':' class="srO"'}>${BT.dg?HX_DG.title(BT):`⚔️ 單字對戰 <span class="note">${BT.bot?(GBL&&GBL.warm?'暖身中・房間 '+esc(GBL.code)+' 等同學':BT.wb?'錯題 AI 對戰':BT.rk?'排位積分賽':BT.opp&&BT.opp.ai?'隨機配對':'練習模式'):BT.rk?'排位積分賽':BT.mm?'隨機配對':'房間 '+esc(BT.code)}</span>`}</h2>

@@ -30,7 +30,8 @@ const CFG = {
   dupDia: { lskin: 300, lhero: 200, ehero: 80 }, // 全部拿齊後再抽到：直接換鑽石
   dup: 30,                                     // 背包裡已擁有的整套 → 換成幾片碎片（舊的背包物品用）
   back: 3,                                     // 沒有造型可以放的碎片，每片換多少鑽石
-  taps: { epic: 3, legend: 5 }                 // 驚喜禮包要連點幾下
+  taps: { epic: 3, legend: 5 },                // 驚喜禮包要連點幾下
+  tease: { one: .3, two: .15 }                 // 沒中大獎時，停格混入 1 個／2 個 7 的機率（只影響畫面，不影響獎項）
 };
 if (CFG.items.reduce((s, x) => s + x.p, 0) !== 1000) console.error('幸運拉霸機率加總不是 100%');
 const A = () => window.HX_GAPI, K = () => A().skin, C = () => window.HX_GACHA && HX_GACHA.core, B = () => window.HX_BAG, $ = i => document.getElementById(i);
@@ -99,7 +100,12 @@ const tier = o => o.rar === 'legend' ? 3 : o.rar === 'epic' || o.rar === 'rare' 
 const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function cells(o) { const m = o.art, n = tier(o); if (n === 3) return [SEVEN, SEVEN, SEVEN];
   const F = mix([...new Set([...mix(pool().filter(k => k !== o.sid)).slice(0, 4).map(k => face(k)), big('🎫'), big('💎'), big('🧪'), big('🍀')])].filter(x => x !== m));
-  return n === 2 ? [m, m, F[0]] : [m, F[0], F[1]]; }
+  const r = Math.random(); if (r < CFG.tease.two) return [SEVEN, SEVEN, m];              // 差一點：兩個 7，獎品停在第 3 格
+  const c = n === 2 ? [m, m, F[0]] : [m, F[0], F[1]];
+  if (r < CFG.tease.two + CFG.tease.one) c[n === 2 || Math.random() < .5 ? 2 : 1] = SEVEN;   // 一個 7：只換掉不是獎品的格子
+  return c; }
+const near = c => !!c && c[0] === SEVEN && c[1] === SEVEN && c[2] !== SEVEN;
+const label = o => near(o.cells) ? `😮 差一點 Lucky 7！・${tier(o) === 2 ? '中獎' : '小獎'}` : TN[tier(o)];
 
 function pull(n, by) {
   const g = G(), s = A().st(), c = n * CFG.dia; if (busy || !(n === 1 || n === 10)) return;
@@ -116,11 +122,12 @@ function pull(n, by) {
 
 function spin(fin, done) {
   const I = pool().sort(() => Math.random() - .5).slice(0, 5).map(k => face(k)).concat(big('🎫'), big('💎'), SEVEN), R = [...document.querySelectorAll('#slot .sl-r')]; if (!R.length) { done(); return; }
+  const slow = fin[0] === SEVEN && fin[1] === SEVEN ? 1.1 : 0;          // 前兩格是 7 → 第 3 格慢一點停
   R.forEach((r, i) => { const n = 12 + i * 5, L = Array.from({ length: n }, (_, k) => I[(k + i * 2) % I.length]); L.push(fin[i]);
     r.innerHTML = `<div class="sl-s">${L.map(x => `<span>${x}</span>`).join('')}</div>`; const s = r.firstChild; void s.offsetWidth;
-    s.style.transition = `transform ${1.1 + i * .55}s cubic-bezier(.3,.1,.25,1)`; s.style.transform = `translateY(-${n / (n + 1) * 100}%)`; });
-  const t = setInterval(() => { if (end !== done) { clearInterval(t); return; } C().sfx.tick(); }, 110); setTimeout(() => clearInterval(t), 1900);
-  setTimeout(() => { if (end === done) done(); }, 2450); }
+    s.style.transition = `transform ${1.1 + i * .55 + (i === 2 ? slow : 0)}s cubic-bezier(.3,.1,.25,1)`; s.style.transform = `translateY(-${n / (n + 1) * 100}%)`; });
+  const t = setInterval(() => { if (end !== done) { clearInterval(t); return; } C().sfx.tick(); }, 110); setTimeout(() => clearInterval(t), 1900 + slow * 1000);
+  setTimeout(() => { if (end === done) done(); }, 2450 + slow * 1000); }
 
 /* 驚喜禮包：每點一下震動、旋轉、變大、光暈升級；點滿就爆開 */
 const ORB = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slOrbG" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="var(--oc1)"/><stop offset="1" stop-color="var(--oc2)"/></radialGradient></defs><path d="M50 4l11.8 28.6L93 35.4 69 55.6l7.4 30.4L50 69.6 23.6 86l7.4-30.4L7 35.4l31.2-2.8z" fill="url(#slOrbG)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="36" r="6" fill="#fff" opacity=".85"/></svg>';
@@ -156,7 +163,7 @@ function html() {
   return `<div class="gc-bar"><span class="gc-chip" title="抽獎券">${C().icon('ticket')} ${g.ticket}</span><span class="gc-chip" title="鑽石">💎 ${d}</span><span class="gc-chip" title="傳說通用碎片">${C().icon('frag_legend')} ${fr.legend || 0}</span><span class="gc-chip" title="史詩通用碎片">${C().icon('frag_epic')} ${fr.epic || 0}</span>${C().bagChip()}</div>
   <p class="gc-sub" style="opacity:1">角色、造型、碎片、補給包都在這一池・史詩和傳說要連點打開</p>
   <div id="slot" class="sl${busy ? ' go' : ''}"><div class="sl-w">${f.map(x => `<div class="sl-r"><div class="sl-s"><span>${x}</span></div></div>`).join('')}</div>
-  <button type="button" class="sl-skip" data-sl="skip" aria-pressed="${C().skip()}">${busy ? '⏩ 跳過' : `⏩ 跳過動畫：${C().skip() ? '開' : '關'}`}</button></div>${last && !busy ? `<p class="sl-tier t${tier(last)}" id="slTier">${TN[tier(last)]}</p>` : ''}
+  <button type="button" class="sl-skip" data-sl="skip" aria-pressed="${C().skip()}">${busy ? '⏩ 跳過' : `⏩ 跳過動畫：${C().skip() ? '開' : '關'}`}</button></div>${last && !busy ? `<p class="sl-tier t${tier(last)}" id="slTier">${label(last)}</p>` : ''}
   <div class="gc-btns">${[1, 10].map(n => `<button type="button" class="gc-btn${n > 1 ? ' ten' : ''}" data-slp="${n}:t"${off(g.ticket < n)}>${n > 1 ? '十連抽' : '單抽'}<small>${C().icon('ticket')}×${n}</small></button>`).join('')}</div>
   <div class="gc-btns sl-d">${[1, 10].map(n => `<button type="button" class="gc-tg" data-slp="${n}:d"${off(d < n * CFG.dia)}>${n > 1 ? '十連' : '單抽'} 💎 ${n * CFG.dia}</button>`).join('')}</div>
   <div class="gc-pity"><div>${un ? `再 ${CFG.hard - H} 抽內必得 1 個沒擁有的整套造型或傳說角色` : '傳說造型和傳說角色全部到手了！'}<div class="gc-pbar"><i style="width:${un ? H / CFG.hard * 100 : 100}%"></i></div></div></div>
@@ -165,7 +172,7 @@ function html() {
     return `<button type="button" class="sl-c" ${ok ? `data-slc="${k}"` : b ? 'data-v="bag"' : 'aria-disabled="true"'}${o ? ' disabled' : ''}><span class="ic">${face(k)}</span><b>${e(I[k].name)}</b><small>${I[k].shared ? '🎁 買 1 送全角色' : e(K().who(I[k].hk)) + (K().hero(I[k].hk) ? '' : '（未擁有）')}</small>${o ? '<em class="own">✓ 已擁有</em>' : b ? '<em class="ok">🎒 在背包，去使用</em>' : ok ? '<em class="ok">✨ 點我合成</em>' : `<span class="skf"><i style="width:${h / need() * 100}%"></i></span><em>${h} / ${need()}</em>`}</button>`; }).join('')}</div>
   <p class="gc-sub" style="opacity:1">專屬造型要先擁有那隻角色才能穿。</p>
   <details class="gc-rates"><summary>機率與規則 ▾</summary><table>${CFG.items.map(x => `<tr><td>${e(x.name)}</td><td>${(x.p / 10).toFixed(1)}%</td></tr>`).join('')}<tr><td><b>總和</b></td><td><b>${(tot / 10).toFixed(1)}%</b></td></tr></table>
-  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：大獎（傳說）金色 Lucky 7 三連線、中獎（史詩、稀有）左邊 2 格相同、小獎 3 格不同<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
+  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：大獎（傳說）金色 Lucky 7 三連線、中獎（史詩、稀有）左邊 2 格相同、小獎 3 格不同；沒中大獎時也可能停出 1～2 個 7（只是效果，要 3 個 7 才是大獎）<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
 
 document.addEventListener('click', ev => { if (op && ev.target.closest && ev.target.closest('#gcModal')) { tap(); return; }
   const t = ev.target.closest && ev.target.closest('[data-sl],[data-slp],[data-slc],#slot.go'); if (!t || !C()) return; const D = t.dataset;

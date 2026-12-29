@@ -3,7 +3,7 @@
    - 造型＝「傳說專屬造型」（rar==='legend'）＋「共用系列」（rar==='shared'，抽到 1 套＝全部角色都能穿）；季節限定不在這裡
    - 大保底：每 100 抽必出 1 個「沒擁有的」整套造型或傳說角色（拿到新的就重新計算）；心願單已取消（st.gacha.sw 舊資料留著不動）
    - 不重複：整套造型、角色都先從沒擁有的裡面挑；全部拿齊才算重複，直接換鑽石（造型 💎300、傳說角色 💎200、史詩角色 💎80）
-   - 停格（從左到右連排）：小獎 [A][B][C] 各不相同、中獎 [A][A][B] 左邊 2 格相同、大獎 [7][7][7] 金色 Lucky 7；抽的當下就決定好，重畫也不會變
+   - 停格（從左到右連排）：小獎 [A][B][C] 各不相同、稀有 [A][A][B] 左邊 2 格相同、史詩 [7][7][獎品]、傳說 [7][7][7] 金色 Lucky 7（7 只會從左邊開始）；抽的當下就決定好，重畫也不會變
    - 史詩、傳說：先出現發光的驚喜禮包，連點 3 下（史詩）／5 下（傳說）爆開才看到結果；跳過動畫或系統「減少動態」時直接顯示
    - 存檔都在 st.gacha：sf＝{造型代號:碎片數}、slot＝{hard} 大保底計數。不需要 SQL
    - 整套造型、角色、體驗卡、補給包、頭像／外框先放進勇者背包（hero-bag.js）；碎片、抽獎券、鑽石直接入帳
@@ -31,7 +31,7 @@ const CFG = {
   dup: 30,                                     // 背包裡已擁有的整套 → 換成幾片碎片（舊的背包物品用）
   back: 3,                                     // 沒有造型可以放的碎片，每片換多少鑽石
   taps: { epic: 3, legend: 5 },                // 驚喜禮包要連點幾下
-  tease: { one: .3, two: .15 }                 // 沒中大獎時，停格混入 1 個／2 個 7 的機率（只影響畫面，不影響獎項）
+  tease: { one: .3 }                           // 一般獎停格第 1 格放 7 的機率（只影響畫面，不影響獎項）
 };
 if (CFG.items.reduce((s, x) => s + x.p, 0) !== 1000) console.error('幸運拉霸機率加總不是 100%');
 const A = () => window.HX_GAPI, K = () => A().skin, C = () => window.HX_GACHA && HX_GACHA.core, B = () => window.HX_BAG, $ = i => document.getElementById(i);
@@ -95,17 +95,15 @@ function one() {
 
 function big(x) { return `<i class="sl-pz">${x}</i>`; }
 const SEVEN = '<i class="sl-pz sl-7"><svg viewBox="0 0 60 80" aria-label="7"><defs><linearGradient id="sl7g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M8 8h44v11L30 74H15l21-52H8z" fill="url(#sl7g)" stroke="#78350f" stroke-width="3.5" stroke-linejoin="round"/><path d="M13 12h33" stroke="#fffbeb" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg></i>';
-/* 停格（從左到右）：大獎 [7][7][7]、中獎 [A][A][B]、小獎 [A][B][C] */
+/* 停格（7 只能從左邊開始）：傳說 [7][7][7]、史詩 [7][7][獎品]、稀有 [A][A][B]、一般 [X][Y][Z]（有時 [7][獎品][Y]） */
 const tier = o => o.rar === 'legend' ? 3 : o.rar === 'epic' || o.rar === 'rare' ? 2 : 1, TN = ['', '🙂 小獎・3 格不同', '✨ 中獎・左邊 2 格相同', '🎰 大獎・Lucky 7 連線！'];
 const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function cells(o) { const m = o.art, n = tier(o); if (n === 3) return [SEVEN, SEVEN, SEVEN];
   const F = mix([...new Set([...mix(pool().filter(k => k !== o.sid)).slice(0, 4).map(k => face(k)), big('🎫'), big('💎'), big('🧪'), big('🍀')])].filter(x => x !== m));
-  const r = Math.random(); if (r < CFG.tease.two) return [SEVEN, SEVEN, m];              // 差一點：兩個 7，獎品停在第 3 格
-  const c = n === 2 ? [m, m, F[0]] : [m, F[0], F[1]];
-  if (r < CFG.tease.two + CFG.tease.one) c[n === 2 || Math.random() < .5 ? 2 : 1] = SEVEN;   // 一個 7：只換掉不是獎品的格子
-  return c; }
-const near = c => !!c && c[0] === SEVEN && c[1] === SEVEN && c[2] !== SEVEN;
-const label = o => near(o.cells) ? `😮 差一點 Lucky 7！・${tier(o) === 2 ? '中獎' : '小獎'}` : TN[tier(o)];
+  if (o.rar === 'epic') return [SEVEN, SEVEN, m];                        // 兩個 7 一定是史詩獎
+  if (n === 2) return [m, m, F[0]];                                      // 稀有：不放 7
+  return Math.random() < CFG.tease.one ? [SEVEN, m, F[0]] : [m, F[0], F[1]]; }
+const label = o => o.rar === 'epic' ? '🎉 史詩獎・兩個 7！' : TN[tier(o)];
 
 function pull(n, by) {
   const g = G(), s = A().st(), c = n * CFG.dia; if (busy || !(n === 1 || n === 10)) return;
@@ -172,7 +170,7 @@ function html() {
     return `<button type="button" class="sl-c" ${ok ? `data-slc="${k}"` : b ? 'data-v="bag"' : 'aria-disabled="true"'}${o ? ' disabled' : ''}><span class="ic">${face(k)}</span><b>${e(I[k].name)}</b><small>${I[k].shared ? '🎁 買 1 送全角色' : e(K().who(I[k].hk)) + (K().hero(I[k].hk) ? '' : '（未擁有）')}</small>${o ? '<em class="own">✓ 已擁有</em>' : b ? '<em class="ok">🎒 在背包，去使用</em>' : ok ? '<em class="ok">✨ 點我合成</em>' : `<span class="skf"><i style="width:${h / need() * 100}%"></i></span><em>${h} / ${need()}</em>`}</button>`; }).join('')}</div>
   <p class="gc-sub" style="opacity:1">專屬造型要先擁有那隻角色才能穿。</p>
   <details class="gc-rates"><summary>機率與規則 ▾</summary><table>${CFG.items.map(x => `<tr><td>${e(x.name)}</td><td>${(x.p / 10).toFixed(1)}%</td></tr>`).join('')}<tr><td><b>總和</b></td><td><b>${(tot / 10).toFixed(1)}%</b></td></tr></table>
-  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：大獎（傳說）金色 Lucky 7 三連線、中獎（史詩、稀有）左邊 2 格相同、小獎 3 格不同；沒中大獎時也可能停出 1～2 個 7（只是效果，要 3 個 7 才是大獎）<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
+  <p style="margin:6px 0 0">・每 ${CFG.hard} 抽內必得 1 個沒擁有的整套造型或傳說角色；拿到新的就重新計算<br>・傳說造型、傳說角色、史詩角色都先從沒擁有的裡面出；全部拿齊才會重複，直接換成 💎（造型 ${CFG.dupDia.lskin}、傳說角色 ${CFG.dupDia.lhero}、史詩角色 ${CFG.dupDia.ehero}）<br>・造型碎片 ×2 佔這一列的 ${CFG.sf2 * 100}%；史詩體驗卡和造型碎片 ×5 各一半；角色碎片傳說 ×3、史詩 ×5 各一半；抽獎券 ×2 佔 30%<br>・復活卡：排位賽輸了用掉 1 張就不扣分<br>・每套造型集滿 ${need()} 片可以合成；全部集滿後，多的碎片每片換 💎${CFG.back}<br>・抽到已擁有的頭像／外框：換成 1 片造型碎片<br>・停格：傳說 [7][7][7]、史詩 [7][7][獎品]、稀有左邊 2 格相同、一般 3 格不同（有時第 1 格停出 1 個 7，只是效果）<br>・整套造型、角色、體驗卡、補給包、頭像／外框會先放進 🎒 勇者背包</p></details>`; }
 
 document.addEventListener('click', ev => { if (op && ev.target.closest && ev.target.closest('#gcModal')) { tap(); return; }
   const t = ev.target.closest && ev.target.closest('[data-sl],[data-slp],[data-slc],#slot.go'); if (!t || !C()) return; const D = t.dataset;

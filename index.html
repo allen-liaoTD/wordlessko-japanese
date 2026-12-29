@@ -2454,7 +2454,7 @@ function g10End(){st.nb={...(st.nb||{}),g10g:1};save();if(g10El){g10El.remove();
 function g10Tick(){const nb=st.nb||{};if(!nb.g10||nb.g10g||!nick()){if(g10El){g10El.remove();g10El=null}return}
   const pulls=Number((st.gacha||{}).pulls)||0;if(g10P==null)g10P=pulls;if(pulls>g10P){g10End();return}
   if(!g10El){g10El=document.createElement('div');g10El.className='g10';g10El.innerHTML='<div class="g10-hl"></div><div class="g10-ar" aria-hidden="true">👇</div><div class="g10-b" role="status"><p></p><div><button type="button" class="pri" data-g10="go">🎰 去抽獎</button><button type="button" data-g10="x">略過引導</button></div></div>';document.body.appendChild(g10El)}
-  const gm=$('gcModal');if(window.HX_OB&&HX_OB.on||document.querySelector('dialog[open]')||gm&&!gm.hidden){g10El.hidden=true;return}g10El.hidden=false;
+  const gm=$('gcModal');if(window.HX_OB&&HX_OB.on||window.HX_VN&&HX_VN.on||document.querySelector('dialog[open]')||gm&&!gm.hidden){g10El.hidden=true;return}g10El.hidden=false;
   const ten=view==='gacha'&&document.querySelector('.gc-btn[data-slp="10:t"]'),tb=view==='gacha'&&!ten&&document.querySelector('.gc-tab[data-t="skin"]'),hm=view==='home'&&document.querySelector('.ring .ic[data-v="gacha"]'),t=ten||tb||hm||null;
   const s=ten?'ten':tb?'tab':hm?'home':'off',msg={ten:'🎁 用新手禮物的 10 張抽獎券，按「十連抽」抽一次！',tab:'點「🎰 幸運拉霸」分頁',home:'🎁 新手禮物：抽獎券 ×10！點「🎰 抽獎」去免費十連抽',off:'🎁 你有新手禮物：抽獎券 ×10，去免費十連抽一次！'}[s];
   if(g10S!==s){g10S=s;g10El.querySelector('p').textContent=msg;g10El.querySelector('[data-g10="go"]').hidden=!!t;if(t){const r=t.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-150)t.scrollIntoView({block:'center'})}}

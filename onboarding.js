@@ -104,11 +104,8 @@ function a4() {
   quiz(D[ed].fix, { t: '<h2>📒 錯題本</h2>', miss: () => { cast(fig(ME(), 'happy'), fig(W.again[0], 'happy')); bubble('again'); }, ok: miss => { cast(fig(ME(), 'surprised'), fig('h7', 'surprised')); bubble(miss ? 'fixed2' : 'fixed'); later(1900, () => { cast(fig(ME(), 'happy', 'win'), fig(W.gem[0], 'happy')); bubble('gem'); clear('訂正完成！', 4); }); } });
 }
 function a5() {
-  cast(fig(ME(), 'happy'), fig('h2', 'normal')); const W = D[ed].bubbles, S = ['💎', '草莓藥水', '洗碗券', '💎', '草莓藥水', '洗碗券'], C = ['#ffd34d', '#ff8fab', '#b8c4d8'];
-  const pie = S.map((t, i) => { const a = (i * 60 - 120) * Math.PI / 180, b = a + Math.PI / 3; return `<path d="M50 50L${50 + 48 * Math.cos(a)} ${50 + 48 * Math.sin(a)}A48 48 0 0 1 ${50 + 48 * Math.cos(b)} ${50 + 48 * Math.sin(b)}z" fill="${C[i % 3]}" stroke="#fff" stroke-width="1.5"/><text x="50" y="${t.length > 2 ? 20 : 24}" font-size="${t.length > 2 ? 7.5 : 14}" font-weight="700" fill="#3b1d00" text-anchor="middle" transform="rotate(${i * 60} 50 50)">${t}</text>`; }).join('');
-  pan(`<h2>抽獎練習</h2><div class="ob-wh"><svg viewBox="0 0 100 100" id="ob_wh" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#3b1d00"/>${pie}<circle cx="50" cy="50" r="6" fill="#fff"/></svg></div>${k('sn', '轉一次（練習不用抽獎券）')}`);
-  on('sn', () => { $('sn').disabled = true; cast(fig(ME(), 'scared'), fig(W.spin[0] === ME() ? 'h2' : W.spin[0], 'scared')); bubble('spin'); $('wh').style.transform = 'rotate(1452deg)'; later(2700, () => {
-    cast(fig(ME(), 'happy', 'win'), fig('h2', 'happy')); bubble('prize'); clear('教學完成！', 5); $('pan').querySelector('h2').insertAdjacentHTML('afterend', `${k('dg', '出發！打第 1 關')}${k('hm', '回主畫面', '')}`); on('dg', () => leave('dungeon')); on('hm', () => leave('home')); }); });
+  cast(fig(ME(), 'happy', 'win'), fig('h2', 'happy')); clear('教學完成！', 5);
+  $('pan').querySelector('h2').insertAdjacentHTML('afterend', `${k('dg', '出發！打第 1 關')}${k('hm', '回主畫面', '')}`); on('dg', () => leave('dungeon')); on('hm', () => leave('home'));
 }
 function leave(how) { cast(fig(ME(), 'brave'), fig(ME() === 'h0' ? 'h1' : 'h0', 'happy')); bubble('go'); $('dg').disabled = $('hm').disabled = true; later(1500, () => finish(how)); }
 window.HX_OB = { start, close, get on() { return !!O; } };

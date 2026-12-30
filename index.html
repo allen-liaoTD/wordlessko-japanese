@@ -1577,7 +1577,7 @@ function vList(){const q=listQ.trim().toLowerCase(),A=(listF==='daily'?all().sli
   const f=(k,l)=>`<button type="button" data-lf="${k}"${listF===k?' class="on"':''}>${l}</button>`;
   return `<h2>📚 單字本</h2><div class="row" style="margin:4px 0 8px"><button type="button" class="pri" data-go="add" style="flex:1 1 200px;min-height:50px">➕ 新增單字（拍照・打字）</button></div>
   <h3>全部 ${all().length} 個 <span class="note">／字庫上限 10000</span></h3><div class="goal"><i style="width:${Math.min(100,all().length/100)}%"></i></div><p class="note">字庫是 JLPT N5～N1，共 8430 個字（讀音、中文、例句都有）。${isOwner?'覺得中文或難度不對，按字旁邊的「✏️ 修改」就能改。':'覺得哪個字有錯，按旁邊的紅色三角形回報。'}</p>
-  ${targetH()}<input id="lq" placeholder="搜尋日文或中文" value="${esc(listQ)}" aria-label="搜尋">
+  ${lvSyncH()}${targetH()}<input id="lq" placeholder="搜尋日文或中文" value="${esc(listQ)}" aria-label="搜尋">
   <div class="seg" role="group" aria-label="篩選" style="margin-top:10px">${f('all','全部')}${f('0','未學')}${f('1','學習中')}${f('2','熟練')}${f('wrong','錯題')}${f('daily','每日新增')}${f('own','我加的')}${f('mine','我改的')}${EXD&&exMarkOn()?f('exam','歷屆考過'):''}</div>${listF==='2'?(()=>{const n=[0,0,0,0];for(const x of all()){const c=st.cards[x.w];if(inTarget(x)&&stOf(x.w)===2)n[pfS(c)]++}return `<div class="seg" role="group" aria-label="熟練程度" style="margin-top:6px"><button type="button" data-lp="all"${listP==='all'?' class="on"':''}>全部熟練 <span class="note">${n[1]+n[2]+n[3]}</span></button>${[1,2,3].map(g=>`<button type="button" data-lp="${g}"${listP===String(g)?' class="on"':''}>${PFN[g]} <span class="note">${n[g]}</span></button>`).join('')}</div>`})():''}
   <div class="seg" role="group" aria-label="難度" style="margin-top:8px"><button type="button" data-ld="all"${listD==='all'?' class="on"':''}>全部難度</button>${LV.map((n,i)=>`<button type="button" data-ld="${i}"${listD===String(i)?' class="on"':''}>${n} <span class="note">${all().filter(x=>lvOf(x)===i).length}</span></button>`).join('')}</div>
   ${window.HX_WR?HX_WR.skipH():''}<p class="note">難度就是日檢等級：N5 入門・N4 初級・N3 中級・N2 中高級・N1 高級。單字下面的小字是假名讀音和詞性。新單字和關卡題目都是隨機出，不照難度也不照五十音。</p>
@@ -1598,7 +1598,24 @@ async function woSaveRpc(p){if(!cloudClient)throw new Error('雲端未連線，�
     if(error)throw error;if(!data||!data.w)throw new Error('資料庫沒有寫入任何資料（可能沒有管理員權限或登入已過期）');return data}
   throw (r.error||new Error('寫入失敗'));}
 /* 寫入管理員的修改：先存文字，再存難度（同 admin.html）。難度跟「其他玩家現在看到的」不同才寫，沒動過的字維持跟著字庫走 */
-const lvPub=key=>{const o=(WOV||{})[key];if(o&&Number.isInteger(o.lv))return o.lv;const b=BASE.find(x=>x.w.toLowerCase()===key);return b?lvOf(b):null};
+/* 字庫裡原本的難度（沒有覆寫時玩家看到的） */
+const lvRaw=()=>{const M=new Map();for(const x of [...BASE,...POOL]){const k=String(x.w).toLowerCase();if(x.lv!=null||!M.has(k))M.set(k,lvOf(x))}return M};
+const lvPub=(key,M)=>{const o=(WOV||{})[key];if(o&&Number.isInteger(o.lv))return o.lv;const v=(M||lvRaw()).get(key);return v==null?null:v};
+/* 作者以前在遊戲裡改、只存在自己進度的難度。後台或覆寫已經定過難度的字不算（那邊本來就蓋過自己的紀錄） */
+function lvMine(){const M=lvRaw();return Object.entries(st.lvOv||{}).map(([w,to])=>({w,k:w.toLowerCase(),to,from:lvPub(w.toLowerCase(),M)})).filter(x=>Number.isInteger(x.to)&&x.to>=0&&x.to<=4&&x.from!=null&&x.from!==x.to&&!Number.isInteger(((WOV||{})[x.k]||{}).lv))}
+let lvBusy=0;
+function lvSyncH(){if(!isOwner||STAGE||!WOV)return '';const n=lvMine().length;
+  return n?`<div class="mbox" id="lvSync"><b>🔄 有 ${n} 個字的難度只有你看得到</b><p class="note">是你以前在遊戲裡改的。按下去會先列出內容，確認後才同步給所有玩家。</p><button type="button" class="pri" data-lvsync style="width:100%;min-height:48px">同步給所有玩家（只有作者看得到）</button></div>`:''}
+async function lvSync(){if(lvBusy||!isOwner||STAGE)return;if(!cloudClient||!cloudSession){toast('請先用管理員帳號登入');return}if(waitCloud())return;lvBusy=1;
+  try{const fresh=await wovAll();if(fresh.error)throw fresh.error;/* 一定用最新的覆寫比對，才不會蓋掉剛在後台審過的難度 */WOV=Object.fromEntries(fresh.data.map(o=>[String(o.w).toLowerCase(),o]));allC=null;
+    const L=lvMine();if(!L.length){toast('沒有需要同步的難度');render();return}
+    if(!confirm(`要把 ${L.length} 個字的難度同步給所有玩家嗎？\n\n${L.slice(0,12).map(x=>`${x.w}：${LV[x.from]} → ${LV[x.to]}`).join('\n')}${L.length>12?`\n…還有 ${L.length-12} 個`:''}`))return;
+    let done=0;for(let i=0;i<L.length;i+=500){const part=L.slice(i,i+500),at=new Date().toISOString(),{data,error}=await cloudClient.from('word_overrides_ja').upsert(part.map(x=>({w:x.k,lv:x.to,updated_at:at})),{onConflict:'w'}).select('*');
+      if(error)throw error;if((data||[]).length!==part.length)throw new Error('資料庫沒有全部寫入（請重新登入管理員帳號）');
+      for(const o of data)applyWov(o);const o={...st.lvOv};for(const x of part)delete o[x.w];st.lvOv=o;done+=part.length;save()}
+    allC=null;render();toast(`✓ 已同步 ${done} 個字的難度（玩家重整後看到）`)}
+  catch(e){allC=null;render();toast('同步失敗：'+woErrMsg(e))}finally{lvBusy=0}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-lvsync]'))lvSync()});
 async function woSave(row,lv,w){let saved=await woSaveRpc(row);applyWov(saved);
   if(Number.isInteger(lv)&&lv>=0&&lv<=4&&lv!==lvPub(row.w)){const {data,error}=await cloudClient.from('word_overrides_ja').update({lv,updated_at:new Date().toISOString()}).eq('w',row.w).select('*').maybeSingle();
     if(error||!data||data.lv!==lv)throw {part:'文字已同步，但難度沒有存到，請再按一次儲存。'+(error?woErrMsg(error):'如果還是不行，請重新登入管理員帳號')};saved=data;applyWov(saved)}

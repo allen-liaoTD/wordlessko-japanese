@@ -19,11 +19,11 @@ const has = id => Object.values(S().it).some(x => x.id === id);
 const buff = k => Object.keys(S().on).find(u => S().on[u] === k) || '';
 const PACK = { xp: ['經驗補給包', '📘', '打電腦時自動生效：那場 XP ×1.5'], pot: ['藥水補給包', '🧪', '打電腦時自動生效：那場多 1 瓶回血藥水'] };
 const cosOf = id => { const c = C().cos(id); return c || { name: id, icon: '🖼️' }; };
-const name = x => x.k === 'hero' ? C().heroName(x.id) : x.k === 'skin' ? K().name(x.id) : x.k === 'trial' ? '傳說造型 1 日體驗卡' : PACK[x.k] ? PACK[x.k][0] : cosOf(x.id).name;
+const name = x => x.k === 'hero' ? C().heroName(x.id) : x.k === 'skin' ? K().name(x.id) : x.k === 'trial' ? `傳說造型 ${x.d || 1} 日體驗卡` : PACK[x.k] ? PACK[x.k][0] : cosOf(x.id).name;
 const icon = x => x.k === 'hero' ? C().heroArt(x.id) : x.k === 'skin' ? K().svg(K().items()[x.id].hk || K().cur(), x.id, 'idle') : x.k === 'xskin' ? C().skinArt(x.id, 'idle') : x.k === 'trial' ? '🎫' : PACK[x.k] ? PACK[x.k][1] : cosOf(x.id).icon;
 const owned = x => x.k === 'skin' ? K().own(x.id) : x.id ? C().owns(x.id) : false;
 const dupT = x => x.k === 'skin' ? `${HX_SLOT.CFG.dup} 片傳說碎片` : C().dupText(x.dup);
-const desc = x => x.k === 'trial' ? `隨機抽 1 套傳說造型試穿 24 小時${K().free() ? `（限免到 ${K().free()}，建議之後再用）` : ''}` : PACK[x.k] ? PACK[x.k][2] : owned(x) ? `已擁有，使用後換成 ${dupT(x)}` : x.k === 'hero' ? '使用後永久擁有這隻角色' : x.k === 'cos' ? '使用後可以在個人造型換上' : x.k === 'skin' && (K().items()[x.id] || {}).shared ? '使用後全部角色都能穿（買 1 送全角色）' : '使用後永久擁有這套造型';
+const desc = x => x.k === 'trial' ? `隨機抽 1 套傳說造型試穿 ${x.d > 1 ? x.d + ' 天' : '24 小時'}${K().free() ? `（限免到 ${K().free()}，建議之後再用）` : ''}` : PACK[x.k] ? PACK[x.k][2] : owned(x) ? `已擁有，使用後換成 ${dupT(x)}` : x.k === 'hero' ? '使用後永久擁有這隻角色' : x.k === 'cos' ? '使用後可以在個人造型換上' : x.k === 'skin' && (K().items()[x.id] || {}).shared ? '使用後全部角色都能穿（買 1 送全角色）' : '使用後永久擁有這套造型';
 const valid = x => x.k === 'trial' || !!PACK[x.k] || !!x.id && (x.k !== 'skin' || !!K().items()[x.id]);
 
 /* 體驗卡：從「沒擁有、而且角色能用」的傳說造型裡隨機抽一套；還沒在試穿中的優先 */
@@ -33,7 +33,7 @@ function use(u) {
   const x = S().it[u]; if (!x) return; let t = '', ic = icon(x), h = '使用成功！';
   if (PACK[x.k]) { if (buff(x.k)) { A().toast(`已經有一個${PACK[x.k][0]}在等下一場了`); return; } S().on[u] = x.k; h = '已啟動！'; t = PACK[x.k][2]; }
   else if (x.k === 'trial') { const id = rollTrial(); if (!id) { A().toast('目前沒有可以試穿的傳說造型，體驗卡先幫你留著'); return; }
-    const st = A().st(), it = K().items()[id]; st.sktr = { ...(st.sktr || {}), [id]: Math.max(Date.now(), Number((st.sktr || {})[id]) || 0) + DAY }; K().wear(it.hk, id); ic = K().svg(it.hk, id, 'win'); h = '抽到試穿造型！'; t = `「${K().name(id)}」（${K().who(it.hk)}）：24 小時內都能穿，已經幫你換上`; }
+    const st = A().st(), it = K().items()[id]; st.sktr = { ...(st.sktr || {}), [id]: Math.max(Date.now(), Number((st.sktr || {})[id]) || 0) + DAY * (x.d || 1) }; K().wear(it.hk, id); ic = K().svg(it.hk, id, 'win'); h = '抽到試穿造型！'; t = `「${K().name(id)}」（${K().who(it.hk)}）：${x.d > 1 ? x.d + ' 天' : '24 小時'}內都能穿，已經幫你換上`; }
   else if (x.k === 'skin') { const r = HX_SLOT.useSkin(x.id); h = r.dup ? '重複了，換成碎片' : '永久擁有！'; const sh = !!K().items()[x.id].shared, hk = K().items()[x.id].hk || K().cur(); t = r.dup ? r.text : `${name(x)}${sh ? '：全部角色都能穿' : ''}${K().can(hk) ? (K().wear(hk, x.id), '，已經幫你換上') : '（要先擁有角色才能穿）'}${r.text ? `。${r.text}` : ''}`; }
   else if (owned(x)) { C().addDup(x.dup); h = '重複了，換成獎勵'; t = `已經擁有「${name(x)}」→ ${dupT(x)}`; }
   else { C().grant(x.id); h = x.k === 'hero' ? '新角色加入！' : '永久擁有！'; t = name(x) + (x.k === 'hero' ? '，到「商店 → 角色」就能出戰' : x.k === 'cos' ? '，到「個人造型」換上' : ''); }
@@ -42,7 +42,7 @@ function use(u) {
 const left = ms => { const m = Math.max(1, Math.ceil(ms / 6e4)); return m >= 60 ? `${Math.floor(m / 60)} 小時 ${m % 60} 分` : `${m} 分`; };
 function html() {
   const L = list().filter(valid), G = new Map();                      // 一樣的物品疊在一起
-  for (const x of L) { const k = x.k + '|' + (x.id || ''); if (G.has(k)) G.get(k).n++; else G.set(k, { ...x, n: 1 }); }
+  for (const x of L) { const k = x.k + '|' + (x.id || '') + '|' + (x.d || 1); if (G.has(k)) G.get(k).n++; else G.set(k, { ...x, n: 1 }); }
   const T = Object.entries(A().st().sktr || {}).filter(([k, t]) => t > Date.now() && K().items()[k] && !K().own(k)), on = [...T.map(([k, t]) => `👗 ${esc(K().name(k))} 試穿中，剩 ${left(t - Date.now())}`), ...Object.keys(PACK).filter(buff).map(k => `${PACK[k][1]} ${PACK[k][2]}`)];
   const sec = [['角色', ['hero']], ['造型', ['skin', 'xskin']], ['體驗卡・補給包', ['trial', 'xp', 'pot']], ['頭像・外框・背景', ['cos']]];
   return `<h2>🎒 勇者背包</h2><p class="note" style="margin:0 0 8px">抽到的獎勵會先放在這裡，按「使用」才會生效。不會過期，會跟著帳號存檔。</p>

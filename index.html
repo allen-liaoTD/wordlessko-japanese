@@ -1247,11 +1247,11 @@ window.HX_XBGOWN=()=>ownK('b').includes(XBG);
 /* 聖誕帽與圍巾配件開關：關掉就顯示原皮（只影響自己這台的畫面） */
 window.HX_NOXACC=()=>!!(st.noXacc||window.__HXSK);/* __HXSK＝正在畫造型：造型有自己的帽子，不再加聖誕帽 */
 const xaccH=()=>window.HX_XMAS&&HX_XMAS.season()?`<button type="button" id="xaccT" class="xacc" aria-pressed="${!st.noXacc}">${st.noXacc?'🎅 聖誕帽與圍巾：已取消（點一下戴回去）':'🎅 聖誕帽與圍巾：配戴中（點一下換回原皮）'}</button>`:'';
-const bgSvg=k=>(BGS[k]||BGS.b0)[3]();
+const bgSvg=k=>(window.HX_NY&&HX_NY.bg(k))||(BGS[k]||BGS.b0)[3]();
 /* 主角站在地上：把主畫面背景放大、上下移動，讓背景的地面剛好在主角腳下（不會留白邊） */
 function placeBg(){const g=$('homeBg'),h=$('heroB');if(!g||!h)return;const home=g.parentNode,HR=home.getBoundingClientRect(),W=HR.width,H=HR.height;if(!W||!H)return;
   const pr=h.parentNode.getBoundingClientRect(),Fy=pr.top-HR.top+h.offsetTop+h.offsetHeight*(131/140),gy=BGGY[st.eq.b]||BGGY.b0;
-  const sc=Math.max(W/400,H/450,Fy/gy),off=Fy-gy*sc;home.style.background=BGBOT[st.eq.b]||BGBOT.b0;
+  const sc=Math.max(W/400,H/450,Fy/gy),off=Fy-gy*sc;home.style.background=g.dataset.ny?'#0f1d3a':BGBOT[st.eq.b]||BGBOT.b0;
   Object.assign(g.style,{inset:'auto',left:((W-400*sc)/2)+'px',top:off+'px',width:400*sc+'px',height:450*sc+'px'})}
 window.addEventListener('resize',()=>requestAnimationFrame(placeBg));
 const HEROES_DEF={
@@ -2439,8 +2439,8 @@ const tutGot=()=>Number(st.nb&&st.nb.ob)||0;
 const tutLeft=()=>{let d=0,k=0;for(const n in TUTR)if(+n>tutGot()){d+=TUTR[n][0];k+=TUTR[n][1]}return [d?`💎 ${d}`:'',k?`🎟️ ×${k}`:''].filter(Boolean).join('＋')};
 function tutReward(n){if(n<=tutGot())return null;const r=TUTR[n];st.nb={...(st.nb||{}),ob:n};if(r){if(r[0])gem(r[0]);if(r[1]){if(!st.gacha)st.gacha={ticket:0};st.gacha.ticket=(Number(st.gacha.ticket)||0)+r[1]}}save();header();return r?{dia:r[0],tk:r[1]}:null}
 function tutStart(){if(!window.HX_OB||HX_OB.on)return;
-  HX_OB.start({ed:'ja',name:nick(),onName:v=>{if(v!==nick())setNick(v)},reward:tutReward,heroes:HEROES,zoom:Math.min(1.3,+st.zoom||1),muted:()=>!!(window.BGM&&BGM.muted()),onMute:()=>{const b=$('bgmToggle');if(b)b.click()},speak:w=>speak(w),fail:()=>toast('新手教學載入失敗，請稍後再試'),
-    done:how=>{const first=!st.tutDone;st.tutDone=1;save();g10Give();if(how==='dungeon'){HX_DAPI.go('dungeon');return}if(view==='home'||how==='home')go('home');else render();if(how==='skip'&&first)toast('想再看，可以到「任務 → 新手任務」重播')}})}
+  HX_OB.start({ed:'ja',name:nick(),onName:v=>{if(v!==nick())setNick(v)},reward:tutReward,gift:!!tutAutoRun&&!(st.nb&&st.nb.g10),heroes:HEROES,zoom:Math.min(1.3,+st.zoom||1),muted:()=>!!(window.BGM&&BGM.muted()),onMute:()=>{const b=$('bgmToggle');if(b)b.click()},speak:w=>speak(w),fail:()=>toast('新手教學載入失敗，請稍後再試'),
+    done:how=>{const first=!st.tutDone;st.tutDone=1;save();g10Give();if(how==='gift'){if(window.HX_GACHA)HX_GACHA.open('skin');go('gacha');return}if(view==='home'||how==='home')go('home');else render();if(how==='skip'&&first)toast('想再看，可以到「任務 → 新手任務」重播')}})}
 /* 自動播放只給新玩家：還沒看過、也沒有任何學習紀錄。等登入狀態確定（老玩家換裝置登入會讀回存檔）、畫面停在主畫面才開始 */
 const tutNew=()=>!st.tutDone&&!Object.keys(st.cards||{}).length&&!((st.quiz||{}).clears)&&!(st.btHist||[]).length&&!Object.keys((st.kana&&st.kana.c)||{}).length;
 let tutN=0;function tutAuto(){if(!nick()||!tutNew()||!window.HX_OB||HX_OB.on||STAGE)return;const wait=cloudLoading&&(tutN<16||cloudSession)||cloudSession&&!cloudReady&&tutN<40;
@@ -3770,6 +3770,7 @@ function gcTestLoad(){if(!TESTQ||STAGE||gcTestLoad.on)return;gcTestLoad.on=1;win
 <script src="skin-show.js"></script>
 <script src="hero-stats.js"></script>
 <script src="gacha.js"></script>
+<script src="newyear.js"></script>
 <script src="battle-extra.js"></script>
 <script src="skin-slot.js"></script>
 <script src="hero-bag.js"></script>

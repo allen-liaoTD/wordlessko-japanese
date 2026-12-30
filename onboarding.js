@@ -1,6 +1,7 @@
 /* 新手引導「撞頭忘名字」正式版：5 段劇情，每段演完就玩一小段。日文版主角是亞瑟，劇本和題目在 data/onboarding.json（日文台詞帶《注音》），劇情畫面用 vn-dialogue.js
    HX_OB.start({ ed:'en'｜'ja' 主角和外語, name:目前名字, onName(名字) 玩家取好名字, reward(段)→{dia,tk} 這次真的發了什麼（領過就回 null）,
-                 heroes, zoom:字型倍數, muted()→是否靜音, onMute() 切換靜音, speak(單字), done(怎麼結束) skip 跳過／home 回主畫面／dungeon 去打第 1 關 })
+                 heroes, zoom:字型倍數, muted()→是否靜音, onMute() 切換靜音, speak(單字), gift:這次結束有沒有新手禮物,
+                 done(怎麼結束) skip 跳過／home 回主畫面／gift 領新手禮物去抽獎 })
    HX_OB.on＝正在進行；HX_OB.close()＝直接關掉（不算看完）。
    預留：之後要教「離開／靜音／點角色」，在 data/onboarding.json 的 bubbles 加一句，再到對應的 aN() 裡呼叫 bubble('代號')。 */
 (function () {
@@ -105,8 +106,9 @@ function a4() {
 }
 function a5() {
   cast(fig(ME(), 'happy', 'win'), fig('h2', 'happy')); clear('教學完成！', 5);
-  $('pan').querySelector('h2').insertAdjacentHTML('afterend', `${k('dg', '出發！打第 1 關')}${k('hm', '回主畫面', '')}`); on('dg', () => leave('dungeon')); on('hm', () => leave('home'));
+  /* 只放 1 顆按鈕，新手不分心；重播的人沒有禮物可領，寫「完成」 */
+  $('pan').querySelector('h2').insertAdjacentHTML('afterend', k('gf', O.gift ? '領新手禮物 🎁' : '完成')); on('gf', () => leave(O.gift ? 'gift' : 'home'));
 }
-function leave(how) { cast(fig(ME(), 'brave'), fig(ME() === 'h0' ? 'h1' : 'h0', 'happy')); bubble('go'); $('dg').disabled = $('hm').disabled = true; later(1500, () => finish(how)); }
+function leave(how) { cast(fig(ME(), 'brave'), fig(ME() === 'h0' ? 'h1' : 'h0', 'happy')); bubble('go'); $('gf').disabled = true; later(1500, () => finish(how)); }
 window.HX_OB = { start, close, get on() { return !!O; } };
 })();

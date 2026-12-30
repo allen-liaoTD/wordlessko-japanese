@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const BASE = /測試版/.test(document.title) ? '../' : '';   // 測試版頁面在 staging/ 底下
-const SRC = { home: BASE + 'bgm/bgm_home_xmas.mp3', battle: BASE + 'bgm/bgm_battle_xmas.mp3', bonus: BASE + 'bgm/bgm_bonus_xmas.mp3' };
+const SRC = { home: BASE + 'bgm/bgm_home_xmas.mp3', battle: BASE + 'bgm/bgm_battle_xmas.mp3', bonus: BASE + 'bgm/bgm_bonus_xmas.mp3', ny: BASE + 'bgm/newyear-101.mp3' };   // ny＝元旦活動，newyear.js 開了才會用
 const VOL = 0.35, KEY = 'bgmMute';
 const tracks = {};            // 只在第一次需要時建立
 let want = '', cur = '', battleGo = false, unlocked = false, btn = null, ac = null;
@@ -43,7 +43,7 @@ function apply() {
 function scene() {
   const inBattle = !!document.querySelector('.arena');
   if (!inBattle) battleGo = false;
-  const next = inBattle ? (battleGo ? 'battle' : '') : document.querySelector('.jq') ? '' : document.querySelector('.gc') ? 'bonus' : 'home';   // 抽獎／聖誕活動頁（測試版）換活動音樂
+  const next = inBattle ? (battleGo ? 'battle' : '') : document.querySelector('.jq') ? '' : document.querySelector('.gc') ? 'bonus' : window.HX_NY && HX_NY.music() ? 'ny' : 'home';   // 抽獎／聖誕活動頁（測試版）換活動音樂
   if (next !== want) { want = next; if (!held) { if (want && tracks[want]) { clearInterval(tracks[want]._f); tracks[want].volume = VOL; } apply(); } }
 }
 function onFirstTap() {

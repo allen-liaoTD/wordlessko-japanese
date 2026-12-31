@@ -28,6 +28,8 @@ button{font:inherit;cursor:pointer}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
 .btn.bad{color:var(--bad);border-color:#f3c7c7}
 .btn:disabled{opacity:.5}
+.rvF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rvF .btn{min-height:44px;flex:1 0 auto}.rvF .btn small{display:block;font-size:12px;font-weight:400}.rvF .btn[aria-pressed=true]{border:2px solid var(--pri);color:var(--pri);font-weight:700}
+.rv label{display:block;margin-top:8px}.btn.rvOk{background:#15803d;border-color:#15803d;color:#fff;font-weight:700;min-height:48px;flex:1}
 .lvR{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.lvR .btn{padding:6px 2px;min-width:0;line-height:1.2}.lvR .btn small{display:block;font-size:12px;font-weight:400}
 .lvR .btn[aria-pressed=true]{border:2px solid var(--pri);color:var(--pri);font-weight:700}
 #tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:12px;background:#1f2937;color:#fff;box-shadow:0 4px 16px #0005}#tip.no{background:#991b1b}#tip .btn{min-height:40px}
@@ -68,6 +70,7 @@ const ST={user:null,isAdmin:false,tab:'ann',words:null,wordErr:'',otp:false,emai
 async function refreshUser(){
   const {data}=await sb.auth.getSession();ST.user=data&&data.session?data.session.user:null;ST.isAdmin=false;
   if(ST.user){const {data:r,error}=await sb.from('admins').select('user_id').eq('user_id',ST.user.id).maybeSingle();ST.isAdmin=!error&&!!r;}
+  ST.own=false;if(ST.isAdmin){const {data,error}=await sb.rpc('is_decision_owner');ST.own=error?(/PGRST202|does not exist|schema cache/i.test(error.code+' '+error.message)?'nosql':false):!!data;if(ST.own&&location.hash==='#review')ST.tab='rev'}
 }
 function gateH(){
   if(!ST.user)return `<div class="gate"><div class="card"><h3>管理後台</h3><p class="note">請用管理員帳號的 Email 登入（會收到 8 位數驗證碼）。</p>
@@ -87,17 +90,84 @@ async function pendLoad(){if(!ST.isAdmin)return;const [a,b]=await Promise.all([s
   if(!a.error)PEND.wo=new Set((a.data||[]).map(x=>x.w)).size;if(!b.error)PEND.woq=(b.data||[]).length;pendPaint()}
 function shellH(){
   const t=[['ann','📢 公告管理'],['fb','💬 回報／投訴'],['dia','💎 發送鑽石'],['wo','📝 修改單字'],['fix','🧹 待整理單字'],['woq','⏳ 待審單字修改'],['hero','📦 角色上／下架'],['test','🧪 測試版']/* 角色編輯器暫時隱藏：要恢復就加回 ['hs','🎨 角色編輯器'] */];
+  if(ST.own)t.unshift(['rev','✅ 作者審查']);
   return `<div class="tabs">${t.map(([k,l])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}">${l}${ndH(k)}</button>`).join('')}</div><div id="tab">${tabH()}</div>`;
 }
 const hsH=()=>`<div class="card"><h3>🎨 角色視覺化編輯器</h3><p class="note">編輯角色外觀、數值、技能與台詞，按「匯出 heroes.json」下載結果。修改會自動暫存並同步到 Supabase（換手機或電腦也能載入）；按「匯出遊戲用 heroes.json」可下載遊戲要用的資料。僅管理員可開啟。</p><div class="row" style="margin-top:0"><a class="btn pri" href="hero-studio.html" target="_blank" rel="noopener">全螢幕開啟</a></div><iframe src="hero-studio.html" title="角色編輯器" style="width:100%;height:80vh;min-height:520px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div>`;
+/* ---------- 作者審查（只有擁有者看得到；寫進 word_overrides_ja，所有玩家重新整理後同步。SQL：supabase-author-review.sql） ---------- */
+const RV={lv:4,done:false,sus:false,q:'',page:0,state:'',err:'',S:new Set(),draft:{},busy:false},RVN=20;
+async function rvLoad(){RV.state='load';RV.err='';
+  const probe=await sb.from('word_overrides_ja').select('author_reviewed').limit(1);
+  if(probe.error){RV.state=/author_reviewed|column|does not exist|schema cache/i.test(probe.error.message)?'nosql':'err';RV.err=probe.error.message;if(ST.tab==='rev')renderTab();return}
+  try{const r=await fetch('data/n1-suspect.json',{cache:'no-cache'});if(r.ok)RV.S=new Set((await r.json()).words)}catch(e){}
+  if(ST.words&&ST.words.length)await woLoadOv();else await loadWords();
+  if(ST.wordErr){RV.state='err';RV.err=ST.wordErr}else RV.state='ok';if(ST.tab==='rev')renderTab()}
+const rvKey=x=>String(x.w).toLowerCase();
+function rvWord(x){const k=rvKey(x),o=WO_CACHE[k]||{},pos=o.pos||x.pos||'',kana=pos.includes('｜')?pos.split('｜')[0].trim():(x.kana||'');
+  return {k,x,o,w:o.w_display||x.w,lv:Number.isInteger(o.lv)?o.lv:Number.isInteger(x.lv)?x.lv:1,zh:o.zh||x.zh||'',kana:kana||x.kana||'',pos,ok:!!o.author_reviewed,off:!!o.disabled}}
+const rvAll=()=>(ST.words||[]).map(rvWord).filter(v=>!v.off);
+function rvList(){const q=RV.q.trim().toLowerCase();return rvAll().filter(v=>v.ok===RV.done&&(RV.lv<0||v.lv===RV.lv)&&(!RV.sus||RV.S.has(v.x.w))&&(!q||`${v.w} ${v.kana} ${v.zh}`.toLowerCase().includes(q)))}
+function rvCard(v){const d=RV.draft[v.k]||{},dis=RV.busy?' disabled':'';
+  return `<div class="it" data-rv="${esc(v.k)}"><b style="font-size:20px">${esc(v.w)}</b> <span class="note">${esc(v.kana)}</span>${v.ok?' <span class="pill replied">✓ 作者審查</span>':''}${RV.S.has(v.x.w)&&v.lv===4?' <span class="pill new">⚠️ 疑似偏簡單</span>':''}
+    ${lvBtns('rvl',v.k,v.lv,RV.busy)}
+    <label>讀音（假名）<input data-rvf="kana" data-w="${esc(v.k)}" value="${esc(d.kana??v.kana)}" maxlength="30" autocapitalize="off" autocomplete="off"></label>
+    <label>中文意思<input data-rvf="zh" data-w="${esc(v.k)}" value="${esc(d.zh??v.zh)}" maxlength="60" autocomplete="off"></label>
+    <div class="row">${v.ok?`<button class="btn pri" type="button" data-rvsave="${esc(v.k)}"${dis}>儲存修改</button><button class="btn" type="button" data-rvundo="${esc(v.k)}"${dis}>改回待審</button>`:`<button class="btn rvOk" type="button" data-rvok="${esc(v.k)}"${dis}>✓ 通過（標記作者審查）</button><button class="btn" type="button" data-rvsave="${esc(v.k)}"${dis}>只儲存</button>`}</div></div>`}
+function rvBody(){const L=rvList(),pages=Math.max(1,Math.ceil(L.length/RVN));RV.page=Math.min(RV.page,pages-1);
+  const pager=pages>1?`<div class="row"><button class="btn" type="button" data-rvp="-1"${RV.page?'':' disabled'}>‹ 上一頁</button><span class="note">第 ${RV.page+1}／${pages} 頁</span><button class="btn" type="button" data-rvp="1"${RV.page<pages-1?'':' disabled'}>下一頁 ›</button></div>`:'';
+  return `<p class="note">符合 ${L.length} 個字</p>${pager}${L.slice(RV.page*RVN,(RV.page+1)*RVN).map(rvCard).join('')||'<p class="note">這裡沒有單字。</p>'}${pager}`}
+function revH(){const head='<div class="card rv"><h3>✅ 作者審查</h3>';
+  if(ST.own==='nosql'||RV.state==='nosql')return head+'<p>還差一步：到 Supabase → SQL Editor 執行 <b>wordlessko-japanese → main → supabase-author-review.sql</b>，回來重新整理這一頁。</p></div>';
+  if(!RV.state)setTimeout(()=>{if(!RV.state)rvLoad()},0);
+  if(RV.state==='err')return head+`<p class="bad">讀取失敗：${esc(RV.err)}</p><button class="btn" type="button" id="rvReload">重新讀取</button></div>`;
+  if(RV.state!=='ok')return head+'<p class="note">讀取中…（全部單字要幾秒）</p></div>';
+  const A=rvAll(),done=A.filter(v=>v.ok).length,cnt=l=>A.filter(v=>v.ok===RV.done&&(l<0||v.lv===l)).length,sus=A.filter(v=>v.ok===RV.done&&RV.S.has(v.x.w)&&(RV.lv<0||v.lv===RV.lv)).length;
+  return head+`<p class="note">已審 ${done}／${A.length} 個字。點難度就直接改好（不算審過）；按綠色按鈕才打上「作者審查」。改了馬上存到雲端，玩家重新整理後就看到。</p>
+    <div class="rvF"><button class="btn" type="button" data-rvd="0" aria-pressed="${!RV.done}">待審（${A.length-done}）</button><button class="btn" type="button" data-rvd="1" aria-pressed="${RV.done}">已審查（${done}）</button></div>
+    <div class="rvF">${[-1,...WLV.keys()].map(l=>`<button class="btn" type="button" data-rvn="${l}" aria-pressed="${RV.lv===l}">${l<0?'全部':WLV[l]}<small>${cnt(l)}</small></button>`).join('')}</div>
+    <div class="rvF"><button class="btn" type="button" id="rvSus" aria-pressed="${RV.sus}">⚠️ 只看疑似偏簡單（${sus}）</button></div>
+    <input type="search" id="rvQ" placeholder="搜尋單字、假名或中文" aria-label="搜尋" value="${esc(RV.q)}"><div id="rvList">${rvBody()}</div></div>`}
+function rvBindList(){
+  document.querySelectorAll('[data-rvf]').forEach(e=>e.oninput=()=>{(RV.draft[e.dataset.w]=RV.draft[e.dataset.w]||{})[e.dataset.rvf]=e.value});
+  document.querySelectorAll('[data-rvl]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.w,'lv',+b.dataset.rvl));
+  document.querySelectorAll('[data-rvok]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvok,'ok'));
+  document.querySelectorAll('[data-rvsave]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvsave,'save'));
+  document.querySelectorAll('[data-rvundo]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvundo,'undo'));
+  document.querySelectorAll('[data-rvp]').forEach(b=>b.onclick=()=>{RV.page+=+b.dataset.rvp;rvRedraw();$('rvList').scrollIntoView()})}
+function rvBind(){if(ST.tab!=='rev')return;rvBindList();
+  const re=()=>{RV.page=0;renderTab()};
+  document.querySelectorAll('[data-rvd]').forEach(b=>b.onclick=()=>{RV.done=b.dataset.rvd==='1';re()});
+  document.querySelectorAll('[data-rvn]').forEach(b=>b.onclick=()=>{RV.lv=+b.dataset.rvn;re()});
+  const s=$('rvSus');if(s)s.onclick=()=>{RV.sus=!RV.sus;re()};const x=$('rvReload');if(x)x.onclick=()=>{RV.state='';renderTab()};
+  const q=$('rvQ');if(q)q.oninput=()=>{RV.q=q.value;RV.page=0;$('rvList').innerHTML=rvBody();rvBindList()}/* 只重畫清單，輸入法不會被打斷 */}
+const rvRedraw=()=>{const y=scrollY;renderTab();scrollTo(0,y)};
+async function rvPut(row){const {data,error}=await sb.from('word_overrides_ja').upsert([{...row,updated_at:new Date().toISOString()}],{onConflict:'w'}).select('*');
+  if(error)throw error;if(!data||!data.length)throw new Error('沒有存到（請確認用擁有者帳號登入）');const n=data[0];
+  if('author_reviewed' in row&&!!n.author_reviewed!==row.author_reviewed)throw new Error('審查標記沒有存到（只有擁有者帳號可以打標記）');WO_CACHE[row.w]=n;WO_DIS[row.w]=n.disabled}
+async function rvWrite(k,act,lv){if(RV.busy)return;const x=(ST.words||[]).find(x=>rvKey(x)===k);if(!x)return;const v=rvWord(x),d=RV.draft[k]||{},row={w:k},o=WO_CACHE[k];let msg,un;
+  if(act==='lv'){if(lv===v.lv)return;row.lv=lv;msg=`✓ ${v.w}：${WLV[v.lv]} → ${WLV[lv]}`}
+  else if(act==='undo'){row.author_reviewed=false;row.reviewed_at=null;msg=`✓ ${v.w} 改回待審`}
+  else{const zh=(d.zh??v.zh).trim(),kana=(d.kana??v.kana).trim();
+    if(!zh){tip('✗ 中文意思不能空白');return}
+    if(zh!==v.zh)row.zh=zh;
+    if(kana!==v.kana){if(!/^[ぁ-ゖァ-ヶー・]+$/.test(kana)){tip('✗ 讀音只能填假名');return}row.pos=kana+'｜'+(v.pos.includes('｜')?v.pos.split('｜').slice(1).join('｜'):v.pos)}
+    if(act==='ok'){row.author_reviewed=true;row.reviewed_at=new Date().toISOString();row.lv=v.lv;msg=`✓ ${v.w} 通過（作者審查）`}
+    else{if(!row.zh&&!row.pos){tip('沒有要儲存的修改');return}msg=`✓ ${v.w} 已儲存`}}
+  RV.busy=true;document.querySelectorAll('[data-rv] button').forEach(b=>b.disabled=true);
+  try{await rvPut(row);if(act==='ok'||act==='save')delete RV.draft[k];
+    if(act==='ok')un=async()=>{try{await rvPut({w:k,author_reviewed:false,reviewed_at:null});rvRedraw();tip('✓ 已改回待審')}catch(e){tip('✗ '+(e.message||e))}}}
+  catch(e){msg='✗ '+(e.message||e)}
+  RV.busy=false;rvRedraw();tip(msg,un)}
+
 const testH=()=>`<div class="card"><h3>🧪 測試版</h3><p class="note">每次按下去都是全新的新手帳號：💎100,000、🎟️100。和你的正式存檔分開，不寫雲端、不上排行榜。</p><div class="row" style="margin-top:0"><a class="btn pri" href="./?stage=1&amp;new=1">進入測試版（新手帳號）</a></div></div>`;
-const tabH=()=>({test:testH,ann:annH,fb:fbH,dia:diaH,wo:woH,fix:fixH,woq:woqH,hero:heroH,hs:hsH})[ST.tab]();
+const tabH=()=>({rev:revH,test:testH,ann:annH,fb:fbH,dia:diaH,wo:woH,fix:fixH,woq:woqH,hero:heroH,hs:hsH})[ST.tab]();
 function paint(){const g=gateH();$('app').innerHTML=g||shellH();bind()}
 function bind(){
   const on=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn)};
   on('send','click',sendOtp);on('again','click',sendOtp);on('verify','click',verifyOtp);on('logout','click',logout);
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;ST.msg='';ST.woEdit=null;if(ST.tab==='woq')WOQ=null;if(ST.tab==='wo')WR=null;if(ST.tab==='hero')HERO=null;renderTab()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;ST.msg='';ST.woEdit=null;if(ST.tab==='woq')WOQ=null;if(ST.tab==='wo')WR=null;if(ST.tab==='rev')RV.state='';if(ST.tab==='hero')HERO=null;renderTab()});
   if(!ST.isAdmin||!ST.user)return;
+  rvBind();
   document.querySelectorAll('[data-ann-del]').forEach(b=>b.onclick=()=>annDel(+b.dataset.annDel));
   on('annForm','submit',e=>{e.preventDefault();annSave(+e.target.dataset.id||null)});
   document.querySelectorAll('[data-ann-edit]').forEach(b=>b.onclick=()=>{const a=ANN.find(x=>String(x.id)===b.dataset.annEdit);if(a){ST.annEdit={id:a.id,title:a.title,body:a.body,active:a.active};renderTab()}});

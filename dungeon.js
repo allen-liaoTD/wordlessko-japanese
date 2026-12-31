@@ -168,7 +168,7 @@ function preview(id, n) {
   pvShut(); if (foe(id, n).k !== 'mob') return fight(id, n);
   const W = words(id, n), d = document.createElement('div'); pv = { id, n, W };
   d.id = 'dgPv'; d.className = 'dgPr'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '考前單字預覽');
-  d.innerHTML = `<div class="dgPc"><div class="dgPvH"><h3>考前單字預覽<small>${e(zone(id).label)} 第 ${n} 關・這次考的 ${W.length} 個字（點一下聽發音）</small></h3><button type="button" data-dgpv="x" aria-label="回地圖">✕</button></div><div class="dgPb">${W.map((x, i) => `<button type="button" class="dgPvW" data-dgpv="${i}"><b>${e(A().full(x.w))}</b><small>${e(A().pos(x.pos))}</small><span>${e(x.zh)}</span><i aria-hidden="true">🔊</i></button>`).join('')}</div><div class="row"><button type="button" data-dgpv="skip">跳過</button><button type="button" class="pri" data-dgpv="go">開始挑戰</button></div></div>`;
+  d.innerHTML = `<div class="dgPc"><div class="dgPvH"><h3>考前單字預覽<small>${e(zone(id).label)} 第 ${n} 關・這次考的 ${W.length} 個字（點一下聽發音）</small></h3><button type="button" data-dgpv="x" aria-label="回地圖">✕</button></div><div class="dgPb">${W.map((x, i) => `<button type="button" class="dgPvW" data-dgpv="${i}"><b>${e(A().full(x.w))}</b><small>${e(A().pos(x.pos))}</small><span>${e(x.zh)}${A().ar?' '+A().ar(x):''}</span><i aria-hidden="true">🔊</i></button>`).join('')}</div><div class="row"><button type="button" data-dgpv="skip">跳過</button><button type="button" class="pri" data-dgpv="go">開始挑戰</button></div></div>`;
   document.body.append(d); d.querySelector('[data-dgpv="go"]').focus({ preventScroll: true });
 }
 function fight(id, n) {

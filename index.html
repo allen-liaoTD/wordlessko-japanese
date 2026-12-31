@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f56a8">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="詞窮日文">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>詞窮必敗｜Wordless KO 日文版</title>
 <!-- 社群分享預覽（X / Threads / Facebook / LINE / Discord） -->
 <meta name="description" content="免下載、免註冊，開網頁就能用日文單字對戰！JLPT N5～N1 單字，答對就攻擊，先把對手打到 0 滴血就贏。">
@@ -542,6 +549,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <script src="ranked.js"></script>
 <script src="cross-battle.js"></script>
 <script src="battle-intro.js"></script>
+<script src="pwa.js"></script>
 <script>
 {
 
@@ -1317,7 +1325,7 @@ function vHome(){const L=homeItems(),N=L.length,q=quests(),left=q.filter(x=>!x.d
   const ic=L.map(([v,e,t,b,done],i)=>{const a=-Math.PI/2+i*2*Math.PI/N,x=50+43*Math.cos(a),y=50+43*Math.sin(a);
     return `<button type="button" class="ic${done?' done':''}" data-v="${v}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" aria-label="${t}${b?`（${b}）`:''}"><span class="o">${e}${b?`<span class="b">${esc(b)}</span>`:''}</span><span class="t">${t}</span></button>`}).join('');
   return `${browserEscapeH()}<div class="home" style="--icw:${icw}cqw;--frb:${esc(frb)};--frs:${esc(frs)}">${bgSvg(st.eq.b).replace('<svg class="bg"','<svg class="bg" id="homeBg"')}${annBoxH()}<div class="ring"><div class="hero"><div class="bub" id="heroBub" hidden></div><button type="button" class="fig herob" id="heroB" aria-label="點主角跟你說話，長按換角色">${ART('l','atk',HEROES[hk][3].bot,hk)}</button>${window.HX_TALK?HX_TALK.btn():`<span class="hn">${esc(nick())}</span><span class="hl">Lv${level(st.xp)}・${esc(myTitle())}</span>`}</div>${ic}</div>${window.HX_DG&&window.HX_DAPI?HX_DG.entry():''}
-   ${lbTipH()}<p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p></div>`}
+   ${lbTipH()}<p class="tip">${left.length?`今天還有 ${left.length} 項任務：${esc(left[0].t)}${left.length>1?' 等':''}・點「今日任務」看全部`:'今天的任務全部完成了！🎉 想多練就點「背單字」、「測驗關卡」或「對戰」'}</p>${window.HX_PWA?HX_PWA.btn():''}</div>`}
 /* ---------- 點主角：張嘴說一句日常日文（有中文），換表情、做動作，會依你的進度說不同的話 ---------- */
 let heroLast=-1,heroTaps=[],heroT=0;
 function heroLines(){const h=new Date().getHours(),nm=nick()||'友達',due=Math.min(dueList().length,capLeft()),sk=streak(),wn=Object.keys(st.wrong).length,q=quests(),left=q.filter(x=>!x.done&&!x.box&&!x.opt).length,

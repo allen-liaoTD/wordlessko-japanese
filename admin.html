@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer}
 .btn.bad{color:var(--bad);border-color:#f3c7c7}
 .btn:disabled{opacity:.5}
 .rvF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rvF .btn{min-height:44px;flex:1 0 auto}.rvF .btn small{display:block;font-size:12px;font-weight:400}.rvF .btn[aria-pressed=true]{border:2px solid var(--pri);color:var(--pri);font-weight:700}
-.rv label{display:block;margin-top:8px}.btn.rvOk{background:#15803d;border-color:#15803d;color:#fff;font-weight:700;min-height:48px;flex:1}
+.btn.rvNo{border:2px solid #15803d;color:#15803d;font-weight:700;min-height:48px;flex:1}.btn.rvOk{background:#15803d;border-color:#15803d;color:#fff;font-weight:700;min-height:48px;flex:1}
 .lvR{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.lvR .btn{padding:6px 2px;min-width:0;line-height:1.2}.lvR .btn small{display:block;font-size:12px;font-weight:400}
 .lvR .btn[aria-pressed=true]{border:2px solid var(--pri);color:var(--pri);font-weight:700}
 #tip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100vw - 24px);display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:12px;background:#1f2937;color:#fff;box-shadow:0 4px 16px #0005}#tip.no{background:#991b1b}#tip .btn{min-height:40px}
@@ -70,7 +70,7 @@ const ST={user:null,isAdmin:false,tab:'ann',words:null,wordErr:'',otp:false,emai
 async function refreshUser(){
   const {data}=await sb.auth.getSession();ST.user=data&&data.session?data.session.user:null;ST.isAdmin=false;
   if(ST.user){const {data:r,error}=await sb.from('admins').select('user_id').eq('user_id',ST.user.id).maybeSingle();ST.isAdmin=!error&&!!r;}
-  ST.own=false;if(ST.isAdmin){const {data,error}=await sb.rpc('is_decision_owner');ST.own=error?(/PGRST202|does not exist|schema cache/i.test(error.code+' '+error.message)?'nosql':false):!!data;if(ST.own&&location.hash==='#review')ST.tab='rev'}
+  ST.own=false;if(ST.isAdmin){const {data,error}=await sb.rpc('is_decision_owner');ST.own=error?(/PGRST202|does not exist|schema cache/i.test(error.code+' '+error.message)?'nosql':false):!!data;if(ST.own===true){const {error:e}=await sb.from('word_overrides_ja').select('author_reviewed').limit(1);if(e&&/author_reviewed|column|does not exist|schema cache/i.test(e.message))ST.own='nosql'}if(ST.own&&location.hash==='#review')ST.tab='rev'}
 }
 function gateH(){
   if(!ST.user)return `<div class="gate"><div class="card"><h3>管理後台</h3><p class="note">請用管理員帳號的 Email 登入（會收到 8 位數驗證碼）。</p>
@@ -95,7 +95,7 @@ function shellH(){
 }
 const hsH=()=>`<div class="card"><h3>🎨 角色視覺化編輯器</h3><p class="note">編輯角色外觀、數值、技能與台詞，按「匯出 heroes.json」下載結果。修改會自動暫存並同步到 Supabase（換手機或電腦也能載入）；按「匯出遊戲用 heroes.json」可下載遊戲要用的資料。僅管理員可開啟。</p><div class="row" style="margin-top:0"><a class="btn pri" href="hero-studio.html" target="_blank" rel="noopener">全螢幕開啟</a></div><iframe src="hero-studio.html" title="角色編輯器" style="width:100%;height:80vh;min-height:520px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#fff"></iframe></div>`;
 /* ---------- 作者審查（只有擁有者看得到；寫進 word_overrides_ja，所有玩家重新整理後同步。SQL：supabase-author-review.sql） ---------- */
-const RV={lv:4,done:false,sus:false,q:'',page:0,state:'',err:'',S:new Set(),draft:{},busy:false},RVN=20;
+const RV={lv:4,done:false,sus:false,q:'',page:0,state:'',err:'',S:new Set(),busy:false},RVN=20;
 async function rvLoad(){RV.state='load';RV.err='';
   const probe=await sb.from('word_overrides_ja').select('author_reviewed').limit(1);
   if(probe.error){RV.state=/author_reviewed|column|does not exist|schema cache/i.test(probe.error.message)?'nosql':'err';RV.err=probe.error.message;if(ST.tab==='rev')renderTab();return}
@@ -107,12 +107,10 @@ function rvWord(x){const k=rvKey(x),o=WO_CACHE[k]||{},pos=o.pos||x.pos||'',kana=
   return {k,x,o,w:o.w_display||x.w,lv:Number.isInteger(o.lv)?o.lv:Number.isInteger(x.lv)?x.lv:1,zh:o.zh||x.zh||'',kana:kana||x.kana||'',pos,ok:!!o.author_reviewed,off:!!o.disabled}}
 const rvAll=()=>(ST.words||[]).map(rvWord).filter(v=>!v.off);
 function rvList(){const q=RV.q.trim().toLowerCase();return rvAll().filter(v=>v.ok===RV.done&&(RV.lv<0||v.lv===RV.lv)&&(!RV.sus||RV.S.has(v.x.w))&&(!q||`${v.w} ${v.kana} ${v.zh}`.toLowerCase().includes(q)))}
-function rvCard(v){const d=RV.draft[v.k]||{},dis=RV.busy?' disabled':'';
-  return `<div class="it" data-rv="${esc(v.k)}"><b style="font-size:20px">${esc(v.w)}</b> <span class="note">${esc(v.kana)}</span>${v.ok?' <span class="pill replied">✓ 作者審查</span>':''}${RV.S.has(v.x.w)&&v.lv===4?' <span class="pill new">⚠️ 疑似偏簡單</span>':''}
-    ${lvBtns('rvl',v.k,v.lv,RV.busy)}
-    <label>讀音（假名）<input data-rvf="kana" data-w="${esc(v.k)}" value="${esc(d.kana??v.kana)}" maxlength="30" autocapitalize="off" autocomplete="off"></label>
-    <label>中文意思<input data-rvf="zh" data-w="${esc(v.k)}" value="${esc(d.zh??v.zh)}" maxlength="60" autocomplete="off"></label>
-    <div class="row">${v.ok?`<button class="btn pri" type="button" data-rvsave="${esc(v.k)}"${dis}>儲存修改</button><button class="btn" type="button" data-rvundo="${esc(v.k)}"${dis}>改回待審</button>`:`<button class="btn rvOk" type="button" data-rvok="${esc(v.k)}"${dis}>✓ 通過（標記作者審查）</button><button class="btn" type="button" data-rvsave="${esc(v.k)}"${dis}>只儲存</button>`}</div></div>`}
+/* 卡片上直接改：5 個難度鈕＋綠色「作者審查」（只有擁有者看得到，再按一次取消）＋「修改」開完整表單。待整理單字和作者審查共用 */
+function rvQuick(v){const on=ST.woEdit&&ST.woEdit.w===v.x.w,dis=RV.busy?' disabled':'';if(on)return woFormH(ST.woEdit,WO_CACHE[v.k]);
+  return `${lvBtns('rvl',v.k,v.lv,RV.busy)}<div class="row">${ST.own===true?`<button class="btn ${v.ok?'rvOk':'rvNo'}" type="button" data-rvok="${esc(v.k)}" aria-pressed="${v.ok}"${dis}>${v.ok?'✓ 已作者審查':'✓ 作者審查'}</button>`:''}<button class="btn" type="button" data-fix="${esc(v.x.w)}"${dis}>修改</button></div>`}
+function rvCard(v){return `<div class="it" data-rv="${esc(v.k)}"><b style="font-size:20px">${esc(v.w)}</b> <span class="note">${esc(v.kana)}</span>${RV.S.has(v.x.w)&&v.lv===4?' <span class="pill new">⚠️ 疑似偏簡單</span>':''}<br>${esc(v.zh)}${rvQuick(v)}</div>`}
 function rvBody(){const L=rvList(),pages=Math.max(1,Math.ceil(L.length/RVN));RV.page=Math.min(RV.page,pages-1);
   const pager=pages>1?`<div class="row"><button class="btn" type="button" data-rvp="-1"${RV.page?'':' disabled'}>‹ 上一頁</button><span class="note">第 ${RV.page+1}／${pages} 頁</span><button class="btn" type="button" data-rvp="1"${RV.page<pages-1?'':' disabled'}>下一頁 ›</button></div>`:'';
   return `<p class="note">符合 ${L.length} 個字</p>${pager}${L.slice(RV.page*RVN,(RV.page+1)*RVN).map(rvCard).join('')||'<p class="note">這裡沒有單字。</p>'}${pager}`}
@@ -122,40 +120,36 @@ function revH(){const head='<div class="card rv"><h3>✅ 作者審查</h3>';
   if(RV.state==='err')return head+`<p class="bad">讀取失敗：${esc(RV.err)}</p><button class="btn" type="button" id="rvReload">重新讀取</button></div>`;
   if(RV.state!=='ok')return head+'<p class="note">讀取中…（全部單字要幾秒）</p></div>';
   const A=rvAll(),done=A.filter(v=>v.ok).length,cnt=l=>A.filter(v=>v.ok===RV.done&&(l<0||v.lv===l)).length,sus=A.filter(v=>v.ok===RV.done&&RV.S.has(v.x.w)&&(RV.lv<0||v.lv===RV.lv)).length;
-  return head+`<p class="note">已審 ${done}／${A.length} 個字。點難度就直接改好（不算審過）；按綠色按鈕才打上「作者審查」。改了馬上存到雲端，玩家重新整理後就看到。</p>
+  return head+`<p class="note">已審 ${done}／${A.length} 個字。點難度就直接改好（不算審過）；按綠色按鈕才打上「作者審查」，再按一次取消。要改讀音、中文或停用按「修改」。改了馬上存到雲端，玩家重新整理後就看到。</p>
     <div class="rvF"><button class="btn" type="button" data-rvd="0" aria-pressed="${!RV.done}">待審（${A.length-done}）</button><button class="btn" type="button" data-rvd="1" aria-pressed="${RV.done}">已審查（${done}）</button></div>
     <div class="rvF">${[-1,...WLV.keys()].map(l=>`<button class="btn" type="button" data-rvn="${l}" aria-pressed="${RV.lv===l}">${l<0?'全部':WLV[l]}<small>${cnt(l)}</small></button>`).join('')}</div>
     <div class="rvF"><button class="btn" type="button" id="rvSus" aria-pressed="${RV.sus}">⚠️ 只看疑似偏簡單（${sus}）</button></div>
     <input type="search" id="rvQ" placeholder="搜尋單字、假名或中文" aria-label="搜尋" value="${esc(RV.q)}"><div id="rvList">${rvBody()}</div></div>`}
 function rvBindList(){
-  document.querySelectorAll('[data-rvf]').forEach(e=>e.oninput=()=>{(RV.draft[e.dataset.w]=RV.draft[e.dataset.w]||{})[e.dataset.rvf]=e.value});
   document.querySelectorAll('[data-rvl]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.w,'lv',+b.dataset.rvl));
-  document.querySelectorAll('[data-rvok]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvok,'ok'));
-  document.querySelectorAll('[data-rvsave]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvsave,'save'));
-  document.querySelectorAll('[data-rvundo]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvundo,'undo'));
+  document.querySelectorAll('[data-rvok]').forEach(b=>b.onclick=()=>rvWrite(b.dataset.rvok,b.getAttribute('aria-pressed')==='true'?'undo':'ok'));
   document.querySelectorAll('[data-rvp]').forEach(b=>b.onclick=()=>{RV.page+=+b.dataset.rvp;rvRedraw();$('rvList').scrollIntoView()})}
-function rvBind(){if(ST.tab!=='rev')return;rvBindList();
-  const re=()=>{RV.page=0;renderTab()};
+/* 搜尋只重畫清單時，清單裡的「修改」和表單要自己接回去 */
+function rvBindForm(){document.querySelectorAll('#rvList [data-fix]').forEach(b=>b.onclick=()=>{woKeep();fixOpen(b.dataset.fix)});
+  const f=$('woForm');if(f)f.onsubmit=e=>{e.preventDefault();woSave()};const c=$('woCancel');if(c)c.onclick=()=>{ST.woEdit=null;renderTab()};const d=$('woDel');if(d)d.onclick=()=>woDelete()}
+function rvBind(){if(ST.tab!=='rev'&&ST.tab!=='fix')return;rvBindList();if(ST.tab!=='rev')return;
+  const re=()=>{woKeep();RV.page=0;renderTab()};
   document.querySelectorAll('[data-rvd]').forEach(b=>b.onclick=()=>{RV.done=b.dataset.rvd==='1';re()});
   document.querySelectorAll('[data-rvn]').forEach(b=>b.onclick=()=>{RV.lv=+b.dataset.rvn;re()});
   const s=$('rvSus');if(s)s.onclick=()=>{RV.sus=!RV.sus;re()};const x=$('rvReload');if(x)x.onclick=()=>{RV.state='';renderTab()};
-  const q=$('rvQ');if(q)q.oninput=()=>{RV.q=q.value;RV.page=0;$('rvList').innerHTML=rvBody();rvBindList()}/* 只重畫清單，輸入法不會被打斷 */}
-const rvRedraw=()=>{const y=scrollY;renderTab();scrollTo(0,y)};
+  const q=$('rvQ');if(q)q.oninput=()=>{RV.q=q.value;RV.page=0;$('rvList').innerHTML=rvBody();rvBindList();rvBindForm()}/* 只重畫清單，輸入法不會被打斷 */}
+/* 重畫前把開著的表單內容收起來，按別張卡片的按鈕才不會弄丟剛打的字 */
+function woKeep(){const e=ST.woEdit;if(!e||!$('woForm'))return;Object.assign(e,{wDisp:$('wDisp').value,pos:$('wPos').value,zh:$('wZh').value,ex:$('wEx').value,exz:$('wExz').value,disabled:$('wDis').checked,lv:$('wLv').value===''?'':+$('wLv').value,tags:[...document.querySelectorAll('[data-tag]')].filter(x=>x.checked).map(x=>x.dataset.tag).join('，')})}
+const rvRedraw=()=>{woKeep();const y=scrollY;renderTab();scrollTo(0,y)};
 async function rvPut(row){const {data,error}=await sb.from('word_overrides_ja').upsert([{...row,updated_at:new Date().toISOString()}],{onConflict:'w'}).select('*');
   if(error)throw error;if(!data||!data.length)throw new Error('沒有存到（請確認用擁有者帳號登入）');const n=data[0];
   if('author_reviewed' in row&&!!n.author_reviewed!==row.author_reviewed)throw new Error('審查標記沒有存到（只有擁有者帳號可以打標記）');WO_CACHE[row.w]=n;WO_DIS[row.w]=n.disabled}
-async function rvWrite(k,act,lv){if(RV.busy)return;const x=(ST.words||[]).find(x=>rvKey(x)===k);if(!x)return;const v=rvWord(x),d=RV.draft[k]||{},row={w:k},o=WO_CACHE[k];let msg,un;
-  if(act==='lv'){if(lv===v.lv)return;row.lv=lv;msg=`✓ ${v.w}：${WLV[v.lv]} → ${WLV[lv]}`}
-  else if(act==='undo'){row.author_reviewed=false;row.reviewed_at=null;msg=`✓ ${v.w} 改回待審`}
-  else{const zh=(d.zh??v.zh).trim(),kana=(d.kana??v.kana).trim();
-    if(!zh){tip('✗ 中文意思不能空白');return}
-    if(zh!==v.zh)row.zh=zh;
-    if(kana!==v.kana){if(!/^[ぁ-ゖァ-ヶー・]+$/.test(kana)){tip('✗ 讀音只能填假名');return}row.pos=kana+'｜'+(v.pos.includes('｜')?v.pos.split('｜').slice(1).join('｜'):v.pos)}
-    if(act==='ok'){row.author_reviewed=true;row.reviewed_at=new Date().toISOString();row.lv=v.lv;msg=`✓ ${v.w} 通過（作者審查）`}
-    else{if(!row.zh&&!row.pos){tip('沒有要儲存的修改');return}msg=`✓ ${v.w} 已儲存`}}
-  RV.busy=true;document.querySelectorAll('[data-rv] button').forEach(b=>b.disabled=true);
-  try{await rvPut(row);if(act==='ok'||act==='save')delete RV.draft[k];
-    if(act==='ok')un=async()=>{try{await rvPut({w:k,author_reviewed:false,reviewed_at:null});rvRedraw();tip('✓ 已改回待審')}catch(e){tip('✗ '+(e.message||e))}}}
+async function rvWrite(k,act,lv){if(RV.busy)return;const x=(ST.words||[]).find(x=>rvKey(x)===k);if(!x)return;const v=rvWord(x),row={w:k},old=v.lv;let msg,back;
+  if(act==='lv'){if(lv===v.lv)return;row.lv=lv;back={w:k,lv:old};msg=`✓ ${v.w}：${WLV[old]} → ${WLV[lv]}`}
+  else if(act==='undo'){row.author_reviewed=false;row.reviewed_at=null;back={w:k,author_reviewed:true,reviewed_at:new Date().toISOString()};msg=`✓ ${v.w} 改回待審`}
+  else{row.author_reviewed=true;row.reviewed_at=new Date().toISOString();row.lv=v.lv;back={w:k,author_reviewed:false,reviewed_at:null};msg=`✓ ${v.w} 通過（作者審查）`}
+  RV.busy=true;document.querySelectorAll('[data-rv] button').forEach(b=>b.disabled=true);let un;
+  try{await rvPut(row);un=async()=>{try{await rvPut(back);rvRedraw();tip('✓ 已復原')}catch(e){tip('✗ '+(e.message||e))}}}
   catch(e){msg='✗ '+(e.message||e)}
   RV.busy=false;rvRedraw();tip(msg,un)}
 
@@ -181,7 +175,7 @@ function bind(){
   on('diaForm','submit',e=>{e.preventDefault();grantDia()});
   on('woQ','input',e=>{ST.woQ=e.target.value;clearTimeout(bind.t);bind.t=setTimeout(()=>{woSearch();renderTab(true)},250)});
   on('woForm','submit',e=>{e.preventDefault();woSave()});
-  document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>fixOpen(b.dataset.fix));
+  document.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{woKeep();fixOpen(b.dataset.fix)});
   on('woCancel','click',()=>{ST.woEdit=null;renderTab()});
   on('woDel','click',()=>woDelete());
   document.querySelectorAll('[data-wrf]').forEach(b=>b.onclick=()=>wrFix(b.dataset.wrf));
@@ -289,8 +283,8 @@ const FIXRE=/原檔|原始檔|待確認|待查|存疑/;
 function fixH(){if(!ST.words&&!ST.wordErr&&!loadWords.on){loadWords.on=1;setTimeout(()=>{loadWords.on=0;loadWords()},0)}
   if(!ST.words||ST.wordErr)return `<div class="card"><h3>🧹 待整理單字</h3><p class="note">${esc(ST.wordErr||'讀取中…')}</p></div>`;
   const L=ST.words.filter(w=>FIXRE.test((w.zh||'')+(w.pos||''))),ov=w=>WO_CACHE[String(w.w).toLowerCase()],done=w=>{const o=ov(w);return !!o&&(o.disabled||!FIXRE.test((o.zh||w.zh||'')+(o.pos||w.pos||'')))},A=L.filter(w=>!done(w)),B=L.filter(done),e=ST.woEdit;
-  const row=w=>{const o=ov(w)||{},on=e&&e.w===w.w;return `<div class="it"><div class="row" style="justify-content:space-between;margin-top:0"><span><b style="font-size:18px">${esc(o.w_display||w.w)}</b> <span class="note">${WLV[o.lv??w.lv]||''}・${esc(o.pos||w.pos||'')}</span><br>${esc(o.zh||w.zh)}${o.disabled?' <span class="pill new">已停用</span>':''}</span>${on?'':`<button class="btn" type="button" data-fix="${esc(w.w)}">修改</button>`}</div>${on?woFormH(e,ov(w)):''}</div>`};
-  return `<div class="card"><h3>🧹 待整理單字（${A.length}）</h3><p class="note">這些字的中文留著整理字庫時的備註，玩家看得到。請把備註刪掉，並檢查日文、讀音、中文；不要的字勾「停用」。系統不會自動修改。</p>${A.length?A.map(row).join(''):'<p class="ok">全部整理完了。</p>'}</div>${B.length?`<div class="card"><details${e&&B.some(w=>w.w===e.w)?' open':''}><summary>已處理（${B.length}）</summary>${B.map(row).join('')}</details></div>`:''}`}
+  const row=w=>{const v=rvWord(w),o=v.o;return `<div class="it" data-rv="${esc(v.k)}"><b style="font-size:18px">${esc(v.w)}</b> <span class="note">${esc(v.pos)}</span><br>${esc(v.zh)}${o.disabled?' <span class="pill new">已停用</span>':''}${rvQuick(v)}</div>`};
+  return `<div class="card"><h3>🧹 待整理單字（${A.length}）</h3><p class="note">這些字的中文留著整理字庫時的備註，玩家看得到。請把備註刪掉，並檢查日文、讀音、中文；不要的字勾「停用」。系統不會自動修改。</p>${ST.own==='nosql'?'<p class="note">要用「✓ 作者審查」鈕，請先到 Supabase 執行 <b>wordlessko-japanese → main → supabase-author-review.sql</b>。</p>':''}${A.length?A.map(row).join(''):'<p class="ok">全部整理完了。</p>'}</div>${B.length?`<div class="card"><details${e&&B.some(w=>w.w===e.w)?' open':''}><summary>已處理（${B.length}）</summary>${B.map(row).join('')}</details></div>`:''}`}
 function fixOpen(k){const w=ST.words.find(x=>x.w===k),o=WO_CACHE[String(k).toLowerCase()]||{};if(!w)return;
   const p=w.pos||'';ST.woEdit={w:w.w,wDisp:o.w_display||w.w,pos:o.pos||(p.includes('｜')||!w.kana?p:w.kana+'｜'+p),zh:o.zh||w.zh||'',ex:o.ex||w.ex||'',exz:o.exz||w.exz||'',tags:(o.tags||[]).join('，'),disabled:!!o.disabled,lv:o.lv??'',has:!!o.w};ST.msg='';renderTab();
   const f=$('woForm');if(f)f.scrollIntoView({block:'nearest'})}

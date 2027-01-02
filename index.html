@@ -125,7 +125,7 @@ input{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid 
 .seg button.on{background:var(--ai);color:#fff}
 .rkB{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:99px;background:var(--rk);color:#fff;font-size:13px;font-weight:800;line-height:1.5}
 .rkC{margin:12px 0 0;padding:12px;border:2px solid var(--ai);border-radius:14px;background:var(--card,#fff);color:var(--ink,#222)}
-.rkT{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}.rkP{margin-top:4px}.rkP>b{font-size:26px}.rkC .rkP .note{margin:0 0 0 8px}
+.rkPk{margin:2px 0 0;font-size:14px;font-weight:700}.rkT{display:flex;flex-wrap:wrap;justify-content:flex-start/* 段位徽章靠左，右邊留給 🏠 浮動鈕 */;align-items:center;gap:8px;font-size:18px}.rkP{margin-top:4px}.rkP>b{font-size:26px}.rkC .rkP .note{margin:0 0 0 8px}
 .rkSt{display:flex;gap:7px/* 透明間隔 */;list-style:none;margin:8px 0 0;padding:0}.rkSt li{flex:1;min-width:0;text-align:center;line-height:1.35}.rkSt u{display:block;height:14px;border-radius:4px;background:rgba(127,127,127,.28);overflow:hidden;text-decoration:none}.rkSt i{display:block;height:100%;background:var(--ai)}.rkSt b{display:block;margin-top:3px;font-size:12px}.rkSt span{display:block;font-size:12px;font-weight:700;opacity:.85}.rkSt em{display:block;font-style:normal;white-space:nowrap}.rkSt li.rkBig u{box-shadow:0 0 0 2px #d69e00}.rkSt li.rkBig span{color:#a86400;opacity:1}.rkN2{margin:6px 0 10px;font-size:14px;line-height:1.5}
 .rkC>button{width:100%;min-height:50px;font-size:18px}.rkC .note{margin:6px 0}.rkN{margin:6px 0;font-weight:700;color:#b3261e}.rkC summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700}.rkC td{padding:4px 6px 4px 0;font-size:14px}
 .rkR{margin:8px 0;font-size:18px}
@@ -551,6 +551,7 @@ body.btOn.btScr main{overflow-y:auto;touch-action:auto}
 <script src="cross-battle.js"></script>
 <script src="battle-intro.js"></script>
 <script src="pwa.js"></script>
+<script src="prize-show.js"></script>
 <script>
 {
 
@@ -2371,7 +2372,7 @@ function vProfile(){const l=level(st.xp),mineV=voiceList().filter(x=>x.free||(st
 function buy(kind,k){const T=SHOPK[kind]&&SHOPK[kind][1]?SHOPK[kind][1]():null;if(!T||!T[k])return;
   if(kind==='h'&&heroTry(k)){st.eq={...st.eq,h:k};arm='';save();render();toast(`「${T[k][0]}」限免中，已直接出戰（活動到 ${FREE_TO.slice(5).replace('-','/')}）`);return}
   if(kind==='h'&&HONLY(k)&&!ownK('h').includes(k)){toast('🎰 這隻角色改成抽獎或用通用碎片兌換取得');if(window.HX_GACHA){hDet='';HX_GACHA.open('shop');go('gacha')}return}
-  if(kind==='b'&&k===XBG&&!ownK('b').includes(k)){toast('🔒 聖誕抽獎限定：到「🎰 抽獎 → 🎄 聖誕限定」抽到就能解鎖');return}
+  if(kind==='b'&&k===XBG&&!ownK('b').includes(k)){toast(window.HX_GACHA&&HX_GACHA.xmasOn()?'🔒 聖誕抽獎限定：到「🎰 抽獎 → 🎄 聖誕限定」抽到就能解鎖':'🔒 聖誕限定：活動已經結束，目前拿不到');return}
   if(kind==='a'&&(k==='a0'||k.startsWith('ah'))){if(ownK('a').includes(k)){st.eq={...st.eq,a:k};arm='';save();render();toast(`已換上「${T[k][0]}」`)}else{shopTab='h';toast(`先買「${HEROES[k.slice(2)][0]}」角色，就會送這個頭像`);render()}return}const nm=kind==='t'&&k==='auto'?'依等級自動':T[k][0],pr=priceOf(kind,k,T[k][1]);
   if(!st.own[kind])st.own={...st.own,[kind]:[]};
   if(st.own[kind].includes(k)||!pr){if(!st.own[kind].includes(k))st.own={...st.own,[kind]:[...st.own[kind],k]};st.eq={...st.eq,[kind]:k};arm='';save();render();toast(`已換上「${nm}」`);return}
@@ -3641,18 +3642,20 @@ const nbHT=t=>Object.keys(HTIER).filter(h=>HTIER[h]===t&&HEROES[h]),nbLS=()=>{co
 
 nbFree=t=>t==='legend'?nbHT('legend').filter(h=>!ownK('h').includes(h)):nbLS().filter(k=>!skOwn(k));
 let nbPick='';
+/* 寶箱拿到原本沒有的角色／造型：全螢幕特寫 */
+function nbShow(k,id,rar){if(!window.HX_PRIZE)return;const I=k==='s'&&skItems()[id];HX_PRIZE.show([{art:k==='h'?HX_ART(HEROES,'l','atk',HEROES[id][3]&&HEROES[id][3].bot,id):skSvg(I.hk,id,'win'),name:k==='h'?HEROES[id][0]:I.name,rar,tag:'新獲得'}])}
 function nbGift(g){const C=window.HX_GACHA&&HX_GACHA.core;const gf=nbGF();if(gf.includes(g))return '';st.nb={...st.nb,gf:[...gf,g]};
   if(g==='epic'){const un=nbHT('epic').filter(h=>!ownK('h').includes(h));if(!un.length||!C){if(C)C.addDup({frag_epic:30});else gem(300);return C?'史詩角色你都有了 → 改發史詩通用碎片 ×30':'史詩角色你都有了 → 改發 💎 300'}
-    const h=un[Math.floor(Math.random()*un.length)];C.grant(h);return `獲得史詩角色「${HEROES[h][0]}」，到「商店 → 角色」就能出戰`}
+    const h=un[Math.floor(Math.random()*un.length)];C.grant(h);nbShow('h',h,'epic');return `獲得史詩角色「${HEROES[h][0]}」，到「商店 → 角色」就能出戰`}
   if(g==='trial'){if(!window.HX_BAG){gem(100);return '改發 💎 100'}HX_BAG.add({k:'trial'});return '體驗卡在「🎒 背包」，按使用會隨機抽一套造型試穿 24 小時'}
   if(g==='lskin'){const F=nbFree('lskin'),I=skItems(),mine=F.filter(k=>skHero(I[k].hk)),L=mine.length?mine:F;if(!L.length){gem(300);return '傳說造型你都有了 → 改發 💎 300'}
-    const k=L[Math.floor(Math.random()*L.length)],hk=I[k].hk;st.own={...st.own,s:[...ownK('s'),k]};const w=(skHero(hk)||heroTry(hk))&&skWear(hk,k);return `獲得傳說造型「${I[k].name}」${w?`，已幫「${HEROES[hk][0]}」換上`:`（要先擁有「${HEROES[hk][0]}」才能穿）`}`}
+    const k=L[Math.floor(Math.random()*L.length)],hk=I[k].hk;st.own={...st.own,s:[...ownK('s'),k]};const w=(skHero(hk)||heroTry(hk))&&skWear(hk,k);nbShow('s',k,'legend');return `獲得傳說造型「${I[k].name}」${w?`，已幫「${HEROES[hk][0]}」換上`:`（要先擁有「${HEROES[hk][0]}」才能穿）`}`}
   if(!nbFree(g).length){if(g==='legend'&&C){C.addDup({frag_legend:50});return '傳說角色你都有了 → 改發傳說通用碎片 ×50'}gem(300);return `${g==='legend'?'傳說角色':'傳說造型'}你都有了 → 改發 💎 300`}
   st.nb={...st.nb,pk:{...((st.nb&&st.nb.pk)||{}),[g]:1}};nbPick=g;return '請從選單挑 1 隻傳說角色'}
 function nbChoose(g,id){if(!nbPend().includes(g)||!nbFree(g).includes(id))return;const ak='nbch'+id;if(arm!==ak){arm=ak;render();return}arm='';
   st.nb={...st.nb,pd:[...nbArr('pd'),g]};nbPick='';
-  if(g==='legend'){HX_GACHA.core.grant(id);save();header();pop('👑',`獲得傳說角色「${HEROES[id][0]}」`,'到「商店 → 角色」就能出戰');render();return}
-  const I=skItems()[id];st.own={...st.own,s:[...ownK('s'),id]};const w=(skHero(I.hk)||heroTry(I.hk))&&skWear(I.hk,id);if(!w){save();render()}header();pop('👗',`獲得傳說造型「${I.name}」`,w?`已幫「${HEROES[I.hk][0]}」換上`:`要先擁有「${HEROES[I.hk][0]}」才能穿`)}
+  if(g==='legend'){HX_GACHA.core.grant(id);nbShow('h',id,'legend');save();header();pop('👑',`獲得傳說角色「${HEROES[id][0]}」`,'到「商店 → 角色」就能出戰');render();return}
+  const I=skItems()[id];st.own={...st.own,s:[...ownK('s'),id]};nbShow('s',id,'legend');const w=(skHero(I.hk)||heroTry(I.hk))&&skWear(I.hk,id);if(!w){save();render()}header();pop('👗',`獲得傳說造型「${I.name}」`,w?`已幫「${HEROES[I.hk][0]}」換上`:`要先擁有「${HEROES[I.hk][0]}」才能穿`)}
 function nbPickH(){const g=nbPick;if(!g||!nbPend().includes(g))return '';const I=skItems();
   const L=g==='legend'?nbHT('legend').map(h=>[h,HEROES[h][0],'',HX_ART(HEROES,'l','atk',HEROES[h][3].bot,h),ownK('h').includes(h)]):nbLS().map(k=>[k,I[k].name,HEROES[I[k].hk][0]+(skHero(I[k].hk)?'':'（未擁有角色）'),skSvg(I[k].hk,k,'idle'),skOwn(k)]);
   return `<div class="hdet nbpk" id="nbPk" role="dialog" aria-modal="true" aria-label="${g==='legend'?'選 1 隻傳說角色':'選 1 套傳說造型'}"><div class="hdb"><button type="button" class="hdx" data-nbpk="" aria-label="稍後再選">✕</button><h3>${g==='legend'?'👑 選 1 隻傳說角色':'👗 選 1 套傳說造型'}</h3><p class="note">點一下選擇，再點一次「確定」才會領取。已擁有的不能選；先關掉也沒關係，之後在「任務 → 新手任務」按「去選擇」。</p>

@@ -148,11 +148,13 @@ function show(res, n, top) {
   b.className = 'gc-box ' + top.rar;
   const ready = [...new Set(res.map(o => o.sid).filter(k => k && !has(k) && have(k) >= need()))];
   b.innerHTML = `<h3>${n > 1 ? '十連抽結果' : top.rar === 'legend' ? '大獎！Lucky 7！' : '恭喜獲得！'}</h3><div class="gc-grid${n === 1 ? ' one' : ''}">${res.map((o, i) => `<div class="gc-card r-${o.rar}" style="animation-delay:${still() ? 0 : i * .06}s"><span class="ic">${o.art}</span><span class="nm">${e(o.nm)}</span>${o.tag ? `<span class="rt">${o.tag}</span>` : ''}${o.dup ? `<span class="dp">${e(o.dup)}</span>` : ''}${o.bag ? '<span class="dp">🎒 放進背包</span>' : ''}</div>`).join('')}</div>${ready.length ? `<p class="sl-ready">✨ ${ready.map(k => e(K().name(k))).join('、')} 碎片集滿了，可以合成！</p>` : ''}${C().bagBtn(res.some(o => o.bag))}<button type="button" class="gc-ok" id="gcOk">好耶！</button>`;
-  m.hidden = false; $('gcOk').focus(); }
+  m.hidden = false; $('gcOk').focus();
+  if (window.HX_PRIZE) HX_PRIZE.show(res.filter(o => o.isNew).map(o => ({ art: o.sid ? K().svg(K().items()[o.sid].hk || K().cur(), o.sid, 'win') : o.art, name: o.nm, rar: o.rar, tag: o.tag || '新獲得', bag: 1 }))); }
 
 function craft(id) {
   if (!pool().includes(id) || K().own(id) || have(id) < need()) return;
-  const f = { ...G().sf }; delete f[id]; G().sf = f; K().grant(id); C().commit(); return true; }
+  const f = { ...G().sf }; delete f[id]; G().sf = f; K().grant(id); C().commit();
+  if (window.HX_PRIZE) HX_PRIZE.show([{ art: K().svg(K().items()[id].hk || K().cur(), id, 'win'), name: K().name(id), rar: 'legend', tag: '新獲得', sub: '碎片合成完成，已經是你的了' }]); return true; }
 
 function html() {
   const g = G(), s = A().st(), I = K().items(), e = C().esc, d = s.dia || 0, H = Math.min(g.slot.hard, CFG.hard - 1), P = pool(), un = P.some(k => !has(k)) || heroes('legend').some(h => !has(h)), fr = HX_GACHA.frag() || {};

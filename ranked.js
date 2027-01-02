@@ -39,16 +39,19 @@ const seasonOf = t => { const d = new Date(t + 288e5), m = d.getUTCMonth() + 1; 
 const season = () => seasonOf(Date.now());
 const seasonEnd = id => new Date(Date.UTC(Math.floor(id / 100), id % 100, 0)).toISOString().slice(0, 10);
 
+/* 歷史最高：歷來賽季最高分（舊存檔用本季最高、領過的檔次、上一季結束分推回） */
+const topOf = r => Math.max(+r.top || 0, +r.best || 0, +r.gm || 0, +r.m || 0, +r.p || 0, +(r.last || {}).p || 0, BASE);
+const peakOf = r => Math.max(+r.best || 0, +r.gm || 0, +r.m || 0, r.p);
 const rec = () => {
   const r = o.st().rk || {}, s = season(), rs = +r.s || FIRST;
-  if (rs !== s) return { s, p: BASE, w: 0, l: 0, best: BASE, at: 0, ...(r.at ? { last: { s: rs, p: clean(r.p) } } : r.last ? { last: r.last } : {}) };
+  if (rs !== s) return { s, p: BASE, w: 0, l: 0, best: BASE, at: 0, top: topOf(r), ...(r.at ? { last: { s: rs, p: clean(r.p) } } : r.last ? { last: r.last } : {}) };
   return { ...r, s, p: Math.max(clean(r.p), tier(r.best).min), w: Math.max(0, +r.w || 0), l: Math.max(0, +r.l || 0), at: +r.at || 0 };
 };
 const pts = () => rec().p, played = () => { const r = rec(); return r.w + r.l > 0; };
 const merge = (a, b) => {
   const x = a || b, y = b || a; if (!x) return undefined; const sx = +x.s || FIRST, sy = +y.s || FIRST;
-  if (sx !== sy) return { ...(sy > sx ? y : x) };
-  const n = (+y.at || 0) >= (+x.at || 0) ? y : x; return { ...n, best: Math.max(+x.best || 0, +y.best || 0, clean(n.p)), m: Math.max(+x.m || BASE, +y.m || BASE), gm: Math.max(+x.gm || BASE, +y.gm || BASE), tr: Math.max(+x.tr || 0, +y.tr || 0) };
+  if (sx !== sy) return { ...(sy > sx ? y : x), top: Math.max(topOf(x), topOf(y)) };
+  const n = (+y.at || 0) >= (+x.at || 0) ? y : x; return { ...n, top: Math.max(topOf(x), topOf(y)), best: Math.max(+x.best || 0, +y.best || 0, clean(n.p)), m: Math.max(+x.m || BASE, +y.m || BASE), gm: Math.max(+x.gm || BASE, +y.gm || BASE), tr: Math.max(+x.tr || 0, +y.tr || 0) };
 };
 /* ---------- 復活卡 ---------- */
 const rv = () => { const v = o.st().rv || {}; return { g: Math.max(0, Math.floor(+v.g) || 0), u: Math.max(0, Math.floor(+v.u) || 0) }; };
@@ -73,7 +76,9 @@ function steps(r) {
     h += `<li${big ? ' class="rkBig"' : ''}><u><i style="width:${Math.max(0, Math.min(100, r.p - a))}%"></i></u><b>${b}</b><span>${dia || tk ? `${dia ? `<em>💎${dia}</em>` : ''}${tk ? `<em>🎟️${tk}</em>` : ''}` : '✓ 已領'}</span></li>`;
   }
   const s = Math.max(gm, Math.floor(r.p / 100) * 100) + 100;
-  return `<ol class="rkSt" aria-label="分數每 100 分一格">${h}</ol><p class="rkN2">下一格 <b>${s}</b> 分：${prizeT(STEP_GEM, 0, s > m ? 1 : 0)}${nx && tr <= i ? `<br>升${nx.n}大獎（${nx.min} 分）：<b>${prizeT(nx.prize[0], nx.prize[1])}</b>` : ''}</p>`;
+  /* 升段那一格會同時拿到「大獎」和「該格 10 鑽」：寫成合計，和進度條格子一致 */
+  const up = nx && tr <= i, own = up && nx.min > gm ? STEP_GEM : 0, upT = up ? `<b>${prizeT(nx.prize[0] + own, nx.prize[1], s === nx.min && s > m ? 1 : 0)}</b>${own ? `（大獎 💎${nx.prize[0]}＋該格 💎${own}）` : ''}` : '';
+  return `<ol class="rkSt" aria-label="分數每 100 分一格">${h}</ol><p class="rkN2">${up && s === nx.min ? `下一格就升${nx.n}（${s} 分）：${upT}` : `下一格 <b>${s}</b> 分：${prizeT(STEP_GEM, 0, s > m ? 1 : 0)}${up ? `<br>升${nx.n}大獎（${nx.min} 分）：${upT}` : ''}`}</p>`;
 }
 const stars = s => Object.values((s && s.dg || {}).s || {}).reduce((a, t) => a + [...String(t)].reduce((n, c) => n + Math.min(3, +c || 0), 0), 0);
 
@@ -89,6 +94,7 @@ function card() {
   const r = rec(), i = idx(r.p), t = TIERS[i], nx = TIERS[i + 1];
   return `<section class="rkC" id="rkC" aria-label="排位積分賽"><div class="rkT"><b>🏆 排位積分賽</b>${badge(r.p, honor)}</div>
   <div class="rkP"><b>${r.p}</b> 分<span class="note">${r.w + r.l ? `${r.w} 勝 ${r.l} 敗` : '本季還沒打過'}${nx ? `・再 ${nx.min - r.p} 分升${nx.n}` : ''}</span></div>
+  <p class="rkPk">本季最高：<b>${peakOf(r)}</b> 分${topOf(r) > peakOf(r) ? `・歷史最高：<b>${topOf(r)}</b> 分` : ''}</p>
   ${steps(r)}
   <p class="note">🛡️ 復活卡 <b>${cards()}</b> 張・本賽季到 ${seasonEnd(r.s)}${r.last ? `<br>上一季結束時 ${r.last.p} 分` : ''}</p>
   <button type="button" class="pri" data-rk="go">開始排位</button><p class="note">這個段位出「${rgT(t)}」的題目，每個難度機率一樣，不用自己調。${t.ai ? '先找真人，18 秒沒有人就跟電腦打，電腦的難度也在這個範圍內隨機。' : '大師段位只能跟真人打。'}中途離開算輸。</p>
@@ -109,7 +115,7 @@ function write(win, foe, r) {
   const p = next(win, r.p, foe), d = p - r.p;
   /* 改判時會從開場前的紀錄重算：已經領過的獎勵紀錄要留著，才不會再領一次 */
   const k = o.st().rk || {}, got = k.s === r.s ? Object.fromEntries(['m', 'gm', 'tr'].filter(x => k[x]).map(x => [x, Math.max(+k[x], +r[x] || 0)])) : {};
-  const st = o.st().rk = { ...r, ...got, p, w: r.w + (win ? 1 : 0), l: r.l + (win ? 0 : 1), best: Math.max(+r.best || 0, p), at: Date.now() };
+  const st = o.st().rk = { ...r, ...got, p, w: r.w + (win ? 1 : 0), l: r.l + (win ? 0 : 1), best: Math.max(+r.best || 0, p), top: Math.max(topOf(r), p), at: Date.now() };
   return { d, p, foe, b: bonus(r.p, foe), was: r.p, at: st.at };
 }
 /* 同一場只算一次；兩邊同時倒下改判時，先還原再重算 */

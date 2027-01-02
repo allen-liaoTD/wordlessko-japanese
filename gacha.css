@@ -256,3 +256,13 @@ body:has(.gc) #buildTag{display:none}
 @keyframes slFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
 @keyframes slBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.sl-orb,.sl-open em{animation:none}}
+
+/* 十連抽結果：2 欄，圖示完整、名稱橫排（原本 5 欄在手機上圖示被切掉） */
+.gc-grid:not(.one){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gc-grid:not(.one) .gc-card .ic{height:64px;display:grid;place-items:center;font-size:40px;line-height:1}
+.gc-grid:not(.one) .gc-card .ic svg{width:auto;height:64px;max-width:100%;aspect-ratio:auto;object-fit:contain}
+.gc-grid:not(.one) .gc-card .ic .sl-pz{font-size:44px}
+.gc-grid:not(.one) .gc-card .ic .sl-pz svg{height:56px;width:auto;max-width:100%}
+.gc-grid:not(.one) .gc-card .ic svg.gc-ico,.gc-grid:not(.one) .gc-card .ic svg.gc-tico{width:52px;height:52px}
+.gc-grid:not(.one) .gc-card .nm{font-size:13px;word-break:normal;overflow-wrap:anywhere}
+.gc-grid:not(.one) .gc-card .rt,.gc-grid:not(.one) .gc-card .dp{font-size:11px}

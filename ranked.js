@@ -73,7 +73,8 @@ function steps(r) {
   const m = +r.m || BASE, gm = +r.gm || BASE, tr = +r.tr || 0; let h = '';
   for (let a = from; a < to; a += 100) {
     const b = a + 100, big = nx && b === to && tr <= i, dia = (b > gm ? STEP_GEM : 0) + (big ? nx.prize[0] : 0), tk = big ? nx.prize[1] : 0;
-    h += `<li${big ? ' class="rkBig"' : ''}><u><i style="width:${Math.max(0, Math.min(100, r.p - a))}%"></i></u><b>${b}</b><span>${dia || tk ? `${dia ? `<em>💎${dia}</em>` : ''}${tk ? `<em>🎟️${tk}</em>` : ''}` : '✓ 已領'}</span></li>`;
+    const at = Math.round(r.p - a), cup = r.p >= a && r.p < b ? `<s class="rkCup" style="left:${a === from ? `max(17px,${at}%)` : b === to ? `min(calc(100% - 17px),${at}%)` : at + '%'}" aria-label="目前 ${r.p} 分">🏆<em>${r.p}</em></s>` : '';
+    h += `<li${big ? ' class="rkBig"' : ''}>${cup}<u><i style="width:${Math.max(0, Math.min(100, r.p - a))}%"></i></u><b>${b}</b><span>${dia || tk ? `${dia ? `<em>💎${dia}</em>` : ''}${tk ? `<em>🎟️${tk}</em>` : ''}` : '✓ 已領'}</span></li>`;
   }
   const s = Math.max(gm, Math.floor(r.p / 100) * 100) + 100;
   /* 升段那一格會同時拿到「大獎」和「該格 10 鑽」：寫成合計，和進度條格子一致 */

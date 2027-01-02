@@ -24,7 +24,7 @@ function paint() {
   if (!el) { el = document.createElement('div'); el.id = 'pzShow'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   const more = Q.length - 1, n = total - more, rar = x.rar === 'legend' || x.rar === 'xmas' ? x.rar : 'epic';
   el.className = rar; el.setAttribute('aria-label', '獲得 ' + x.name);
-  el.innerHTML = `<div class="pz"><div class="pzTg">${x.tag ? `<b>${esc(x.tag)}</b>` : ''}<b>${rar === 'epic' ? '史詩' : rar === 'xmas' ? '聖誕限定' : '傳說'}</b></div><div class="pzArt">${x.art || '🎁'}</div><h3>${esc(x.name)}</h3>${x.sub ? `<p>${esc(x.sub)}</p>` : ''}${total > 1 ? `<p>${n}／${total}</p>` : ''}<button type="button" class="pzOk">${more ? '下一個' : '確認'}</button>${x.bag ? '<button type="button" class="pzBag" data-v="bag">🎒 去背包</button>' : ''}</div>`;
+  el.innerHTML = `<div class="pz"><div class="pzTg">${x.tag ? `<b>${esc(x.tag)}</b>` : ''}<b>${rar === 'epic' ? '史詩' : rar === 'xmas' ? '聖誕限定' : '傳說'}</b></div><div class="pzArt">${x.art || '🎁'}</div><h3>${esc(x.name)}</h3>${x.sub ? `<p>${esc(x.sub)}</p>` : ''}${x.bag ? '<p>🎒 已放入背包</p>' : ''}${total > 1 ? `<p>${n}／${total}</p>` : ''}<button type="button" class="pzOk">${more ? '下一個' : '確認'}</button>${x.bag ? '<button type="button" class="pzBag" data-v="bag">🎒 去背包</button>' : ''}</div>`;
   el.querySelector('.pzOk').focus();
 }
 /* 去背包：讓原本 data-v 的換頁處理先收到點擊，再收掉特寫和抽獎結果框 */
